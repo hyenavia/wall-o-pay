@@ -22,8 +22,8 @@ void main() {
       await db.close();
     });
 
-    test('schemaVersion is 9 with expected tables, indexes, and legacy upgrade guard', () async {
-      expect(db.schemaVersion, 9);
+    test('schemaVersion is 10 with expected tables, indexes, and legacy upgrade guard', () async {
+      expect(db.schemaVersion, 10);
 
       final indexes = await db
           .customSelect(

@@ -13,7 +13,7 @@ import '../core/l10n.dart';
 import '../core/period.dart';
 import 'app_database.dart';
 import 'lock.dart';
-import 'tables.dart' show DebtDirection, TxType;
+import 'tables.dart' show DebtDirection, TxType, installmentDueDate;
 
 /// Notifikasi lokal: peringatan anggaran dan pengingat harian.
 /// Semua pemanggilan aman: jika terjadi kesalahan, hanya dicatat ke log.
@@ -24,10 +24,12 @@ class NotificationService {
 
   static const _reminderId = 7001;
 
-  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
-  bool get _supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get _supported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   Future<void> init() async {
     if (_ready || !_supported) return;
@@ -47,8 +49,10 @@ class NotificationService {
     if (!_supported) return false;
     await init();
     try {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       return await android?.requestNotificationsPermission() ?? false;
     } catch (e) {
       debugPrint('Notification permission failed: $e');
@@ -68,12 +72,18 @@ class NotificationService {
       final over = percent >= 100;
       await _plugin.show(
         notificationId,
-        trG(over ? 'Budget exceeded: {category}' : 'Budget almost used: {category}',
-            {'category': trG(categoryName)}),
-        trG(over
-            ? 'You have used all of your {category} budget for this period.'
-            : 'You have used {pct}% of your {category} budget.',
-            {'category': trG(categoryName), 'pct': percent}),
+        trG(
+          over
+              ? 'Budget exceeded: {category}'
+              : 'Budget almost used: {category}',
+          {'category': trG(categoryName)},
+        ),
+        trG(
+          over
+              ? 'You have used all of your {category} budget for this period.'
+              : 'You have used {pct}% of your {category} budget.',
+          {'category': trG(categoryName), 'pct': percent},
+        ),
         NotificationDetails(
           android: AndroidNotificationDetails(
             'budget_alerts',
@@ -117,6 +127,34 @@ class NotificationService {
     }
   }
 
+  Future<void> showInstallmentReminder({
+    required int notificationId,
+    required String title,
+    required String body,
+  }) async {
+    if (!_supported) return;
+    await init();
+    if (!_ready) return;
+    try {
+      await _plugin.show(
+        notificationId,
+        title,
+        body,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            'installment_reminders',
+            trG('Installment reminders'),
+            importance: Importance.high,
+            priority: Priority.high,
+            visibility: NotificationVisibility.private,
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Installment reminder failed: $e');
+    }
+  }
+
   Future<void> showRecapDigest({
     required int notificationId,
     required String title,
@@ -153,7 +191,13 @@ class NotificationService {
     if (!_ready) return;
     try {
       final now = DateTime.now();
-      var local = DateTime(now.year, now.month, now.day, time.hour, time.minute);
+      var local = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        time.hour,
+        time.minute,
+      );
       if (!local.isAfter(now)) local = local.add(const Duration(days: 1));
       final when = tz.TZDateTime.from(local, tz.UTC);
 
@@ -285,20 +329,26 @@ Future<void> checkDebtDueReminders(AppDatabase db) async {
     final today = DateTime.now();
     final todayDate = DateTime(today.year, today.month, today.day);
 
-    final activeDebts = await (db.select(db.debts)
-          ..where((d) => d.deletedAt.isNull())
-          ..where((d) => d.dueDate.isNotNull()))
-        .get();
+    final activeDebts =
+        await (db.select(db.debts)
+              ..where((d) => d.deletedAt.isNull())
+              ..where((d) => d.dueDate.isNotNull()))
+            .get();
 
     for (final debt in activeDebts) {
       if (debt.paidAmount >= debt.amount || debt.dueDate == null) continue;
-      final due = DateTime(debt.dueDate!.year, debt.dueDate!.month, debt.dueDate!.day);
+      final due = DateTime(
+        debt.dueDate!.year,
+        debt.dueDate!.month,
+        debt.dueDate!.day,
+      );
 
       // Cek jatuh tempo: besok (H-1), hari ini (H), atau lewat jatuh tempo hingga 7 hari
       final diffDays = due.difference(todayDate).inDays;
       if (diffDays < -7 || diffDays > 1) continue;
 
-      final key = 'notified_debt_${debt.id}_${todayDate.year}_${todayDate.month}_${todayDate.day}';
+      final key =
+          'notified_debt_${debt.id}_${todayDate.year}_${todayDate.month}_${todayDate.day}';
       if (prefs.getBool(key) == true) continue;
 
       final remaining = debt.amount - debt.paidAmount;
@@ -315,25 +365,27 @@ Future<void> checkDebtDueReminders(AppDatabase db) async {
           ? trG('Debt collection reminder')
           : trG('Debt repayment reminder');
 
-      final redactSensitive = (prefs.getBool('pref_hide_balance') ?? false) ||
+      final redactSensitive =
+          (prefs.getBool('pref_hide_balance') ?? false) ||
           Lock.instance.state.value.enabled ||
           Lock.instance.state.value.privacyShield;
 
       final body = redactSensitive
-          ? trG('You have a scheduled debt or receivable due on {date}. Open Wall o\' Pay to review.', {
-              'date': formattedDate,
-            })
+          ? trG(
+              'You have a scheduled debt or receivable due on {date}. Open Wall o\' Pay to review.',
+              {'date': formattedDate},
+            )
           : (isLent
-              ? trG('{person} owes you {amount} due on {date}', {
-                  'person': debt.person,
-                  'amount': formattedAmount,
-                  'date': formattedDate,
-                })
-              : trG('Your debt to {person} of {amount} is due on {date}', {
-                  'person': debt.person,
-                  'amount': formattedAmount,
-                  'date': formattedDate,
-                }));
+                ? trG('{person} owes you {amount} due on {date}', {
+                    'person': debt.person,
+                    'amount': formattedAmount,
+                    'date': formattedDate,
+                  })
+                : trG('Your debt to {person} of {amount} is due on {date}', {
+                    'person': debt.person,
+                    'amount': formattedAmount,
+                    'date': formattedDate,
+                  }));
 
       await NotificationService.instance.showDebtReminder(
         notificationId: debt.id.hashCode & 0x7fffffff,
@@ -345,6 +397,78 @@ Future<void> checkDebtDueReminders(AppDatabase db) async {
     }
   } catch (e) {
     debugPrint('Debt due reminder check failed: $e');
+  }
+}
+
+/// Periksa cicilan aktif yang mendekati atau melewati jatuh tempo periode berikutnya.
+/// Pengingat dikirim maksimal sekali sehari per item cicilan.
+Future<void> checkInstallmentDueReminders(AppDatabase db) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final today = DateTime.now();
+    final todayDate = DateTime(today.year, today.month, today.day);
+
+    final activeInstallments =
+        await (db.select(db.installments)
+              ..where((i) => i.deletedAt.isNull())
+              ..where((i) => i.reminderEnabled.equals(true)))
+            .get();
+
+    for (final inst in activeInstallments) {
+      if (inst.paidCount >= inst.tenor) continue;
+      final due = installmentDueDate(
+        inst.firstDueDate,
+        inst.period,
+        inst.paidCount,
+      );
+      final dueDate = DateTime(due.year, due.month, due.day);
+      final diffDays = dueDate.difference(todayDate).inDays;
+      if (diffDays < -7 || diffDays > inst.reminderDaysBefore) continue;
+
+      final key =
+          'notified_installment_${inst.id}_${todayDate.year}_${todayDate.month}_${todayDate.day}';
+      if (prefs.getBool(key) == true) continue;
+
+      final formattedAmount = rupiah(inst.installmentAmount);
+      String formattedDate;
+      try {
+        formattedDate = shortDate(dueDate);
+      } catch (_) {
+        formattedDate = '${dueDate.day}/${dueDate.month}/${dueDate.year}';
+      }
+
+      final redactSensitive =
+          (prefs.getBool('pref_hide_balance') ?? false) ||
+          Lock.instance.state.value.enabled ||
+          Lock.instance.state.value.privacyShield;
+
+      final title = trG('Installment payment reminder');
+      final body = redactSensitive
+          ? trG(
+              "You have an installment due on {date}. Open Wall o' Pay to review.",
+              {'date': formattedDate},
+            )
+          : trG(
+              'Installment {name} ({seq}/{tenor}) of {amount} is due on {date}',
+              {
+                'name': inst.name,
+                'seq': inst.paidCount + 1,
+                'tenor': inst.tenor,
+                'amount': formattedAmount,
+                'date': formattedDate,
+              },
+            );
+
+      await NotificationService.instance.showInstallmentReminder(
+        notificationId: ('inst_${inst.id}').hashCode & 0x7fffffff,
+        title: title,
+        body: body,
+      );
+
+      await prefs.setBool(key, true);
+    }
+  } catch (e) {
+    debugPrint('Installment due reminder check failed: $e');
   }
 }
 
@@ -390,7 +514,9 @@ Future<void> checkHarvestRecapNotification({
     final alreadyNotified = prefs.getBool(notifiedKey) == true;
     if (lastSeen == completed.key || alreadyNotified) return;
 
-    final txs = await db.watchTransactionsBetween(completed.start, completed.end).first;
+    final txs = await db
+        .watchTransactionsBetween(completed.start, completed.end)
+        .first;
     if (!shouldSendRecapNotification(
       enabled: enabled,
       completedPeriodKey: completed.key,
@@ -413,10 +539,9 @@ Future<void> checkHarvestRecapNotification({
           ? 'Weekly Financial Review'
           : 'Monthly Financial Review',
     );
-    final body = trG(
-      'Your recap for {period} is ready inside Insights.',
-      {'period': periodLabel},
-    );
+    final body = trG('Your recap for {period} is ready inside Insights.', {
+      'period': periodLabel,
+    });
 
     await NotificationService.instance.showRecapDigest(
       notificationId: ('recap_${completed.key}').hashCode & 0x7fffffff,

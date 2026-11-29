@@ -8,12 +8,14 @@ void main() {
       const prefs = ModulePrefs();
       expect(prefs.goals, isTrue);
       expect(prefs.debts, isTrue);
+      expect(prefs.installments, isTrue);
       expect(prefs.recurring, isTrue);
       expect(prefs.transfer, isTrue);
       expect(prefs.budget, isTrue);
-      expect(prefs.activeCount, 5);
+      expect(prefs.activeCount, 6);
       expect(prefs.isEnabled('goals'), isTrue);
       expect(prefs.isEnabled('debts'), isTrue);
+      expect(prefs.isEnabled('installments'), isTrue);
       expect(prefs.isEnabled('recurring'), isTrue);
       expect(prefs.isEnabled('transfer'), isTrue);
       expect(prefs.isEnabled('budget'), isTrue);
@@ -28,10 +30,11 @@ void main() {
 
       expect(updated.goals, isFalse);
       expect(updated.debts, isFalse);
+      expect(updated.installments, isTrue);
       expect(updated.recurring, isTrue);
       expect(updated.transfer, isTrue);
       expect(updated.budget, isTrue);
-      expect(updated.activeCount, 3);
+      expect(updated.activeCount, 4);
     });
 
     test('Bilingual module strings exist in EN and ID', () {

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'lock.dart';
+import 'receipt_ocr_service.dart';
 import 'tables.dart' show TxType;
 import 'transaction_parser.dart';
 import '../features/transactions/transaction_form.dart';
@@ -204,13 +205,27 @@ class ShareService {
       note = parsed.note;
     }
 
-    if (imagePath != null && note.isEmpty) {
-      note = 'Receipt';
-    }
-
     String? validImagePath;
     if (imagePath != null && File(imagePath).existsSync()) {
       validImagePath = imagePath;
+    }
+
+    if (validImagePath != null && parsedAmount == null) {
+      final ocr = await ReceiptOcrService.parseReceiptImage(validImagePath);
+      if (ocr != null) {
+        parsedAmount ??= ocr.amount;
+        parsedType ??= ocr.type;
+        parsedCategoryId ??= ocr.categoryId;
+        if ((note.isEmpty || note == 'Receipt') &&
+            ocr.note != null &&
+            ocr.note!.isNotEmpty) {
+          note = ocr.note!;
+        }
+      }
+    }
+
+    if (imagePath != null && note.isEmpty) {
+      note = 'Receipt';
     }
 
     if (!Lock.instance.isLocked.value && context.mounted) {

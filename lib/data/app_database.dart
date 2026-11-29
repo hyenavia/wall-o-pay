@@ -82,13 +82,15 @@ class SyncTable {
   DebtPayments,
   PendingTransactions,
   TxTemplates,
+  Installments,
+  InstallmentPayments,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'wall_o_pay'));
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -141,6 +143,10 @@ class AppDatabase extends _$AppDatabase {
             try {
               await m.createTable(pendingTransactions);
             } catch (_) {}
+          }
+          if (from < 10) {
+            await m.createTable(installments);
+            await m.createTable(installmentPayments);
           }
         },
         beforeOpen: (details) async {
@@ -917,6 +923,12 @@ class AppDatabase extends _$AppDatabase {
           (await select(pendingTransactions).get()).map((r) => r.toJson()).toList(),
       'txTemplates':
           (await select(txTemplates).get()).map((r) => r.toJson()).toList(),
+      'installments':
+          (await select(installments).get()).map((r) => r.toJson()).toList(),
+      'installmentPayments':
+          (await select(installmentPayments).get())
+              .map((r) => r.toJson())
+              .toList(),
     };
   }
 
@@ -978,6 +990,16 @@ class AppDatabase extends _$AppDatabase {
         await delete(txTemplates).go();
       } catch (e) {
         debugPrint('[AppDatabase] Warning resetting txTemplates: $e');
+      }
+      try {
+        await delete(installmentPayments).go();
+      } catch (e) {
+        debugPrint('[AppDatabase] Warning resetting installmentPayments: $e');
+      }
+      try {
+        await delete(installments).go();
+      } catch (e) {
+        debugPrint('[AppDatabase] Warning resetting installments: $e');
       }
       await delete(categories).go();
       await delete(wallets).go();
@@ -1395,6 +1417,67 @@ class AppDatabase extends _$AppDatabase {
               return false;
             }
             await into(txTemplates).insertOnConflictUpdate(remote);
+            return true;
+          },
+        ),
+        SyncTable(
+          name: 'installments',
+          changed: (since) async => (await (select(installments)
+                    ..where((r) => r.updatedAt.isBiggerThanValue(since)))
+                  .get())
+              .map((r) => r.toJson())
+              .toList(),
+          applyRemote: (json) async {
+            final parsed = Installment.fromJson(json);
+            if (parsed.id.trim().isEmpty ||
+                parsed.installmentAmount <= 0 ||
+                parsed.installmentAmount > _maxSafeAmount ||
+                parsed.tenor < 1 ||
+                parsed.tenor > 600 ||
+                parsed.paidCount < 0 ||
+                parsed.paidCount > parsed.tenor ||
+                parsed.reminderDaysBefore < 0 ||
+                parsed.reminderDaysBefore > 31) {
+              return false;
+            }
+            final remote = parsed.copyWith(
+              updatedAt: clampRemoteUpdatedAt(parsed.updatedAt),
+            );
+            final local = await (select(installments)
+                  ..where((r) => r.id.equals(remote.id)))
+                .getSingleOrNull();
+            if (local != null && !remote.updatedAt.isAfter(local.updatedAt)) {
+              return false;
+            }
+            await into(installments).insertOnConflictUpdate(remote);
+            return true;
+          },
+        ),
+        SyncTable(
+          name: 'installmentPayments',
+          changed: (since) async => (await (select(installmentPayments)
+                    ..where((r) => r.updatedAt.isBiggerThanValue(since)))
+                  .get())
+              .map((r) => r.toJson())
+              .toList(),
+          applyRemote: (json) async {
+            final parsed = InstallmentPayment.fromJson(json);
+            if (parsed.id.trim().isEmpty ||
+                parsed.amount < 0 ||
+                parsed.amount > _maxSafeAmount ||
+                parsed.sequence < 1) {
+              return false;
+            }
+            final remote = parsed.copyWith(
+              updatedAt: clampRemoteUpdatedAt(parsed.updatedAt),
+            );
+            final local = await (select(installmentPayments)
+                  ..where((r) => r.id.equals(remote.id)))
+                .getSingleOrNull();
+            if (local != null && !remote.updatedAt.isAfter(local.updatedAt)) {
+              return false;
+            }
+            await into(installmentPayments).insertOnConflictUpdate(remote);
             return true;
           },
         ),
@@ -1925,6 +2008,310 @@ class AppDatabase extends _$AppDatabase {
   Future<void> restoreDebt(String id) async {
     await (update(debts)..where((x) => x.id.equals(id))).write(
       DebtsCompanion(
+        deletedAt: const Value(null),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  // ---------- Cicilan (Installments) ----------
+
+  Stream<List<Installment>> watchInstallments() {
+    return (select(installments)
+          ..where((i) => i.deletedAt.isNull())
+          ..orderBy([(i) => OrderingTerm.desc(i.createdAt)]))
+        .watch();
+  }
+
+  Stream<List<InstallmentPayment>> watchInstallmentPayments(String installmentId) {
+    return (select(installmentPayments)
+          ..where((p) => p.installmentId.equals(installmentId) & p.deletedAt.isNull())
+          ..orderBy([
+            (p) => OrderingTerm.desc(p.sequence),
+            (p) => OrderingTerm.desc(p.createdAt),
+          ]))
+        .watch();
+  }
+
+  static void _validateInstallmentInput({
+    required String name,
+    required int installmentAmount,
+    required int tenor,
+    required int reminderDaysBefore,
+  }) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || trimmed.length > 80) {
+      throw ArgumentError.value(name, 'name', 'Name must be 1..80 characters');
+    }
+    if (installmentAmount <= 0 || installmentAmount > _maxSafeAmount) {
+      throw ArgumentError.value(
+        installmentAmount,
+        'installmentAmount',
+        'Installment amount out of range',
+      );
+    }
+    if (tenor < 1 || tenor > 600) {
+      throw ArgumentError.value(tenor, 'tenor', 'Tenor must be 1..600');
+    }
+    if (reminderDaysBefore < 0 || reminderDaysBefore > 31) {
+      throw ArgumentError.value(
+        reminderDaysBefore,
+        'reminderDaysBefore',
+        'Reminder days out of range',
+      );
+    }
+  }
+
+  Future<String> addInstallment({
+    required String name,
+    required InstallmentKind kind,
+    required InstallmentPeriod period,
+    required int installmentAmount,
+    required int tenor,
+    required DateTime firstDueDate,
+    required String categoryId,
+    String? walletId,
+    int paidCount = 0,
+    bool reminderEnabled = true,
+    int reminderDaysBefore = 1,
+    String note = '',
+  }) async {
+    _validateInstallmentInput(
+      name: name,
+      installmentAmount: installmentAmount,
+      tenor: tenor,
+      reminderDaysBefore: reminderDaysBefore,
+    );
+    final id = newId();
+    final now = DateTime.now();
+    final clampedPaid = paidCount.clamp(0, tenor).toInt();
+    final dueDay = DateTime(firstDueDate.year, firstDueDate.month, firstDueDate.day);
+
+    await into(installments).insert(
+      InstallmentsCompanion.insert(
+        id: Value(id),
+        name: name.trim(),
+        kind: kind,
+        period: period,
+        installmentAmount: installmentAmount,
+        tenor: tenor,
+        paidCount: Value(clampedPaid),
+        firstDueDate: dueDay,
+        categoryId: categoryId,
+        walletId: Value(walletId),
+        reminderEnabled: Value(reminderEnabled),
+        reminderDaysBefore: Value(reminderDaysBefore),
+        note: Value(note),
+        createdAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
+    return id;
+  }
+
+  Future<void> updateInstallment(
+    String id, {
+    required String name,
+    required InstallmentKind kind,
+    required InstallmentPeriod period,
+    required int installmentAmount,
+    required int tenor,
+    required DateTime firstDueDate,
+    required String categoryId,
+    String? walletId,
+    int? paidCount,
+    bool reminderEnabled = true,
+    int reminderDaysBefore = 1,
+    String note = '',
+  }) async {
+    _validateInstallmentInput(
+      name: name,
+      installmentAmount: installmentAmount,
+      tenor: tenor,
+      reminderDaysBefore: reminderDaysBefore,
+    );
+    final existing = await (select(installments)..where((x) => x.id.equals(id)))
+        .getSingleOrNull();
+    final rawPaid = paidCount ?? existing?.paidCount ?? 0;
+    final clampedPaid = rawPaid.clamp(0, tenor).toInt();
+    final dueDay = DateTime(firstDueDate.year, firstDueDate.month, firstDueDate.day);
+
+    await (update(installments)..where((x) => x.id.equals(id))).write(
+      InstallmentsCompanion(
+        name: Value(name.trim()),
+        kind: Value(kind),
+        period: Value(period),
+        installmentAmount: Value(installmentAmount),
+        tenor: Value(tenor),
+        paidCount: Value(clampedPaid),
+        firstDueDate: Value(dueDay),
+        categoryId: Value(categoryId),
+        walletId: Value(walletId),
+        reminderEnabled: Value(reminderEnabled),
+        reminderDaysBefore: Value(reminderDaysBefore),
+        note: Value(note),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  /// Mencatat pembayaran angsuran berikutnya sekaligus membuat transaksi pengeluaran dompet secara atomik.
+  Future<String?> payInstallment({
+    required String installmentId,
+    required int amount,
+    required String walletId,
+    required String transactionNote,
+    DateTime? date,
+    String note = '',
+  }) async {
+    if (amount <= 0 || amount > _maxSafeAmount) return null;
+    return transaction(() async {
+      final inst = await (select(installments)
+            ..where((x) => x.id.equals(installmentId) & x.deletedAt.isNull()))
+          .getSingleOrNull();
+      if (inst == null || inst.paidCount >= inst.tenor) return null;
+
+      final now = date ?? DateTime.now();
+      final txId = newId();
+      final paymentId = newId();
+      final nextSeq = inst.paidCount + 1;
+
+      await into(transactions).insert(
+        TransactionsCompanion.insert(
+          id: Value(txId),
+          amount: amount,
+          type: TxType.expense,
+          categoryId: inst.categoryId,
+          date: DateTime(now.year, now.month, now.day),
+          note: Value(transactionNote),
+          walletId: Value(walletId),
+        ),
+      );
+
+      await into(installmentPayments).insert(
+        InstallmentPaymentsCompanion.insert(
+          id: Value(paymentId),
+          installmentId: installmentId,
+          amount: amount,
+          sequence: nextSeq,
+          date: now,
+          walletId: Value(walletId),
+          transactionId: Value(txId),
+          note: Value(note),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+
+      await (update(installments)..where((x) => x.id.equals(installmentId))).write(
+        InstallmentsCompanion(
+          paidCount: Value(nextSeq),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+      return paymentId;
+    });
+  }
+
+  /// Menghapus riwayat pembayaran angsuran secara lunak, mengurangi `paidCount`, dan menghapus transaksi terkait.
+  Future<void> deleteInstallmentPayment(String paymentId) async {
+    await transaction(() async {
+      final payment = await (select(installmentPayments)
+            ..where((p) => p.id.equals(paymentId) & p.deletedAt.isNull()))
+          .getSingleOrNull();
+      if (payment == null) return;
+
+      final now = DateTime.now();
+      await (update(installmentPayments)..where((p) => p.id.equals(paymentId)))
+          .write(
+        InstallmentPaymentsCompanion(
+          deletedAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+
+      final inst = await (select(installments)
+            ..where((i) => i.id.equals(payment.installmentId)))
+          .getSingleOrNull();
+      if (inst != null) {
+        final nextPaid = (inst.paidCount - 1).clamp(0, inst.tenor).toInt();
+        await (update(installments)..where((i) => i.id.equals(inst.id))).write(
+          InstallmentsCompanion(
+            paidCount: Value(nextPaid),
+            updatedAt: Value(now),
+          ),
+        );
+      }
+
+      if (payment.transactionId != null) {
+        await (update(transactions)
+              ..where((t) => t.id.equals(payment.transactionId!)))
+            .write(
+          TransactionsCompanion(
+            deletedAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+      }
+    });
+  }
+
+  /// Memulihkan riwayat pembayaran angsuran yang baru dihapus (untuk fitur Undo).
+  Future<void> restoreInstallmentPayment(String paymentId) async {
+    await transaction(() async {
+      final payment = await (select(installmentPayments)
+            ..where((p) => p.id.equals(paymentId)))
+          .getSingleOrNull();
+      if (payment == null || payment.deletedAt == null) return;
+
+      final now = DateTime.now();
+      await (update(installmentPayments)..where((p) => p.id.equals(paymentId)))
+          .write(
+        InstallmentPaymentsCompanion(
+          deletedAt: const Value(null),
+          updatedAt: Value(now),
+        ),
+      );
+
+      final inst = await (select(installments)
+            ..where((i) => i.id.equals(payment.installmentId)))
+          .getSingleOrNull();
+      if (inst != null) {
+        final nextPaid = (inst.paidCount + 1).clamp(0, inst.tenor).toInt();
+        await (update(installments)..where((i) => i.id.equals(inst.id))).write(
+          InstallmentsCompanion(
+            paidCount: Value(nextPaid),
+            updatedAt: Value(now),
+          ),
+        );
+      }
+
+      if (payment.transactionId != null) {
+        await (update(transactions)
+              ..where((t) => t.id.equals(payment.transactionId!)))
+            .write(
+          TransactionsCompanion(
+            deletedAt: const Value(null),
+            updatedAt: Value(now),
+          ),
+        );
+      }
+    });
+  }
+
+  Future<void> deleteInstallment(String id) async {
+    final now = DateTime.now();
+    await (update(installments)..where((x) => x.id.equals(id))).write(
+      InstallmentsCompanion(
+        deletedAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  Future<void> restoreInstallment(String id) async {
+    await (update(installments)..where((x) => x.id.equals(id))).write(
+      InstallmentsCompanion(
         deletedAt: const Value(null),
         updatedAt: Value(DateTime.now()),
       ),

@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wall_o_pay/core/l10n.dart';
 import 'package:wall_o_pay/data/lock.dart';
+import 'package:wall_o_pay/data/receipt_ocr_service.dart';
 import 'package:wall_o_pay/data/tables.dart';
 import 'package:wall_o_pay/data/transaction_parser.dart';
 
@@ -31,6 +34,50 @@ void main() {
       expect(TransactionParser.suggestCategory('Perjalanan naik Grab Car', TxType.expense)?.$2, 'Transport');
       expect(TransactionParser.suggestCategory('Tagihan listrik PLN', TxType.expense)?.$2, 'Rent & Bills');
       expect(TransactionParser.suggestCategory('Beli baju di Shopee', TxType.expense)?.$2, 'Shopping');
+    });
+
+    test('extractReceiptAmount prioritizes total over admin fee and dates', () {
+      const receipt = '''
+        30/11/2026 14:25:10
+        GoPay QRIS
+        Merchant Kopi Kenangan
+        Subtotal: Rp 45.000
+        Biaya Admin: Rp 1.000
+        Total Bayar: Rp 46.000
+      ''';
+      expect(TransactionParser.extractReceiptAmount(receipt), 46000);
+    });
+
+    test('extractReceiptAmount handles two-line total and bare numbers', () {
+      const receipt = '''
+        INDOMARET
+        29/11/2026 19:00
+        TOTAL
+        87.500
+      ''';
+      expect(TransactionParser.extractReceiptAmount(receipt), 87500);
+    });
+
+    test('ReceiptOcrService.parseReceiptImage parses OCR text from image file', () async {
+      final tmpDir = Directory.systemTemp.createTempSync('wop_ocr_test_');
+      final tmpFile = File('${tmpDir.path}/receipt.jpg')..writeAsBytesSync([1, 2, 3]);
+      ReceiptOcrService.testTextExtractor = (_) async => '''
+        BCA mobile
+        Transfer Berhasil
+        Nominal
+        Rp 250.000
+        Biaya Admin Rp 2.500
+      ''';
+      try {
+        final result = await ReceiptOcrService.parseReceiptImage(tmpFile.path);
+        expect(result, isNotNull);
+        expect(result!.amount, 250000);
+        expect(result.type, TxType.expense);
+        expect(result.note, contains('BCA'));
+      } finally {
+        ReceiptOcrService.testTextExtractor = null;
+        tmpDir.deleteSync(recursive: true);
+      }
     });
   });
 

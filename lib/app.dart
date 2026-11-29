@@ -194,6 +194,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
     ShareService.initialize(context, ref);
     RecurringService.checkAndGenerateDue(ref.read(databaseProvider));
     checkDebtDueReminders(ref.read(databaseProvider));
+    checkInstallmentDueReminders(ref.read(databaseProvider));
     _checkRecapNotification();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -227,6 +228,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
       UpdateCheckerService.checkAndNotify(ref, context: context);
       RecurringService.checkAndGenerateDue(ref.read(databaseProvider));
       checkDebtDueReminders(ref.read(databaseProvider));
+      checkInstallmentDueReminders(ref.read(databaseProvider));
       _checkRecapNotification();
       ShareService.checkSharedData(context);
       final user = ref.read(currentUserProvider);

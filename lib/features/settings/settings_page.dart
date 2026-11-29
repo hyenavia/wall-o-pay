@@ -1432,6 +1432,7 @@ class _ModulePrefsSheet extends ConsumerWidget {
                       onPressed: () => ctl.setAll(
                         goals: true,
                         debts: true,
+                        installments: true,
                         recurring: true,
                         transfer: true,
                         budget: true,
@@ -1445,6 +1446,7 @@ class _ModulePrefsSheet extends ConsumerWidget {
                       onPressed: () => ctl.setAll(
                         goals: false,
                         debts: false,
+                        installments: false,
                         recurring: false,
                         transfer: false,
                         budget: false,
@@ -1505,6 +1507,32 @@ class _ModulePrefsSheet extends ConsumerWidget {
                 ),
                 value: modules.debts,
                 onChanged: (v) => ctl.setModule('debts', v),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                secondary: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: colors.expense.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Center(
+                    child: AppDuotoneIcon(
+                      PhosphorIconsDuotone.creditCard,
+                      size: 18,
+                      color: colors.expense,
+                    ),
+                  ),
+                ),
+                title: Text(context.tr('Installments')),
+                subtitle: Text(
+                  context.tr('Track loans, mortgages, and paylater with due-date reminders.'),
+                  style: TextStyle(fontSize: 12, color: muted),
+                ),
+                value: modules.installments,
+                onChanged: (v) => ctl.setModule('installments', v),
               ),
               const Divider(height: 1),
               SwitchListTile(

@@ -339,14 +339,15 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      expect(container.read(modulePrefsProvider).activeCount, 5);
+      expect(container.read(modulePrefsProvider).activeCount, 6);
       await container.read(modulePrefsProvider.notifier).setModule('budget', false);
       expect(container.read(modulePrefsProvider).budget, isFalse);
-      expect(container.read(modulePrefsProvider).activeCount, 4);
+      expect(container.read(modulePrefsProvider).activeCount, 5);
 
       await container.read(modulePrefsProvider.notifier).setAll(
             goals: false,
             debts: false,
+            installments: false,
             recurring: false,
             transfer: false,
             budget: false,

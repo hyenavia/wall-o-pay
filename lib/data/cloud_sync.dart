@@ -272,6 +272,9 @@ class AutoSyncService {
         'pendingTransactions',
         'tx_templates',
         'txTemplates',
+        'installments',
+        'installment_payments',
+        'installmentPayments',
       };
       final hasSyncTable = updates.any((u) => syncTableNames.contains(u.table));
       if (hasSyncTable) {
@@ -795,6 +798,8 @@ class AutoSyncService {
         'tx_templates',
         'pendingTransactions',
         'pending_transactions',
+        'installments',
+        'installmentPayments',
       ];
 
       for (final colName in collections) {

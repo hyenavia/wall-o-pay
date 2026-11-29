@@ -15,6 +15,7 @@ import '../budget/budget_page.dart';
 import '../categories/categories_page.dart';
 import '../debts/debts_page.dart';
 import '../goals/goals_page.dart';
+import '../installments/installments_page.dart';
 import '../recurring/recurring_page.dart';
 import '../settings/report_dialog.dart';
 import '../settings/settings_page.dart';
@@ -124,6 +125,14 @@ class MorePage extends ConsumerWidget {
           context.tr('Debts & splits'),
           context.tr('Who owes whom, and splitting bills'),
           () => open(const DebtsPage()),
+        ),
+      if (modules.installments)
+        tile(
+          Icons.credit_card_outlined,
+          colors.expense,
+          context.tr('Installments'),
+          context.tr('Mortgage, vehicle, gadget, and paylater installments'),
+          () => open(const InstallmentsPage()),
         ),
     ];
 

@@ -25,6 +25,7 @@ import '../../data/feature_prefs.dart';
 import '../../data/feature_providers.dart';
 import '../../data/module_prefs.dart';
 import '../../data/notifications.dart';
+import '../../data/receipt_ocr_service.dart';
 import '../../data/tables.dart' show NeedWant, TxType;
 
 enum _TxFormAction { duplicate }
@@ -146,6 +147,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   Map<String, int> _usage = const {};
   bool _showMoreDetails = false;
   bool _showAdminFee = false;
+  bool _isScanningReceipt = false;
 
   @override
   void initState() {
@@ -223,8 +225,42 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
         maxHeight: 1920,
         imageQuality: 85,
       );
-      if (picked != null) {
-        setState(() => _receiptPath = picked.path);
+      if (picked == null || !mounted) return;
+      setState(() {
+        _receiptPath = picked.path;
+        _isScanningReceipt = true;
+      });
+      try {
+        final ocr = await ReceiptOcrService.parseReceiptImage(picked.path);
+        if (!mounted || ocr == null) return;
+        var detectedAmount = false;
+        setState(() {
+          if (ocr.amount != null &&
+              ocr.amount! > 0 &&
+              parseAmount(_amount.text) == 0) {
+            _amount.text = formatThousands(ocr.amount!);
+            detectedAmount = true;
+          }
+          if (_note.text.trim().isEmpty &&
+              ocr.note != null &&
+              ocr.note!.isNotEmpty) {
+            _note.text = ocr.note!;
+          }
+          if (_categoryId == null &&
+              ocr.categoryId != null &&
+              ocr.type == _type) {
+            _categoryId = ocr.categoryId;
+          }
+        });
+        if (detectedAmount) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.tr('Receipt amount detected'))),
+          );
+        }
+      } finally {
+        if (mounted) {
+          setState(() => _isScanningReceipt = false);
+        }
       }
     } catch (e) {
       debugPrint('Error picking receipt image: $e');
@@ -1125,7 +1161,9 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              context.tr('Receipt Attached'),
+                              _isScanningReceipt
+                                  ? context.tr('Scanning receipt...')
+                                  : context.tr('Receipt Attached'),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: colors.textPrimary,

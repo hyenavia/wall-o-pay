@@ -59,7 +59,8 @@ rules_version = '2';
 //   - categories, wallets, transactions, budgets,
 //   - savingsGoals, savings_goals, recurringRules, recurring_rules,
 //   - debts, debtPayments, debt_payments,
-//   - pendingTransactions, pending_transactions, txTemplates, tx_templates
+//   - pendingTransactions, pending_transactions, txTemplates, tx_templates,
+//   - installments, installmentPayments
 // Common Required Fields (SyncColumns):
 //   - id: string (required, immutable, matches recordId, 1..128 chars)
 //   - createdAt: int (required, epoch ms)
@@ -252,7 +253,9 @@ service cloud.firestore {
         'pendingTransactions',
         'pending_transactions',
         'txTemplates',
-        'tx_templates'
+        'tx_templates',
+        'installments',
+        'installmentPayments'
       ];
     }
 
@@ -277,7 +280,9 @@ service cloud.firestore {
              isValidOptionalString('categoryId', 1, 128) &&
              isValidOptionalString('walletId', 1, 128) &&
              isValidOptionalString('toWalletId', 1, 128) &&
-             isValidOptionalString('receiptPath', 0, 1024);
+             isValidOptionalString('receiptPath', 0, 1024) &&
+             isValidOptionalString('kind', 1, 30) &&
+             isValidOptionalString('period', 1, 30);
     }
 
     // ===============================================================

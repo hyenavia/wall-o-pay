@@ -37,6 +37,15 @@ final debtPaymentsProvider =
   return ref.watch(databaseProvider).watchDebtPayments(debtId);
 });
 
+final installmentsProvider = StreamProvider<List<Installment>>((ref) {
+  return ref.watch(databaseProvider).watchInstallments();
+});
+
+final installmentPaymentsProvider =
+    StreamProvider.family<List<InstallmentPayment>, String>((ref, installmentId) {
+  return ref.watch(databaseProvider).watchInstallmentPayments(installmentId);
+});
+
 final pendingTransactionsProvider = StreamProvider<List<PendingTransaction>>((ref) {
   return ref.watch(databaseProvider).watchPendingTransactions();
 });

@@ -4,6 +4,21 @@ All notable changes to the **Wall o' Pay** modern & offline-first personal finan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.6.0] - 2026-11-30
+
+### Added
+- **Installments Module (`Cicilan`)**:
+  - Added dedicated `Installments` and `InstallmentPayments` Drift SQLite tables (schema `v10` migration), backup export/import support, two-way Firestore sync, and Firestore security rules validation.
+  - Built `InstallmentsPage` (accessible from **More Features** and configurable via **Settings → Active Modules**) supporting installment types (`Mortgage / House`, `Vehicle`, `Electronics`, `PayLater / Loan`, `Other`), weekly/monthly periods, tenor progress tracking, and 1-tap installment payment linked directly to expense transactions.
+  - Added offline due-date notifications (`checkInstallmentDueReminders`) with configurable lead time (`On due date`, `1 day before`, `3 days before`) and privacy redaction.
+
+## [3.5.0] - 2026-11-30
+
+### Added
+- **Offline On-Device Receipt OCR (`ReceiptOcrService`)**:
+  - Added on-device text recognition via `google_mlkit_text_recognition` so receipt images shared from other apps (`ShareService`) or attached via Camera/Gallery inside `TransactionForm` automatically extract the transaction amount, type, category, and merchant/source note completely offline.
+  - Added `TransactionParser.extractReceiptAmount` and `TransactionParser.parseReceiptText` to prioritize `Total` / `Total Bayar` / `Nominal` lines over admin fees, subtotals, and dates/times.
+
 ## [3.4.2] - 2026-11-25
 
 ### Fixed

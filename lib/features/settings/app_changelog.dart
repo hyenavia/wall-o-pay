@@ -45,10 +45,40 @@ class ReleaseEntry {
 class AppChangelog {
   static const List<ReleaseEntry> releases = [
     ReleaseEntry(
+      version: '3.6.0',
+      dateEn: 'November 30, 2026',
+      dateId: '30 November 2026',
+      isCurrent: true,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn:
+              'Installments Module — Track mortgage, vehicle, electronics, and paylater installments with tenor progress, 1-tap wallet payment, due-date reminders, and cloud sync.',
+          textId:
+              'Modul Cicilan — Catat cicilan rumah/KPR, kendaraan, elektronik, dan paylater lengkap dengan progres tenor, bayar 1-ketuk ke transaksi dompet, pengingat jatuh tempo, dan sinkronisasi cloud.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.5.0',
+      dateEn: 'November 30, 2026',
+      dateId: '30 November 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn:
+              'Offline Receipt OCR — Receipt images shared from other apps or picked via Camera/Gallery in the transaction form now automatically scan and fill the transaction amount, category, and note on-device.',
+          textId:
+              'OCR Struk Offline — Gambar struk yang di-share dari aplikasi lain atau dipilih lewat Kamera/Galeri di form transaksi kini otomatis dipindai di perangkat untuk mengisi nominal, kategori, dan catatan.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
       version: '3.4.2',
       dateEn: 'November 25, 2026',
       dateId: '25 November 2026',
-      isCurrent: true,
+      isCurrent: false,
       changes: [
         ChangeItem(
           type: ChangeType.fixed,

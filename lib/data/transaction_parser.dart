@@ -54,6 +54,87 @@ class TransactionParser {
     return int.tryParse(numStr.trim());
   }
 
+  /// Ekstrak angka nominal tanpa prefix mata uang dari satu baris struk (misal `45.000` atau `45,000.00`).
+  static int? _extractBareAmountFromLine(String line) {
+    final cleaned = line
+        .replaceAll(RegExp(r'\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b'), ' ')
+        .replaceAll(RegExp(r'\b\d{1,2}:\d{2}(?::\d{2})?\b'), ' ');
+
+    final match = RegExp(
+      r'(?<![0-9A-Za-z])([0-9]{1,3}(?:\.[0-9]{3})+(?:,[0-9]{1,2})?|[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]{4,9})(?![0-9A-Za-z])',
+    ).firstMatch(cleaned);
+    if (match == null) return null;
+
+    var numStr = match.group(1)!;
+    if (numStr.contains(',') && numStr.contains('.')) {
+      if (numStr.lastIndexOf('.') > numStr.lastIndexOf(',')) {
+        numStr = numStr.split('.')[0].replaceAll(',', '');
+      } else {
+        numStr = numStr.split(',')[0].replaceAll('.', '');
+      }
+    } else if (numStr.contains('.')) {
+      final parts = numStr.split('.');
+      if (parts.length == 2 && parts[1].length <= 2) {
+        numStr = parts[0];
+      } else {
+        numStr = numStr.replaceAll('.', '');
+      }
+    } else if (numStr.contains(',')) {
+      final parts = numStr.split(',');
+      if (parts.length == 2 && parts[1].length <= 2) {
+        numStr = parts[0];
+      } else {
+        numStr = numStr.replaceAll(',', '');
+      }
+    }
+    return int.tryParse(numStr.trim());
+  }
+
+  /// Ekstrak nominal utama dari teks hasil OCR struk dengan memprioritaskan baris Total/Nominal.
+  static int? extractReceiptAmount(String text) {
+    final lines = text
+        .split(RegExp(r'\r?\n'))
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+
+    final excludedLine = RegExp(
+      r'\b(sub\s*total|subtotal|admin|biaya\s*(?:admin|layanan|jasa)|diskon|discount|potongan|ppn|pajak|tax|kembalian|kembali|change|cashback|saldo|balance)\b',
+      caseSensitive: false,
+    );
+
+    final tiers = [
+      RegExp(
+        r'\b(grand\s*total|total\s*bayar|total\s*pembayaran|total\s*transaksi|total\s*tagihan|jumlah\s*bayar|total\s*amount)\b',
+        caseSensitive: false,
+      ),
+      RegExp(
+        r'\b(total|nominal|jumlah|amount|sebesar)\b',
+        caseSensitive: false,
+      ),
+    ];
+
+    for (final tier in tiers) {
+      for (var i = 0; i < lines.length; i++) {
+        final line = lines[i];
+        if (!tier.hasMatch(line) || excludedLine.hasMatch(line)) continue;
+
+        final amount = extractAmount(line) ?? _extractBareAmountFromLine(line);
+        if (amount != null && amount > 0) return amount;
+
+        // Pada struk dua kolom, angka sering terbaca di baris tepat di bawah label Total.
+        if (i + 1 < lines.length && !excludedLine.hasMatch(lines[i + 1])) {
+          final nextAmount =
+              extractAmount(lines[i + 1]) ??
+              _extractBareAmountFromLine(lines[i + 1]);
+          if (nextAmount != null && nextAmount > 0) return nextAmount;
+        }
+      }
+    }
+
+    return extractAmount(text);
+  }
+
   /// Deteksi nama aplikasi bank/e-wallet berdasarkan teks.
   static String detectSourceApp(String text, {String? packageName, String? title}) {
     final lower = '${title ?? ''} $text ${packageName ?? ''}'.toLowerCase();
@@ -219,15 +300,32 @@ class TransactionParser {
     String? categoryId,
     String sourceApp,
     String note,
-  }) parseSharedText(String text) {
-    final amount = extractAmount(text);
+  }) parseSharedText(String text) => _parseText(text, isReceipt: false);
+
+  /// Paket ekstraksi lengkap dari teks hasil OCR gambar struk.
+  static ({
+    int? amount,
+    TxType type,
+    String? categoryId,
+    String sourceApp,
+    String note,
+  }) parseReceiptText(String text) => _parseText(text, isReceipt: true);
+
+  static ({
+    int? amount,
+    TxType type,
+    String? categoryId,
+    String sourceApp,
+    String note,
+  }) _parseText(String text, {required bool isReceipt}) {
+    final amount = isReceipt ? extractReceiptAmount(text) : extractAmount(text);
     final sourceApp = detectSourceApp(text);
     final type = detectType(text);
     final categoryId = suggestCategory(text, type)?.$1;
     final merchant = extractMerchantNote(text, sourceApp);
     final isGenericFallback = merchant == 'Transaksi $sourceApp';
     final note = isGenericFallback
-        ? merchant
+        ? (isReceipt && sourceApp == 'Bank / E-Wallet' ? 'Receipt' : merchant)
         : (sourceApp != 'Bank / E-Wallet' &&
                 !merchant.toLowerCase().contains(sourceApp.toLowerCase())
             ? '[$sourceApp] $merchant'

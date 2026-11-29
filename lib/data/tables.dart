@@ -17,6 +17,33 @@ enum NeedWant { need, want }
 /// Arah pencatatan utang-piutang: dipinjamkan ke orang lain (`lent`/piutang) atau meminjam dari orang (`borrowed`/utang).
 enum DebtDirection { lent, borrowed }
 
+/// Jenis aset/tujuan cicilan pada tabel `Installments`.
+enum InstallmentKind { house, vehicle, electronics, paylater, other }
+
+/// Periode pembayaran cicilan pada tabel `Installments`.
+enum InstallmentPeriod { weekly, monthly }
+
+/// Menghitung tanggal jatuh tempo angsuran ke-[index] (0-based) dengan jangkar hari dari [first].
+DateTime installmentDueDate(DateTime first, InstallmentPeriod period, int index) {
+  if (period == InstallmentPeriod.weekly) {
+    return DateTime(first.year, first.month, first.day + 7 * index);
+  }
+  final totalMonths = (first.year * 12 + (first.month - 1)) + index;
+  final targetYear = totalMonths ~/ 12;
+  final targetMonth = (totalMonths % 12) + 1;
+  final maxDay = DateTime(targetYear, targetMonth + 1, 0).day;
+  final clampedDay = first.day < maxDay ? first.day : maxDay;
+  return DateTime(targetYear, targetMonth, clampedDay);
+}
+
+/// ID kategori pengeluaran default berdasarkan jenis cicilan.
+String defaultCategoryIdForInstallmentKind(InstallmentKind kind) => switch (kind) {
+  InstallmentKind.house => 'cat-exp-housing',
+  InstallmentKind.vehicle => 'cat-exp-transport',
+  InstallmentKind.electronics => 'cat-exp-shopping',
+  InstallmentKind.paylater || InstallmentKind.other => 'cat-exp-other',
+};
+
 /// ID unik (UUID) supaya aman disinkronkan antar perangkat nanti.
 String newId() => const Uuid().v4();
 
@@ -180,6 +207,42 @@ class TxTemplates extends Table with SyncColumns {
   TextColumn get categoryId => text()();
   TextColumn get walletId => text().nullable()();
   TextColumn get needWant => textEnum<NeedWant>().nullable()();
+  TextColumn get note => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Jadwal dan progres cicilan berkala (KPR, kendaraan, elektronik, PayLater, dll.).
+@DataClassName('Installment')
+class Installments extends Table with SyncColumns {
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  TextColumn get kind => textEnum<InstallmentKind>()();
+  TextColumn get period => textEnum<InstallmentPeriod>()();
+  IntColumn get installmentAmount => integer()();
+  IntColumn get tenor => integer()();
+  IntColumn get paidCount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get firstDueDate => dateTime()();
+  TextColumn get categoryId => text()();
+  TextColumn get walletId => text().nullable()();
+  BoolColumn get reminderEnabled => boolean().withDefault(const Constant(true))();
+  IntColumn get reminderDaysBefore => integer().withDefault(const Constant(1))();
+  TextColumn get note => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Riwayat pembayaran angsuran cicilan tertaut dengan transaksi dompet.
+@TableIndex(name: 'installment_payments_inst_idx', columns: {#installmentId, #deletedAt})
+@DataClassName('InstallmentPayment')
+class InstallmentPayments extends Table with SyncColumns {
+  TextColumn get installmentId => text()();
+  IntColumn get amount => integer()();
+  IntColumn get sequence => integer()();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get walletId => text().nullable()();
+  TextColumn get transactionId => text().nullable()();
   TextColumn get note => text().withDefault(const Constant(''))();
 
   @override
