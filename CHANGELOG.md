@@ -4,6 +4,12 @@ All notable changes to the **Wall o' Pay** modern & offline-first personal finan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.6.1] - 2026-11-30
+
+### Fixed
+- **Android R8 Release Build Compatibility (`google_mlkit_text_recognition`):**
+  - Added `android/app/proguard-rules.pro` with `-dontwarn` keep/ignore rules for unused optional ML Kit text recognition scripts (`chinese`, `devanagari`, `japanese`, `korean`) in our Latin-only build and wired it into `android/app/build.gradle.kts` `release` buildType, fixing `:app:minifyReleaseWithR8` failures in CI.
+
 ## [3.6.0] - 2026-11-30
 
 ### Added

@@ -45,10 +45,25 @@ class ReleaseEntry {
 class AppChangelog {
   static const List<ReleaseEntry> releases = [
     ReleaseEntry(
-      version: '3.6.0',
+      version: '3.6.1',
       dateEn: 'November 30, 2026',
       dateId: '30 November 2026',
       isCurrent: true,
+      changes: [
+        ChangeItem(
+          type: ChangeType.fixed,
+          textEn:
+              'Android R8 Release Build Fix — Added ProGuard rules for unused optional ML Kit scripts so release APK builds complete cleanly.',
+          textId:
+              'Perbaikan Build Release Android R8 — Menambahkan aturan ProGuard untuk skrip opsional ML Kit yang tidak digunakan agar kompilasi APK release berjalan lancar.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.6.0',
+      dateEn: 'November 30, 2026',
+      dateId: '30 November 2026',
+      isCurrent: false,
       changes: [
         ChangeItem(
           type: ChangeType.added,
