@@ -90,7 +90,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'wall_o_pay'));
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -147,6 +147,14 @@ class AppDatabase extends _$AppDatabase {
           if (from < 10) {
             await m.createTable(installments);
             await m.createTable(installmentPayments);
+          }
+          if (from < 11) {
+            try {
+              await m.addColumn(wallets, wallets.fundRole);
+            } catch (_) {}
+            try {
+              await m.addColumn(transactions, transactions.fundRole);
+            } catch (_) {}
           }
         },
         beforeOpen: (details) async {
@@ -470,6 +478,7 @@ class AppDatabase extends _$AppDatabase {
     String? icon,
     int? colorValue,
     int? initialBalance,
+    FundRole? fundRole,
   }) async {
     await (update(wallets)..where((w) => w.id.equals(id))).write(
       WalletsCompanion(
@@ -478,6 +487,7 @@ class AppDatabase extends _$AppDatabase {
         icon: icon == null ? const Value.absent() : Value(icon),
         colorValue: colorValue == null ? const Value.absent() : Value(colorValue),
         initialBalance: initialBalance == null ? const Value.absent() : Value(initialBalance),
+        fundRole: fundRole == null ? const Value.absent() : Value(fundRole),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -489,6 +499,7 @@ class AppDatabase extends _$AppDatabase {
     int initialBalance = 0,
     String icon = 'account_balance',
     int colorValue = 0xFF1E4238,
+    FundRole fundRole = FundRole.cashflow,
   }) async {
     await into(wallets).insert(
       WalletsCompanion.insert(
@@ -497,6 +508,7 @@ class AppDatabase extends _$AppDatabase {
         initialBalance: Value(initialBalance),
         icon: Value(icon),
         colorValue: Value(colorValue),
+        fundRole: Value(fundRole),
         createdAt: Value(DateTime.now()),
         updatedAt: Value(DateTime.now()),
       ),
@@ -679,6 +691,7 @@ class AppDatabase extends _$AppDatabase {
     String? toWalletId,
     String? receiptPath,
     NeedWant? needWant,
+    FundRole fundRole = FundRole.cashflow,
   }) async {
     final txId = newId();
     await into(transactions).insert(TransactionsCompanion.insert(
@@ -692,6 +705,7 @@ class AppDatabase extends _$AppDatabase {
       toWalletId: Value(toWalletId),
       receiptPath: Value(receiptPath),
       needWant: Value(needWant),
+      fundRole: Value(fundRole),
     ));
     return txId;
   }
@@ -709,6 +723,7 @@ class AppDatabase extends _$AppDatabase {
     bool clearReceipt = false,
     NeedWant? needWant,
     bool clearNeedWant = false,
+    FundRole? fundRole,
   }) async {
     await (update(transactions)..where((t) => t.id.equals(id))).write(
       TransactionsCompanion(
@@ -725,6 +740,7 @@ class AppDatabase extends _$AppDatabase {
         needWant: clearNeedWant
             ? const Value(null)
             : (needWant != null ? Value(needWant) : const Value.absent()),
+        fundRole: fundRole == null ? const Value.absent() : Value(fundRole),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -1108,6 +1124,14 @@ class AppDatabase extends _$AppDatabase {
 
   static const int _maxSafeAmount = 9999999999999; // 13 digits max
 
+  static Map<String, dynamic> _normalizeFundRoleJson(Map<String, dynamic> json) {
+    final raw = json['fundRole'];
+    if (raw is String && FundRole.values.any((e) => e.name == raw)) {
+      return json;
+    }
+    return <String, dynamic>{...json, 'fundRole': FundRole.cashflow.name};
+  }
+
   /// Urutan penting: kategori & dompet lebih dulu karena dipakai transaksi.
   List<SyncTable> get syncTables => [
         SyncTable(
@@ -1143,7 +1167,8 @@ class AppDatabase extends _$AppDatabase {
               .map((r) => r.toJson())
               .toList(),
           applyRemote: (json) async {
-            final parsed = Wallet.fromJson(json);
+            final safeJson = _normalizeFundRoleJson(json);
+            final parsed = Wallet.fromJson(safeJson);
             if (parsed.id.trim().isEmpty ||
                 parsed.name.trim().isEmpty ||
                 parsed.initialBalance.abs() > _maxSafeAmount) {
@@ -1170,7 +1195,8 @@ class AppDatabase extends _$AppDatabase {
               .map((r) => r.toJson())
               .toList(),
           applyRemote: (json) async {
-            final parsed = TransactionEntry.fromJson(json);
+            final safeJson = _normalizeFundRoleJson(json);
+            final parsed = TransactionEntry.fromJson(safeJson);
             if (parsed.id.trim().isEmpty ||
                 parsed.amount < 0 ||
                 parsed.amount > _maxSafeAmount) {

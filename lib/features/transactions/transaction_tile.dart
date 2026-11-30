@@ -10,7 +10,7 @@ import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../data/app_database.dart';
-import '../../data/tables.dart' show TxType;
+import '../../data/tables.dart' show FundRole, TxType;
 
 /// Satu baris transaksi: ikon kategori, judul, subjudul, nominal, dan keterangan kecil.
 class TransactionTile extends StatelessWidget {
@@ -56,7 +56,10 @@ class TransactionTile extends StatelessWidget {
       subtitle = '$fromName ➔ $toName';
     } else {
       final wName = wallet != null ? ' • ${context.tr(wallet!.name)}' : '';
-      subtitle = (entry.note.isEmpty ? context.tr(isIncome ? 'Income' : 'Expense') : catName) + wName;
+      final roleTag = entry.fundRole == FundRole.savings
+          ? ' • ${context.tr('Savings / Emergency')}'
+          : '';
+      subtitle = (entry.note.isEmpty ? context.tr(isIncome ? 'Income' : 'Expense') : catName) + wName + roleTag;
     }
 
     final muted = colors.textMuted;

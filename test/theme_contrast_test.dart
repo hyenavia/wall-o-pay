@@ -12,7 +12,7 @@ import 'package:wall_o_pay/core/theme.dart';
 import 'package:wall_o_pay/data/app_database.dart';
 import 'package:wall_o_pay/data/budget_rule.dart';
 import 'package:wall_o_pay/data/prefs.dart';
-import 'package:wall_o_pay/data/tables.dart' show TxType;
+import 'package:wall_o_pay/data/tables.dart' show FundRole, TxType;
 import 'package:wall_o_pay/features/budget/budget_pillar_card.dart';
 import 'package:wall_o_pay/features/more/more_page.dart';
 import 'package:wall_o_pay/features/onboarding/onboarding_page.dart';
@@ -145,6 +145,7 @@ void main() {
         categoryId: 'cat-food',
         note: 'Coffee & Lunch',
         date: now,
+        fundRole: FundRole.cashflow,
         createdAt: now,
         updatedAt: now,
       );

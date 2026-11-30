@@ -621,6 +621,16 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
     defaultValue: const Constant(0xFF1E4238),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<FundRole, String> fundRole =
+      GeneratedColumn<String>(
+        'fund_role',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('cashflow'),
+      ).withConverter<FundRole>($WalletsTable.$converterfundRole);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
@@ -631,6 +641,7 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
     initialBalance,
     icon,
     colorValue,
+    fundRole,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -745,6 +756,12 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
         DriftSqlType.int,
         data['${effectivePrefix}color_value'],
       )!,
+      fundRole: $WalletsTable.$converterfundRole.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}fund_role'],
+        )!,
+      ),
     );
   }
 
@@ -752,6 +769,9 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
   $WalletsTable createAlias(String alias) {
     return $WalletsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<FundRole, String, String> $converterfundRole =
+      const EnumNameConverter<FundRole>(FundRole.values);
 }
 
 class Wallet extends DataClass implements Insertable<Wallet> {
@@ -764,6 +784,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
   final int initialBalance;
   final String icon;
   final int colorValue;
+  final FundRole fundRole;
   const Wallet({
     required this.id,
     required this.createdAt,
@@ -774,6 +795,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     required this.initialBalance,
     required this.icon,
     required this.colorValue,
+    required this.fundRole,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -789,6 +811,11 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     map['initial_balance'] = Variable<int>(initialBalance);
     map['icon'] = Variable<String>(icon);
     map['color_value'] = Variable<int>(colorValue);
+    {
+      map['fund_role'] = Variable<String>(
+        $WalletsTable.$converterfundRole.toSql(fundRole),
+      );
+    }
     return map;
   }
 
@@ -805,6 +832,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       initialBalance: Value(initialBalance),
       icon: Value(icon),
       colorValue: Value(colorValue),
+      fundRole: Value(fundRole),
     );
   }
 
@@ -823,6 +851,9 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       initialBalance: serializer.fromJson<int>(json['initialBalance']),
       icon: serializer.fromJson<String>(json['icon']),
       colorValue: serializer.fromJson<int>(json['colorValue']),
+      fundRole: $WalletsTable.$converterfundRole.fromJson(
+        serializer.fromJson<String>(json['fundRole']),
+      ),
     );
   }
   @override
@@ -838,6 +869,9 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       'initialBalance': serializer.toJson<int>(initialBalance),
       'icon': serializer.toJson<String>(icon),
       'colorValue': serializer.toJson<int>(colorValue),
+      'fundRole': serializer.toJson<String>(
+        $WalletsTable.$converterfundRole.toJson(fundRole),
+      ),
     };
   }
 
@@ -851,6 +885,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     int? initialBalance,
     String? icon,
     int? colorValue,
+    FundRole? fundRole,
   }) => Wallet(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -861,6 +896,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     initialBalance: initialBalance ?? this.initialBalance,
     icon: icon ?? this.icon,
     colorValue: colorValue ?? this.colorValue,
+    fundRole: fundRole ?? this.fundRole,
   );
   Wallet copyWithCompanion(WalletsCompanion data) {
     return Wallet(
@@ -877,6 +913,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       colorValue: data.colorValue.present
           ? data.colorValue.value
           : this.colorValue,
+      fundRole: data.fundRole.present ? data.fundRole.value : this.fundRole,
     );
   }
 
@@ -891,7 +928,8 @@ class Wallet extends DataClass implements Insertable<Wallet> {
           ..write('type: $type, ')
           ..write('initialBalance: $initialBalance, ')
           ..write('icon: $icon, ')
-          ..write('colorValue: $colorValue')
+          ..write('colorValue: $colorValue, ')
+          ..write('fundRole: $fundRole')
           ..write(')'))
         .toString();
   }
@@ -907,6 +945,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     initialBalance,
     icon,
     colorValue,
+    fundRole,
   );
   @override
   bool operator ==(Object other) =>
@@ -920,7 +959,8 @@ class Wallet extends DataClass implements Insertable<Wallet> {
           other.type == this.type &&
           other.initialBalance == this.initialBalance &&
           other.icon == this.icon &&
-          other.colorValue == this.colorValue);
+          other.colorValue == this.colorValue &&
+          other.fundRole == this.fundRole);
 }
 
 class WalletsCompanion extends UpdateCompanion<Wallet> {
@@ -933,6 +973,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
   final Value<int> initialBalance;
   final Value<String> icon;
   final Value<int> colorValue;
+  final Value<FundRole> fundRole;
   final Value<int> rowid;
   const WalletsCompanion({
     this.id = const Value.absent(),
@@ -944,6 +985,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     this.initialBalance = const Value.absent(),
     this.icon = const Value.absent(),
     this.colorValue = const Value.absent(),
+    this.fundRole = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WalletsCompanion.insert({
@@ -956,6 +998,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     this.initialBalance = const Value.absent(),
     this.icon = const Value.absent(),
     this.colorValue = const Value.absent(),
+    this.fundRole = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : name = Value(name);
   static Insertable<Wallet> custom({
@@ -968,6 +1011,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     Expression<int>? initialBalance,
     Expression<String>? icon,
     Expression<int>? colorValue,
+    Expression<String>? fundRole,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -980,6 +1024,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
       if (initialBalance != null) 'initial_balance': initialBalance,
       if (icon != null) 'icon': icon,
       if (colorValue != null) 'color_value': colorValue,
+      if (fundRole != null) 'fund_role': fundRole,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -994,6 +1039,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     Value<int>? initialBalance,
     Value<String>? icon,
     Value<int>? colorValue,
+    Value<FundRole>? fundRole,
     Value<int>? rowid,
   }) {
     return WalletsCompanion(
@@ -1006,6 +1052,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
       initialBalance: initialBalance ?? this.initialBalance,
       icon: icon ?? this.icon,
       colorValue: colorValue ?? this.colorValue,
+      fundRole: fundRole ?? this.fundRole,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1040,6 +1087,11 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     if (colorValue.present) {
       map['color_value'] = Variable<int>(colorValue.value);
     }
+    if (fundRole.present) {
+      map['fund_role'] = Variable<String>(
+        $WalletsTable.$converterfundRole.toSql(fundRole.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1058,6 +1110,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
           ..write('initialBalance: $initialBalance, ')
           ..write('icon: $icon, ')
           ..write('colorValue: $colorValue, ')
+          ..write('fundRole: $fundRole, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1215,6 +1268,16 @@ class $TransactionsTable extends Transactions
         requiredDuringInsert: false,
       ).withConverter<NeedWant?>($TransactionsTable.$converterneedWantn);
   @override
+  late final GeneratedColumnWithTypeConverter<FundRole, String> fundRole =
+      GeneratedColumn<String>(
+        'fund_role',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('cashflow'),
+      ).withConverter<FundRole>($TransactionsTable.$converterfundRole);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
@@ -1229,6 +1292,7 @@ class $TransactionsTable extends Transactions
     toWalletId,
     receiptPath,
     needWant,
+    fundRole,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1382,6 +1446,12 @@ class $TransactionsTable extends Transactions
           data['${effectivePrefix}need_want'],
         ),
       ),
+      fundRole: $TransactionsTable.$converterfundRole.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}fund_role'],
+        )!,
+      ),
     );
   }
 
@@ -1396,6 +1466,8 @@ class $TransactionsTable extends Transactions
       const EnumNameConverter<NeedWant>(NeedWant.values);
   static JsonTypeConverter2<NeedWant?, String?, String?> $converterneedWantn =
       JsonTypeConverter2.asNullable($converterneedWant);
+  static JsonTypeConverter2<FundRole, String, String> $converterfundRole =
+      const EnumNameConverter<FundRole>(FundRole.values);
 }
 
 class TransactionEntry extends DataClass
@@ -1413,6 +1485,7 @@ class TransactionEntry extends DataClass
   final String? toWalletId;
   final String? receiptPath;
   final NeedWant? needWant;
+  final FundRole fundRole;
   const TransactionEntry({
     required this.id,
     required this.createdAt,
@@ -1427,6 +1500,7 @@ class TransactionEntry extends DataClass
     this.toWalletId,
     this.receiptPath,
     this.needWant,
+    required this.fundRole,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1460,6 +1534,11 @@ class TransactionEntry extends DataClass
         $TransactionsTable.$converterneedWantn.toSql(needWant),
       );
     }
+    {
+      map['fund_role'] = Variable<String>(
+        $TransactionsTable.$converterfundRole.toSql(fundRole),
+      );
+    }
     return map;
   }
 
@@ -1488,6 +1567,7 @@ class TransactionEntry extends DataClass
       needWant: needWant == null && nullToAbsent
           ? const Value.absent()
           : Value(needWant),
+      fundRole: Value(fundRole),
     );
   }
 
@@ -1514,6 +1594,9 @@ class TransactionEntry extends DataClass
       needWant: $TransactionsTable.$converterneedWantn.fromJson(
         serializer.fromJson<String?>(json['needWant']),
       ),
+      fundRole: $TransactionsTable.$converterfundRole.fromJson(
+        serializer.fromJson<String>(json['fundRole']),
+      ),
     );
   }
   @override
@@ -1537,6 +1620,9 @@ class TransactionEntry extends DataClass
       'needWant': serializer.toJson<String?>(
         $TransactionsTable.$converterneedWantn.toJson(needWant),
       ),
+      'fundRole': serializer.toJson<String>(
+        $TransactionsTable.$converterfundRole.toJson(fundRole),
+      ),
     };
   }
 
@@ -1554,6 +1640,7 @@ class TransactionEntry extends DataClass
     Value<String?> toWalletId = const Value.absent(),
     Value<String?> receiptPath = const Value.absent(),
     Value<NeedWant?> needWant = const Value.absent(),
+    FundRole? fundRole,
   }) => TransactionEntry(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -1568,6 +1655,7 @@ class TransactionEntry extends DataClass
     toWalletId: toWalletId.present ? toWalletId.value : this.toWalletId,
     receiptPath: receiptPath.present ? receiptPath.value : this.receiptPath,
     needWant: needWant.present ? needWant.value : this.needWant,
+    fundRole: fundRole ?? this.fundRole,
   );
   TransactionEntry copyWithCompanion(TransactionsCompanion data) {
     return TransactionEntry(
@@ -1590,6 +1678,7 @@ class TransactionEntry extends DataClass
           ? data.receiptPath.value
           : this.receiptPath,
       needWant: data.needWant.present ? data.needWant.value : this.needWant,
+      fundRole: data.fundRole.present ? data.fundRole.value : this.fundRole,
     );
   }
 
@@ -1608,7 +1697,8 @@ class TransactionEntry extends DataClass
           ..write('walletId: $walletId, ')
           ..write('toWalletId: $toWalletId, ')
           ..write('receiptPath: $receiptPath, ')
-          ..write('needWant: $needWant')
+          ..write('needWant: $needWant, ')
+          ..write('fundRole: $fundRole')
           ..write(')'))
         .toString();
   }
@@ -1628,6 +1718,7 @@ class TransactionEntry extends DataClass
     toWalletId,
     receiptPath,
     needWant,
+    fundRole,
   );
   @override
   bool operator ==(Object other) =>
@@ -1645,7 +1736,8 @@ class TransactionEntry extends DataClass
           other.walletId == this.walletId &&
           other.toWalletId == this.toWalletId &&
           other.receiptPath == this.receiptPath &&
-          other.needWant == this.needWant);
+          other.needWant == this.needWant &&
+          other.fundRole == this.fundRole);
 }
 
 class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
@@ -1662,6 +1754,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
   final Value<String?> toWalletId;
   final Value<String?> receiptPath;
   final Value<NeedWant?> needWant;
+  final Value<FundRole> fundRole;
   final Value<int> rowid;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -1677,6 +1770,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     this.toWalletId = const Value.absent(),
     this.receiptPath = const Value.absent(),
     this.needWant = const Value.absent(),
+    this.fundRole = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionsCompanion.insert({
@@ -1693,6 +1787,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     this.toWalletId = const Value.absent(),
     this.receiptPath = const Value.absent(),
     this.needWant = const Value.absent(),
+    this.fundRole = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : amount = Value(amount),
        type = Value(type),
@@ -1712,6 +1807,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     Expression<String>? toWalletId,
     Expression<String>? receiptPath,
     Expression<String>? needWant,
+    Expression<String>? fundRole,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1728,6 +1824,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
       if (toWalletId != null) 'to_wallet_id': toWalletId,
       if (receiptPath != null) 'receipt_path': receiptPath,
       if (needWant != null) 'need_want': needWant,
+      if (fundRole != null) 'fund_role': fundRole,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1746,6 +1843,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     Value<String?>? toWalletId,
     Value<String?>? receiptPath,
     Value<NeedWant?>? needWant,
+    Value<FundRole>? fundRole,
     Value<int>? rowid,
   }) {
     return TransactionsCompanion(
@@ -1762,6 +1860,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
       toWalletId: toWalletId ?? this.toWalletId,
       receiptPath: receiptPath ?? this.receiptPath,
       needWant: needWant ?? this.needWant,
+      fundRole: fundRole ?? this.fundRole,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1812,6 +1911,11 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
         $TransactionsTable.$converterneedWantn.toSql(needWant.value),
       );
     }
+    if (fundRole.present) {
+      map['fund_role'] = Variable<String>(
+        $TransactionsTable.$converterfundRole.toSql(fundRole.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1834,6 +1938,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
           ..write('toWalletId: $toWalletId, ')
           ..write('receiptPath: $receiptPath, ')
           ..write('needWant: $needWant, ')
+          ..write('fundRole: $fundRole, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8756,6 +8861,7 @@ typedef $$WalletsTableCreateCompanionBuilder = WalletsCompanion Function({
   Value<int> initialBalance,
   Value<String> icon,
   Value<int> colorValue,
+  Value<FundRole> fundRole,
   Value<int> rowid,
 });
 typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
@@ -8768,6 +8874,7 @@ typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
   Value<int> initialBalance,
   Value<String> icon,
   Value<int> colorValue,
+  Value<FundRole> fundRole,
   Value<int> rowid,
 });
 
@@ -8906,6 +9013,12 @@ class $$WalletsTableFilterComposer
     column: $table.colorValue,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<FundRole, FundRole, String> get fundRole =>
+      $composableBuilder(
+        column: $table.fundRole,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   Expression<bool> walletTransactions(
     Expression<bool> Function($$TransactionsTableFilterComposer f) f,
@@ -9061,6 +9174,11 @@ class $$WalletsTableOrderingComposer
     column: $table.colorValue,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get fundRole => $composableBuilder(
+    column: $table.fundRole,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WalletsTableAnnotationComposer
@@ -9102,6 +9220,9 @@ class $$WalletsTableAnnotationComposer
     column: $table.colorValue,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<FundRole, String> get fundRole =>
+      $composableBuilder(column: $table.fundRole, builder: (column) => column);
 
   Expression<T> walletTransactions<T extends Object>(
     Expression<T> Function($$TransactionsTableAnnotationComposer a) f,
@@ -9246,6 +9367,7 @@ class $$WalletsTableTableManager
                 Value<int> initialBalance = const Value.absent(),
                 Value<String> icon = const Value.absent(),
                 Value<int> colorValue = const Value.absent(),
+                Value<FundRole> fundRole = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletsCompanion(
                 id: id,
@@ -9257,6 +9379,7 @@ class $$WalletsTableTableManager
                 initialBalance: initialBalance,
                 icon: icon,
                 colorValue: colorValue,
+                fundRole: fundRole,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9270,6 +9393,7 @@ class $$WalletsTableTableManager
                 Value<int> initialBalance = const Value.absent(),
                 Value<String> icon = const Value.absent(),
                 Value<int> colorValue = const Value.absent(),
+                Value<FundRole> fundRole = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletsCompanion.insert(
                 id: id,
@@ -9281,6 +9405,7 @@ class $$WalletsTableTableManager
                 initialBalance: initialBalance,
                 icon: icon,
                 colorValue: colorValue,
+                fundRole: fundRole,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9431,6 +9556,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<String?> toWalletId,
       Value<String?> receiptPath,
       Value<NeedWant?> needWant,
+      Value<FundRole> fundRole,
       Value<int> rowid,
     });
 typedef $$TransactionsTableUpdateCompanionBuilder =
@@ -9448,6 +9574,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<String?> toWalletId,
       Value<String?> receiptPath,
       Value<NeedWant?> needWant,
+      Value<FundRole> fundRole,
       Value<int> rowid,
     });
 
@@ -9566,6 +9693,12 @@ class $$TransactionsTableFilterComposer
   ColumnWithTypeConverterFilters<NeedWant?, NeedWant, String> get needWant =>
       $composableBuilder(
         column: $table.needWant,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<FundRole, FundRole, String> get fundRole =>
+      $composableBuilder(
+        column: $table.fundRole,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
@@ -9698,6 +9831,11 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get fundRole => $composableBuilder(
+    column: $table.fundRole,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoriesTableOrderingComposer get categoryId {
     final $$CategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9808,6 +9946,9 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<NeedWant?, String> get needWant =>
       $composableBuilder(column: $table.needWant, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FundRole, String> get fundRole =>
+      $composableBuilder(column: $table.fundRole, builder: (column) => column);
 
   $$CategoriesTableAnnotationComposer get categoryId {
     final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
@@ -9924,6 +10065,7 @@ class $$TransactionsTableTableManager
                 Value<String?> toWalletId = const Value.absent(),
                 Value<String?> receiptPath = const Value.absent(),
                 Value<NeedWant?> needWant = const Value.absent(),
+                Value<FundRole> fundRole = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
@@ -9939,6 +10081,7 @@ class $$TransactionsTableTableManager
                 toWalletId: toWalletId,
                 receiptPath: receiptPath,
                 needWant: needWant,
+                fundRole: fundRole,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9956,6 +10099,7 @@ class $$TransactionsTableTableManager
                 Value<String?> toWalletId = const Value.absent(),
                 Value<String?> receiptPath = const Value.absent(),
                 Value<NeedWant?> needWant = const Value.absent(),
+                Value<FundRole> fundRole = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
@@ -9971,6 +10115,7 @@ class $$TransactionsTableTableManager
                 toWalletId: toWalletId,
                 receiptPath: receiptPath,
                 needWant: needWant,
+                fundRole: fundRole,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

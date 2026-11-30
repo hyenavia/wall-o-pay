@@ -45,10 +45,25 @@ class ReleaseEntry {
 class AppChangelog {
   static const List<ReleaseEntry> releases = [
     ReleaseEntry(
-      version: '3.6.1',
+      version: '3.7.0',
       dateEn: 'November 30, 2026',
       dateId: '30 November 2026',
       isCurrent: true,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn:
+              'Cashflow vs. Savings / Emergency Separation — Set a default Account Role (Default Cashflow or Savings / Emergency) and switch Fund Mark per transaction so savings expenses do not trigger daily cashflow alerts.',
+          textId:
+              'Pemisahan Dana Cashflow vs. Tabungan / Dana Darurat — Atur Peran Akun default (Cashflow atau Tabungan / Dana Darurat) dan ubah Pos Dana per transaksi agar pengeluaran dari tabungan tidak memicu kartu finansial harian.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.6.1',
+      dateEn: 'November 30, 2026',
+      dateId: '30 November 2026',
+      isCurrent: false,
       changes: [
         ChangeItem(
           type: ChangeType.fixed,

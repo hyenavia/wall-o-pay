@@ -9,6 +9,7 @@ import 'package:wall_o_pay/data/profile.dart';
 import 'package:wall_o_pay/data/app_database.dart';
 import 'package:wall_o_pay/data/prefs.dart';
 import 'package:wall_o_pay/data/providers.dart';
+import 'package:wall_o_pay/data/tables.dart';
 import 'package:wall_o_pay/features/accounts/accounts_page.dart';
 import 'package:wall_o_pay/features/home/home_page.dart';
 
@@ -44,10 +45,10 @@ void main() {
 
       final now = DateTime.now();
       final testWallets = [
-        Wallet(id: 'w1', name: 'BCA', type: 'bank', icon: 'account_balance', colorValue: 0xFF1565C0, initialBalance: 1500000, createdAt: now, updatedAt: now),
-        Wallet(id: 'w2', name: 'GoPay', type: 'ewallet', icon: 'wallet', colorValue: 0xFF00897B, initialBalance: 50000, createdAt: now, updatedAt: now),
-        Wallet(id: 'w3', name: 'Cash', type: 'cash', icon: 'payments', colorValue: 0xFF2E7D32, initialBalance: 20000, createdAt: now, updatedAt: now),
-        Wallet(id: 'w4', name: 'Mandiri', type: 'bank', icon: 'account_balance', colorValue: 0xFF1E88E5, initialBalance: 500000, createdAt: now, updatedAt: now),
+        Wallet(id: 'w1', name: 'BCA', type: 'bank', icon: 'account_balance', colorValue: 0xFF1565C0, initialBalance: 1500000, fundRole: FundRole.cashflow, createdAt: now, updatedAt: now),
+        Wallet(id: 'w2', name: 'GoPay', type: 'ewallet', icon: 'wallet', colorValue: 0xFF00897B, initialBalance: 50000, fundRole: FundRole.cashflow, createdAt: now, updatedAt: now),
+        Wallet(id: 'w3', name: 'Cash', type: 'cash', icon: 'payments', colorValue: 0xFF2E7D32, initialBalance: 20000, fundRole: FundRole.cashflow, createdAt: now, updatedAt: now),
+        Wallet(id: 'w4', name: 'Mandiri', type: 'bank', icon: 'account_balance', colorValue: 0xFF1E88E5, initialBalance: 500000, fundRole: FundRole.cashflow, createdAt: now, updatedAt: now),
       ];
 
       await tester.pumpWidget(

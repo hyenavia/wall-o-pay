@@ -47,6 +47,7 @@ void main() {
           icon: 'bank',
           colorValue: 0xFF1565C0,
           initialBalance: 500000,
+          fundRole: FundRole.cashflow,
           createdAt: now,
           updatedAt: now,
         ),
@@ -57,6 +58,7 @@ void main() {
           icon: 'digital',
           colorValue: 0xFF00897B,
           initialBalance: 100000,
+          fundRole: FundRole.cashflow,
           createdAt: now,
           updatedAt: now,
         ),
@@ -237,6 +239,7 @@ void main() {
         toWalletId: null,
         receiptPath: null,
         needWant: NeedWant.need,
+        fundRole: FundRole.cashflow,
         createdAt: oldDate,
         updatedAt: oldDate,
       );

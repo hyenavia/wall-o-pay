@@ -25,7 +25,7 @@ import '../../data/feature_providers.dart';
 import '../../data/module_prefs.dart';
 import '../../data/notifications.dart';
 import '../../data/prefs.dart';
-import '../../data/tables.dart' show TxType;
+import '../../data/tables.dart' show FundRole, TxType;
 
 import '../accounts/accounts_page.dart';
 import '../profile/profile_page.dart';
@@ -175,14 +175,22 @@ class HomePage extends ConsumerWidget {
                       child: Text(context.tr('Could not load data: {error}', {'error': e})),
                     ),
                     data: (txs) {
-                      final income = txs
+                      final cashflowTxs = txs
+                          .where((t) => t.fundRole == FundRole.cashflow)
+                          .toList();
+                      final income = cashflowTxs
                           .where((t) => t.type == TxType.income)
                           .fold<int>(0, (s, t) => s + t.amount);
-                      final expense = txs
+                      final expense = cashflowTxs
                           .where((t) => t.type == TxType.expense)
                           .fold<int>(0, (s, t) => s + t.amount);
                       final balance = income - expense;
                       final totalBalance = ref.watch(totalCurrentBalanceProvider);
+                      final allWallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
+                      final walletBalances = ref.watch(walletBalancesProvider);
+                      final cashflowWalletBalance = allWallets
+                          .where((w) => w.fundRole == FundRole.cashflow)
+                          .fold<int>(0, (sum, w) => sum + (walletBalances[w.id] ?? 0));
 
                       final budgetPool = ref.watch(currentTotalBudgetPoolProvider);
                       final totalBudget = budgetPool > 0
@@ -199,7 +207,7 @@ class HomePage extends ConsumerWidget {
                       final now = DateTime.now();
                       final todayStart = DateTime(now.year, now.month, now.day);
                       final todayEnd = todayStart.add(const Duration(days: 1));
-                      final todayExpense = txs
+                      final todayExpense = cashflowTxs
                           .where((t) =>
                               t.type == TxType.expense &&
                               !t.date.isBefore(todayStart) &&
@@ -209,13 +217,13 @@ class HomePage extends ConsumerWidget {
                       final pulse = calculateDailyPulse(
                         income: income,
                         expense: expense,
-                        totalWalletBalance: totalBalance,
+                        totalWalletBalance: cashflowWalletBalance,
                         totalBudget: totalBudget,
                         budgetSpent: budgetSpent,
                         todayExpense: todayExpense,
                         daysLeft: daysLeft,
                         upcomingBills: upcomingBills,
-                        txCount: txs.length,
+                        txCount: cashflowTxs.length,
                       );
                       final dailyAllowance = pulse.dailyAllowance;
 

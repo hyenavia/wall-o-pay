@@ -16,7 +16,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../data/app_database.dart';
 import '../../data/providers.dart';
-import '../../data/tables.dart' show TxType;
+import '../../data/tables.dart' show FundRole, TxType;
 import '../transactions/transaction_form.dart';
 
 IconData accountIcon(String type) {
@@ -314,6 +314,11 @@ class AccountsPage extends ConsumerWidget {
 
           final activeCategories =
               categoryOrder.where((cat) => grouped[cat]!.isNotEmpty).toList();
+          final hasSavingsAccount = accounts.any((w) => w.fundRole == FundRole.savings);
+          final cashflowTotal = accounts
+              .where((w) => w.fundRole == FundRole.cashflow)
+              .fold<int>(0, (sum, w) => sum + (balances[w.id] ?? 0));
+          final savingsTotal = total - cashflowTotal;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
@@ -352,6 +357,57 @@ class AccountsPage extends ConsumerWidget {
                       context.tr('Across all your accounts'),
                       style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
                     ),
+                    if (hasSavingsAccount) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.tr('Cashflow'),
+                                  style: theme.textTheme.labelSmall?.copyWith(color: Colors.white70),
+                                ),
+                                const SizedBox(height: 2),
+                                blurred(
+                                  Text(
+                                    money(cashflowTotal),
+                                    style: context.moneyStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.tr('Savings / Emergency'),
+                                  style: theme.textTheme.labelSmall?.copyWith(color: Colors.white70),
+                                ),
+                                const SizedBox(height: 2),
+                                blurred(
+                                  Text(
+                                    money(savingsTotal),
+                                    style: context.moneyStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -400,10 +456,17 @@ class AccountsPage extends ConsumerWidget {
                                   ),
                                 ),
                                 Text(
-                                  accountKindLabel(context, a.type),
+                                  a.fundRole == FundRole.savings
+                                      ? '${accountKindLabel(context, a.type)} • ${context.tr('Savings / Emergency')}'
+                                      : accountKindLabel(context, a.type),
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: colors.textMuted,
+                                    color: a.fundRole == FundRole.savings
+                                        ? colors.accentSecondary
+                                        : colors.textMuted,
+                                    fontWeight: a.fundRole == FundRole.savings
+                                        ? FontWeight.w600
+                                        : FontWeight.normal,
                                   ),
                                 ),
                               ],
@@ -545,6 +608,7 @@ class _AccountFormState extends ConsumerState<AccountForm> {
   late final TextEditingController _balance;
   late String _type;
   late int _color;
+  late FundRole _fundRole;
   String? _error;
 
   static const _types = ['bank', 'digital', 'ewallet', 'cash'];
@@ -562,6 +626,7 @@ class _AccountFormState extends ConsumerState<AccountForm> {
     );
     _type = w?.type ?? 'bank';
     _color = w?.colorValue ?? categoryColors[1];
+    _fundRole = w?.fundRole ?? FundRole.cashflow;
   }
 
   @override
@@ -586,6 +651,7 @@ class _AccountFormState extends ConsumerState<AccountForm> {
         type: _type,
         colorValue: _color,
         initialBalance: balance,
+        fundRole: _fundRole,
         icon: _type == 'cash'
             ? 'payments'
             : _type == 'ewallet'
@@ -604,6 +670,7 @@ class _AccountFormState extends ConsumerState<AccountForm> {
         type: _type,
         colorValue: _color,
         initialBalance: newInitial,
+        fundRole: _fundRole,
         icon: w.icon,
       );
     }
@@ -674,6 +741,33 @@ class _AccountFormState extends ConsumerState<AccountForm> {
                 selected: {_type},
                 onSelectionChanged: (s) => setState(() => _type = s.first),
               ),
+            ),
+            const SizedBox(height: 14),
+            Text(context.tr('Account Role'), style: theme.textTheme.labelLarge),
+            const SizedBox(height: 8),
+            SegmentedButton<FundRole>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: FundRole.cashflow,
+                  icon: const Icon(Icons.sync_alt_rounded, size: 18),
+                  label: Text(context.tr('Default (Cashflow)')),
+                ),
+                ButtonSegment(
+                  value: FundRole.savings,
+                  icon: const Icon(Icons.savings_outlined, size: 18),
+                  label: Text(context.tr('Savings / Emergency')),
+                ),
+              ],
+              selected: {_fundRole},
+              onSelectionChanged: (s) => setState(() => _fundRole = s.first),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              context.tr(_fundRole == FundRole.savings
+                  ? 'Transactions from this account will not trigger daily cashflow cards unless marked as Cashflow.'
+                  : 'Transactions from this account count toward your daily cashflow and budget by default.'),
+              style: theme.textTheme.bodySmall?.copyWith(color: context.themeColors.textMuted),
             ),
             const SizedBox(height: 14),
             TextField(

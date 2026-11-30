@@ -26,7 +26,7 @@ import '../../data/feature_providers.dart';
 import '../../data/module_prefs.dart';
 import '../../data/notifications.dart';
 import '../../data/receipt_ocr_service.dart';
-import '../../data/tables.dart' show NeedWant, TxType;
+import '../../data/tables.dart' show FundRole, NeedWant, TxType;
 
 enum _TxFormAction { duplicate }
 
@@ -143,6 +143,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   late DateTime _date;
   String? _receiptPath;
   NeedWant? _needWant;
+  FundRole? _fundRole;
   String? _error;
   Map<String, int> _usage = const {};
   bool _showMoreDetails = false;
@@ -178,6 +179,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
     _date = e?.date ?? widget.initialDate ?? DateTime.now();
     _receiptPath = e?.receiptPath ?? widget.initialReceiptPath;
     _needWant = e?.needWant ?? widget.initialNeedWant;
+    _fundRole = e?.fundRole;
 
     ref.read(databaseProvider).categoryUsageCounts().then((u) {
       if (mounted) setState(() => _usage = u);
@@ -190,6 +192,16 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
     _note.dispose();
     _fee.dispose();
     super.dispose();
+  }
+
+  FundRole _effectiveFundRole(List<Wallet> wallets) {
+    if (_fundRole != null) return _fundRole!;
+    final targetId = _walletId ?? (wallets.isNotEmpty ? wallets.first.id : null);
+    if (targetId == null) return FundRole.cashflow;
+    for (final w in wallets) {
+      if (w.id == targetId) return w.fundRole;
+    }
+    return FundRole.cashflow;
   }
 
   Future<void> _pickDate() async {
@@ -479,6 +491,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
       final activeWallets = ref.read(walletsProvider).value ?? const [];
       final defaultWalletId = activeWallets.isNotEmpty ? activeWallets.first.id : 'wallet-main';
       final actualWalletId = _walletId ?? defaultWalletId;
+      final effectiveRole = _effectiveFundRole(activeWallets);
 
       if (e == null) {
         await db.addTransaction(
@@ -490,6 +503,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
           walletId: actualWalletId,
           receiptPath: _receiptPath,
           needWant: _type == TxType.expense ? _needWant : null,
+          fundRole: effectiveRole,
         );
         if (_type == TxType.expense && feeAmount > 0) {
           final cat = (activeCats ?? const <Category>[])
@@ -506,6 +520,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
             date: day,
             walletId: actualWalletId,
             note: trG('Admin fee: {context}', {'context': noteContext}),
+            fundRole: effectiveRole,
           );
         }
       } else {
@@ -521,11 +536,14 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
           clearReceipt: _receiptPath == null,
           needWant: _type == TxType.expense ? _needWant : null,
           clearNeedWant: _type != TxType.expense || _needWant == null,
+          fundRole: effectiveRole,
         );
       }
     }
 
-    if (_type == TxType.expense && _categoryId != null && ref.read(featurePrefsProvider).budgetAlerts) {
+    final savedWallets = ref.read(walletsProvider).value ?? const [];
+    final savedAsCashflow = _effectiveFundRole(savedWallets) == FundRole.cashflow;
+    if (_type == TxType.expense && savedAsCashflow && _categoryId != null && ref.read(featurePrefsProvider).budgetAlerts) {
       final cats = ref.read(categoriesProvider).maybeWhen(
             data: (list) => list,
             orElse: () => const <Category>[],
@@ -935,9 +953,32 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                       label: context.tr(w.name),
                       subtitle: hideBalance ? null : compactRupiah(walletBalances[w.id] ?? 0),
                       selected: (_walletId ?? (wallets.isNotEmpty ? wallets.first.id : '')) == w.id,
-                      onSelected: () => setState(() => _walletId = w.id),
+                      onSelected: () => setState(() {
+                        _walletId = w.id;
+                        _fundRole = w.fundRole;
+                      }),
                     ),
                 ],
+              ),
+              const SizedBox(height: 16),
+              Text(context.tr('Fund Mark'), style: theme.textTheme.labelLarge),
+              const SizedBox(height: 8),
+              SegmentedButton<FundRole>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: FundRole.cashflow,
+                    icon: const Icon(Icons.sync_alt_rounded, size: 18),
+                    label: Text(context.tr('Cashflow')),
+                  ),
+                  ButtonSegment(
+                    value: FundRole.savings,
+                    icon: const Icon(Icons.savings_outlined, size: 18),
+                    label: Text(context.tr('Savings / Emergency')),
+                  ),
+                ],
+                selected: {_effectiveFundRole(wallets)},
+                onSelectionChanged: (s) => setState(() => _fundRole = s.first),
               ),
             ],
 

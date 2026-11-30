@@ -8,6 +8,7 @@ const Map<String, String> idExtra = {
       'Pengingat lembut untuk mencatat pengeluaranmu.',
   'Account name': 'Nama akun',
   'Account name cannot be empty.': 'Nama akun tidak boleh kosong.',
+  'Account Role': 'Peran Akun',
   'Accounts': 'Akun',
   'Across all your accounts': 'Dari semua akunmu',
   'Add account': 'Tambah akun',
@@ -37,6 +38,14 @@ const Map<String, String> idExtra = {
   'Budget exceeded: {category}': 'Anggaran terlampaui: {category}',
   'Carry over unused budget': 'Bawa sisa anggaran',
   'Cash': 'Tunai',
+  'Cashflow': 'Cashflow',
+  'Default (Cashflow)': 'Default (Cashflow)',
+  'Fund Mark': 'Pos Dana',
+  'Savings / Emergency': 'Tabungan / Dana Darurat',
+  'Transactions from this account count toward your daily cashflow and budget by default.':
+      'Transaksi dari akun ini otomatis masuk hitungan cashflow harian dan anggaran.',
+  'Transactions from this account will not trigger daily cashflow cards unless marked as Cashflow.':
+      'Transaksi dari akun ini tidak akan memicu kartu finansial harian kecuali ditandai sebagai Cashflow.',
   'Cash on hand': 'Uang tunai saat ini',
   'Cash, bank, and e-wallet balances': 'Saldo tunai, bank, dan e-wallet',
   'Change PIN': 'Ganti PIN',

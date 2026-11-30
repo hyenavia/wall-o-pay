@@ -14,6 +14,9 @@ enum RecurFrequency { daily, weekly, monthly }
 /// Klasifikasi sifat pengeluaran: kebutuhan pokok (`need`) atau keinginan (`want`).
 enum NeedWant { need, want }
 
+/// Peran dana pada dompet atau transaksi: arus kas harian (`cashflow`) atau tabungan/dana darurat (`savings`).
+enum FundRole { cashflow, savings }
+
 /// Arah pencatatan utang-piutang: dipinjamkan ke orang lain (`lent`/piutang) atau meminjam dari orang (`borrowed`/utang).
 enum DebtDirection { lent, borrowed }
 
@@ -74,6 +77,7 @@ class Wallets extends Table with SyncColumns {
   IntColumn get initialBalance => integer().withDefault(const Constant(0))();
   TextColumn get icon => text().withDefault(const Constant('account_balance'))();
   IntColumn get colorValue => integer().withDefault(const Constant(0xFF1E4238))();
+  TextColumn get fundRole => textEnum<FundRole>().withDefault(const Constant('cashflow'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -97,6 +101,7 @@ class Transactions extends Table with SyncColumns {
   TextColumn get toWalletId => text().nullable().references(Wallets, #id)();
   TextColumn get receiptPath => text().nullable()();
   TextColumn get needWant => textEnum<NeedWant>().nullable()();
+  TextColumn get fundRole => textEnum<FundRole>().withDefault(const Constant('cashflow'))();
 
   @override
   Set<Column> get primaryKey => {id};

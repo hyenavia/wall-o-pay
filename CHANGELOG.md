@@ -4,6 +4,18 @@ All notable changes to the **Wall o' Pay** modern & offline-first personal finan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.7.0] - 2026-11-30
+
+### Added
+- **Cashflow vs. Savings / Emergency Fund Separation (`FundRole`)**:
+  - Added `FundRole` (`cashflow`, `savings`) to `Wallets` and `Transactions` in Drift SQLite (schema `v11` migration) with backward-compatible JSON normalization for two-way Firestore sync and backups.
+  - Added **Account Role** (`Default (Cashflow)` vs. `Savings / Emergency`) in `AccountForm` and a Cashflow vs. Savings balance breakdown on `AccountsPage`.
+  - Added **Fund Mark** (`Cashflow` vs. `Savings / Emergency`) in `TransactionForm` that defaults to the selected account's role and can be overridden per transaction (plus a `Savings / Emergency` tag in `TransactionTile`).
+
+### Changed
+- **Daily Financial Pulse, Home Cashflow & Budget Calculation**:
+  - Excluded `Savings / Emergency`-marked transactions and savings wallet balances from Home period cashflow, `DailyFinancialPulseCard`, `spentByCategoryProvider`, and budget alerts while keeping account balances and transaction history fully accurate.
+
 ## [3.6.1] - 2026-11-30
 
 ### Fixed

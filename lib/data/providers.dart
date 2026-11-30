@@ -183,7 +183,7 @@ final spentByCategoryProvider = Provider<Map<String, int>>((ref) {
         data: (list) {
           final result = <String, int>{};
           for (final t in list) {
-            if (t.type == TxType.expense) {
+            if (t.type == TxType.expense && t.fundRole == FundRole.cashflow) {
               result[t.categoryId] = (result[t.categoryId] ?? 0) + t.amount;
             }
           }
