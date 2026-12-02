@@ -4,6 +4,15 @@ All notable changes to the **Wall o' Pay** modern & offline-first personal finan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.10.3] - 2026-12-02
+
+### Added
+
+- **Post-Splash Theme-Aware Sunset Bloom Transition (`lib/app.dart`)**:
+  - Added a lightweight GPU-friendly `_SunsetBloomPainter` overlay (`780ms`, pure `RadialGradient` + `LinearGradient` inside `RepaintBoundary` with zero `BackdropFilter`) that sweeps smoothly across the screen right after `SplashPage` finishes, seamlessly bridging into the next destination whether PIN lock (`LockGate`), Onboarding, Auth, or `HomeShell` is active.
+  - Adapts automatically to the active theme: Vice City Sunset (`AppColors.goldenYellow`, `AppColors.sunsetOrange`, `AppColors.sunsetMagenta`, `AppColors.neonCyan`) in Dark Mode and Coastal Daylight warm ivory/coral glow in Light Mode.
+  - Non-blocking (`IgnorePointer`) so users can tap PIN or Home immediately as the bloom clears, automatically unmounts upon completion, and bypasses instantly for quick-action shortcuts or when `MediaQuery.disableAnimationsOf(context)` is enabled.
+
 ## [3.10.2] - 2026-12-02
 
 ### Changed

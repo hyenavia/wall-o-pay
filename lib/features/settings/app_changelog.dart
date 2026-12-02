@@ -46,24 +46,35 @@ class ReleaseEntry {
 class AppChangelog {
   static const List<ReleaseEntry> releases = [
     ReleaseEntry(
-      version: '3.10.2',
+      version: '3.10.3',
       dateEn: 'December 2, 2026',
       dateId: '2 Desember 2026',
       isCurrent: true,
       changes: [
         ChangeItem(
-          type: ChangeType.changed,
+          type: ChangeType.added,
           textEn:
-              'Major 60/120fps Android rendering optimization: froze AmbientGlassCanvas orbs in a static RepaintBoundary, unified AppCard/HeroCard/rail blur to a single sigma:12 GPU pass, and added cacheWidth wallpaper hints while preserving 100% True Glassy V24 aesthetics.',
+              'Added a lightweight, theme-aware Sunset Bloom sweep transition right after Splash Screen that seamlessly bridges into PIN Lock, Onboarding, Auth, or Home without blocking touch input.',
           textId:
-              'Optimasi performa rendering 60/120fps di Android: membekukan orb AmbientGlassCanvas di dalam RepaintBoundary statis, menyeragamkan blur AppCard/HeroCard/rail ke 1 GPU pass sigma:12, serta menambah cacheWidth wallpaper tanpa mengurangi estetika True Glassy V24.',
+              'Menambahkan transisi sapuan cahaya Sunset Bloom yang ringan dan adaptif tema tepat setelah Splash Screen, menyambung mulus ke layar PIN, Onboarding, Login, maupun Beranda tanpa menghalangi sentuhan.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.10.2',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Major 60/120fps Android rendering optimization: froze AmbientGlassCanvas orbs in a static RepaintBoundary, unified AppCard/HeroCard/rail blur to a single sigma:12 GPU pass, and added cacheWidth wallpaper hints while preserving 100% True Glassy V24 aesthetics.',
+          textId: 'Optimasi performa rendering 60/120fps di Android: membekukan orb AmbientGlassCanvas di dalam RepaintBoundary statis, menyeragamkan blur AppCard/HeroCard/rail ke 1 GPU pass sigma:12, serta menambah cacheWidth wallpaper tanpa mengurangi estetika True Glassy V24.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Eliminated scroll-start jitter and tab-switch stutter by scoping TactilePressSurface to tappable cards only, releasing Opacity/Transform layers after animation settles, removing full-screen tab replay saveLayers, and switching Add Transaction to a pure GPU slide transition.',
-          textId:
-              'Menghilangkan jeda saat mulai scroll dan patah-patah saat pindah tab/buka Tambah Transaksi dengan membatasi TactilePressSurface hanya pada kartu yang bisa diklik, melepas layer Opacity/Transform saat diam, menghapus saveLayer replay tab, dan memakai transisi slide murni.',
+          textEn: 'Eliminated scroll-start jitter and tab-switch stutter by scoping TactilePressSurface to tappable cards only, releasing Opacity/Transform layers after animation settles, removing full-screen tab replay saveLayers, and switching Add Transaction to a pure GPU slide transition.',
+          textId: 'Menghilangkan jeda saat mulai scroll dan patah-patah saat pindah tab/buka Tambah Transaksi dengan membatasi TactilePressSurface hanya pada kartu yang bisa diklik, melepas layer Opacity/Transform saat diam, menghapus saveLayer replay tab, dan memakai transisi slide murni.',
         ),
       ],
     ),

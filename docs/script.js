@@ -5,7 +5,7 @@
  */
 
 const REPO_NAME = "hyenavia/wall-o-pay";
-const APP_VERSION = "3.10.2";
+const APP_VERSION = "3.10.3";
 
 let activeLang = "en";
 let activeCurrency = "IDR";

@@ -66,7 +66,8 @@ class WallOPayApp extends ConsumerWidget {
   }
 }
 
-/// Menampilkan layar splash bertema Enchanted Glasshouse, lalu lanjut ke gerbang autentikasi.
+/// Menampilkan layar splash bertema Vice City, diikuti sapuan cahaya Sunset Bloom
+/// saat masuk ke gerbang autentikasi / kunci PIN / beranda.
 class _Root extends StatefulWidget {
   const _Root();
 
@@ -74,45 +75,204 @@ class _Root extends StatefulWidget {
   State<_Root> createState() => _RootState();
 }
 
-class _RootState extends State<_Root> {
+class _RootState extends State<_Root> with SingleTickerProviderStateMixin {
   bool _ready = ShareService.hasPendingShortcut;
+  bool _bloomTriggered = ShareService.hasPendingShortcut;
+  bool _bloomDone = ShareService.hasPendingShortcut;
+  late final AnimationController _bloomController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 780),
+  );
   Timer? _fallbackTimer;
 
   @override
   void initState() {
     super.initState();
+    _bloomController.addListener(_handleBloomTick);
+    _bloomController.addStatusListener(_handleBloomStatus);
     if (!_ready) {
       // Fallback pengaman agar aplikasi selalu lanjut jika terjadi interupsi lifecycle
-      _fallbackTimer = Timer(const Duration(milliseconds: 2200), () {
-        if (mounted && !_ready) setState(() => _ready = true);
+      _fallbackTimer = Timer(
+        const Duration(milliseconds: 2200),
+        _triggerBloomTransition,
+      );
+    }
+  }
+
+  void _handleBloomTick() {
+    if (!_ready && _bloomController.value >= 0.34 && mounted) {
+      setState(() => _ready = true);
+    }
+  }
+
+  void _handleBloomStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed && mounted) {
+      setState(() {
+        _ready = true;
+        _bloomDone = true;
       });
     }
+  }
+
+  void _triggerBloomTransition() {
+    if (!mounted || _bloomTriggered) return;
+    _bloomTriggered = true;
+    _fallbackTimer?.cancel();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      setState(() {
+        _ready = true;
+        _bloomDone = true;
+      });
+      return;
+    }
+    setState(() {});
+    _bloomController.forward(from: 0.0);
   }
 
   @override
   void dispose() {
     _fallbackTimer?.cancel();
+    _bloomController.removeListener(_handleBloomTick);
+    _bloomController.removeStatusListener(_handleBloomStatus);
+    _bloomController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 350),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      child: _ready
-          ? const AuthGate(key: ValueKey('gate'))
-          : SplashPage(
-              key: const ValueKey('splash'),
-              onFinish: () {
-                if (mounted && !_ready) {
-                  setState(() => _ready = true);
-                }
-              },
+    final content = _ready
+        ? const AuthGate(key: ValueKey('gate'))
+        : SplashPage(
+            key: const ValueKey('splash'),
+            onFinish: _triggerBloomTransition,
+          );
+
+    if (!_bloomTriggered || _bloomDone) {
+      return content;
+    }
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        content,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: _SunsetBloomPainter(
+                  animation: _bloomController,
+                  colors: context.themeColors,
+                ),
+              ),
             ),
+          ),
+        ),
+      ],
     );
   }
+}
+
+/// Painter sapuan cahaya lembut (*Sunset Bloom*) adaptif tema setelah Splash Screen.
+/// Menggunakan [RadialGradient] & [LinearGradient] murni tanpa [BackdropFilter]
+/// agar tetap mulus 60/120fps di perangkat Android.
+class _SunsetBloomPainter extends CustomPainter {
+  _SunsetBloomPainter({required this.animation, required this.colors})
+    : super(repaint: animation);
+
+  final Animation<double> animation;
+  final AppThemeColors colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = animation.value.clamp(0.0, 1.0);
+    if (p <= 0.0 || p >= 1.0 || size.isEmpty) return;
+
+    const peak = 0.34;
+    final strength = p <= peak
+        ? Curves.easeInOutCubic.transform((p / peak).clamp(0.0, 1.0))
+        : 1.0 -
+              Curves.easeOutCubic.transform(
+                ((p - peak) / (1.0 - peak)).clamp(0.0, 1.0),
+              );
+    if (strength <= 0.002) return;
+
+    final rect = Offset.zero & size;
+    final maxDim = math.max(size.width, size.height);
+    final isDark = colors.isDark;
+
+    // 1. Lapisan tirai cahaya penuh agar pertukaran Splash -> Gate mulus tanpa kedip.
+    final veilPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: isDark
+            ? [
+                AppColors.midnightNavy.withValues(alpha: strength * 0.94),
+                AppColors.deepNavy.withValues(alpha: strength * 0.96),
+                AppColors.sunsetMagenta.withValues(alpha: strength * 0.42),
+              ]
+            : [
+                AppColors.softWhite.withValues(alpha: strength * 0.94),
+                colors.bg.withValues(alpha: strength * 0.96),
+                AppColors.sunsetOrange.withValues(alpha: strength * 0.32),
+              ],
+      ).createShader(rect);
+    canvas.drawRect(rect, veilPaint);
+
+    // 2. Sapuan utama Sunset / Daylight Bloom yang mekar naik dari tengah-bawah.
+    final bloomCenter = Offset(
+      size.width * 0.5,
+      size.height * (0.64 - 0.28 * Curves.easeOutCubic.transform(p)),
+    );
+    final bloomRadius =
+        maxDim * (0.36 + 0.98 * Curves.easeOutCubic.transform(p));
+    final bloomRect = Rect.fromCircle(center: bloomCenter, radius: bloomRadius);
+    final bloomPaint = Paint()
+      ..shader = RadialGradient(
+        stops: const [0.0, 0.36, 0.72, 1.0],
+        colors: isDark
+            ? [
+                AppColors.goldenYellow.withValues(alpha: strength * 0.72),
+                AppColors.sunsetOrange.withValues(alpha: strength * 0.58),
+                AppColors.sunsetMagenta.withValues(alpha: strength * 0.42),
+                AppColors.neonPurple.withValues(alpha: 0.0),
+              ]
+            : [
+                AppColors.softWhite.withValues(alpha: strength * 0.88),
+                AppColors.goldenYellow.withValues(alpha: strength * 0.52),
+                AppColors.sunsetOrange.withValues(alpha: strength * 0.36),
+                colors.primary.withValues(alpha: 0.0),
+              ],
+      ).createShader(bloomRect);
+    canvas.drawCircle(bloomCenter, bloomRadius, bloomPaint);
+
+    // 3. Aksen aura pesisir sekunder (Neon Cyan di Dark / Primary tint di Light).
+    final accentCenter = Offset(
+      size.width * (0.82 - 0.16 * p),
+      size.height * (0.22 + 0.14 * p),
+    );
+    final accentRadius = maxDim * (0.42 + 0.38 * p);
+    final accentRect = Rect.fromCircle(
+      center: accentCenter,
+      radius: accentRadius,
+    );
+    final accentPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          (isDark ? AppColors.neonCyan : colors.accentSecondary).withValues(
+            alpha: strength * (isDark ? 0.30 : 0.22),
+          ),
+          (isDark ? AppColors.neonCyan : colors.accentSecondary).withValues(
+            alpha: 0.0,
+          ),
+        ],
+      ).createShader(accentRect);
+    canvas.drawCircle(accentCenter, accentRadius, accentPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SunsetBloomPainter oldDelegate) =>
+      oldDelegate.animation != animation || oldDelegate.colors != colors;
 }
 
 /// Aplikasi bisa dipakai setelah login/daftar atau melalui Mode Tamu (offline).
