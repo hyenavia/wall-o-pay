@@ -60,7 +60,7 @@
         <a class="logo" href="#home" aria-label="Wall o' Pay home">
           <img src="images/logo_wordmark.png" alt="Wall o' Pay" class="logo-wordmark-img" width="100" height="34">
         </a>
-        <a class="app-version-tag app-version-link" href="changelog/" data-changelog-link title="View full changelog" aria-label="View full changelog v3.10.3">v3.10.3</a>
+        <a class="app-version-tag app-version-link" href="changelog/" data-changelog-link title="View full changelog" aria-label="View full changelog v3.10.4">v3.10.4</a>
       </div>
 
       <nav aria-label="Main Navigation">
@@ -120,7 +120,7 @@
       <div class="hero-backdrop" aria-hidden="true"></div>
       <div class="hero-inner">
         <div class="hero-copy" data-enter>
-          <p class="hero-meta" data-i18n="heroKicker">Version 3.10.3 · Offline-first Android finance</p>
+          <p class="hero-meta" data-i18n="heroKicker">Version 3.10.4 · Offline-first Android finance</p>
           <h1 class="hero-title" data-i18n-html="heroTitle">
             Grow better<br>
             <em class="hero-title-accent">financial habits</em>
@@ -194,7 +194,7 @@
             </div>
             <div class="telemetry-content">
               <h3 class="telemetry-title" data-i18n="cap2Title">Hardware Keystore lock</h3>
-              <p class="telemetry-desc" data-i18n="cap2Desc">2,048-iteration salted HMAC-SHA256 PIN hashing and native biometric unlock.</p>
+              <p class="telemetry-desc" data-i18n="cap2Desc">2,048-iteration salted HMAC-SHA256 PIN, monotonic anti-tamper lockout, biometrics, and Android 12+ transfer exclusion.</p>
             </div>
           </article>
 
@@ -228,7 +228,7 @@
             </div>
             <div class="telemetry-content">
               <h3 class="telemetry-title" data-i18n="cap4Title">Portable local exports</h3>
-              <p class="telemetry-desc" data-i18n="cap4Desc">No ads, no trackers, and free PDF, CSV, and JSON statement exports.</p>
+              <p class="telemetry-desc" data-i18n="cap4Desc">No ads, no trackers, free PDF &amp; formula-safe CSV exports, and atomic pre-validated JSON backups.</p>
             </div>
           </article>
         </div>
@@ -687,11 +687,11 @@
               </div>
               <h3 data-i18n="bentoKeyTitle">Hardware biometric Keystore</h3>
               <p class="bento-desc" data-i18n="bentoKeyDesc">
-                PIN is never stored in plaintext. It is hashed with 2,048-iteration salted HMAC-SHA256 inside Android Keystore.
+                PIN is never stored in plaintext. Protected with 2,048-iteration salted HMAC-SHA256 in Android Keystore, monotonic anti-tamper lockout, fail-closed recovery, and Android 12+ device-transfer exclusion.
               </p>
             </div>
             <div class="bento-meta-box">
-              Salted HMAC-SHA256 · 2,048 iterations
+              Keystore HMAC-SHA256 · Monotonic lockout · D2D excluded
             </div>
           </div>
 
@@ -700,14 +700,14 @@
               <div class="telemetry-icon-box bento-icon-gap">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
               </div>
-              <h3 data-i18n="bentoSqlTitle">Zero cloud dependency</h3>
+              <h3 data-i18n="bentoSqlTitle">Offline-first &amp; isolated cloud</h3>
               <p class="bento-desc" data-i18n="bentoSqlDesc">
-                Drift SQLite compiles straight to native C SQLite bindings so reads and writes run locally on device.
+                Drift SQLite runs locally on device with zero cloud requirement. Optional email-only Firebase sync enforces strict owner-only Firestore rules and clean multi-account isolation.
               </p>
             </div>
             <div class="bento-meta-row">
               <span>Local Drift SQLite</span>
-              <span class="bento-meta-muted">Offline-first</span>
+              <span class="bento-meta-muted">Optional email sync</span>
             </div>
           </div>
 
@@ -716,9 +716,9 @@
               <div class="telemetry-icon-box bento-icon-gap">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
               </div>
-              <h3 data-i18n="bentoExportTitle">Free export &amp; multi-currency</h3>
+              <h3 data-i18n="bentoExportTitle">Free export, receipt OCR &amp; multi-currency</h3>
               <p class="bento-desc-lg" data-i18n="bentoExportDesc">
-                Built with Indonesian Rupiah (IDR) as primary and ready for USD, EUR, GBP, SGD, MYR, and JPY display, plus free PDF, CSV, and JSON backups with no paywalls.
+                Built with Indonesian Rupiah (IDR) as primary and ready for USD, EUR, GBP, SGD, MYR, and JPY offline, with on-device receipt OCR, filtered PDF statements, formula-safe CSV, and atomic pre-validated JSON backups.
               </p>
             </div>
             <div class="bento-badges-row">
@@ -814,7 +814,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </summary>
             <div class="faq-answer">
-              <p data-i18n="faqA4">Your PIN is never saved in plaintext. It is protected with 2,048-iteration salted HMAC-SHA256 hashing within the Android Keystore hardware module, alongside native biometric fingerprint and face unlock.</p>
+              <p data-i18n="faqA4">Your PIN is never saved in plaintext. It uses 2,048-iteration salted HMAC-SHA256 inside Android Keystore with native biometrics, monotonic anti-tamper lockout, fail-closed recovery, Android 12+ backup/transfer exclusion, privacy-redacted alerts, and owner-only email cloud sync rules.</p>
             </div>
           </details>
 
@@ -824,7 +824,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </summary>
             <div class="faq-answer">
-              <p data-i18n="faqA5">Direct distribution via GitHub Releases allows anyone to inspect the source code, verify builds, and install updates immediately without app store review delays.</p>
+              <p data-i18n="faqA5">Direct distribution via hardened GitHub Actions releases allows anyone to inspect the source code, verify published SHA-256 checksums (SHA256SUMS.txt), and install ABI-split updates immediately without app store review delays.</p>
             </div>
           </details>
         </div>
@@ -864,7 +864,7 @@
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              <span>Download APK (<span class="app-version-tag">v3.10.3</span>)</span>
+              <span>Download APK (<span class="app-version-tag">v3.10.4</span>)</span>
             </a>
             <a class="btn btn-secondary" href="changelog/" data-changelog-link>
               <span data-i18n="viewReleaseNotes">View release notes</span>

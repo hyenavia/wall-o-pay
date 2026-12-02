@@ -52,9 +52,9 @@ class RecurringService {
           nextMonth = 1;
           nextYear++;
         }
-        // Handle tanggal akhir bulan (misal tgl 31 di bulan Februari)
+        // Handle tanggal akhir bulan (misal tgl 31 di bulan Februari) & cegah nilai negatif/out-of-range
         final daysInNextMonth = DateTime(nextYear, nextMonth + 1, 0).day;
-        final validDay = targetDay > daysInNextMonth ? daysInNextMonth : targetDay;
+        final validDay = targetDay.clamp(1, daysInNextMonth).toInt();
         return DateTime(nextYear, nextMonth, validDay);
     }
   }
@@ -281,7 +281,7 @@ class RecurringService {
                 nextYear++;
               }
               final daysInNextMonth = DateTime(nextYear, nextMonth + 1, 0).day;
-              final validDay = targetDay > daysInNextMonth ? daysInNextMonth : targetDay;
+              final validDay = targetDay.clamp(1, daysInNextMonth).toInt();
               return DateTime(nextYear, nextMonth, validDay);
             }(),
         };

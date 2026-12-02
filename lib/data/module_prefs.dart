@@ -150,6 +150,18 @@ class ModulePrefsController extends Notifier<ModulePrefs> {
     await p.setBool(_kTransfer, transfer);
     await p.setBool(_kBudget, budget);
   }
+
+  /// Reset preferensi modul lokal ke default saat logout / ganti akun.
+  Future<void> clearLocal() async {
+    final p = ref.read(sharedPreferencesProvider);
+    await p.remove(_kGoals);
+    await p.remove(_kDebts);
+    await p.remove(_kInstallments);
+    await p.remove(_kRecurring);
+    await p.remove(_kTransfer);
+    await p.remove(_kBudget);
+    state = const ModulePrefs();
+  }
 }
 
 final modulePrefsProvider =

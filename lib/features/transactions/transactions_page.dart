@@ -111,22 +111,25 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
           ]
         : const <String>[];
 
-    final txAsync = (isSearching
-            ? ref.watch(searchTransactionsProvider(
-                TxSearchParams(
-                  query: _query,
-                  type: _filter,
-                  range: _range,
-                  walletId: _selectedWalletId,
-                  categoryId: _selectedCategoryId,
-                  needWant: _needWant,
-                  matchedCategoryIds: matchedCategoryIds,
-                ),
-              ))
-            : (_range == null
-                ? ref.watch(transactionsProvider)
-                : ref.watch(rangeTransactionsProvider(_range!))))
-        .unwrapPrevious();
+    final txAsync =
+        (isSearching
+                ? ref.watch(
+                    searchTransactionsProvider(
+                      TxSearchParams(
+                        query: _query,
+                        type: _filter,
+                        range: _range,
+                        walletId: _selectedWalletId,
+                        categoryId: _selectedCategoryId,
+                        needWant: _needWant,
+                        matchedCategoryIds: matchedCategoryIds,
+                      ),
+                    ),
+                  )
+                : (_range == null
+                      ? ref.watch(transactionsProvider)
+                      : ref.watch(rangeTransactionsProvider(_range!))))
+            .unwrapPrevious();
 
     return Scaffold(
       appBar: pageAppBar(
@@ -228,42 +231,43 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                   ),
                   deleteIconColor: Colors.white.withValues(alpha: 0.85),
                   backgroundColor: Colors.white.withValues(alpha: 0.16),
-                  side: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.30),
-                  ),
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.30)),
                   onDeleted: () => setState(() => _range = null),
                 )
               : isSearching
-                  ? Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.30),
+              ? Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.30),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.history_rounded,
+                        size: 15,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        context.tr('Searching across all dates'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
                         ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.history_rounded,
-                            size: 15,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            context.tr('Searching across all dates'),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : const PeriodSwitcher(onDark: true),
+                    ],
+                  ),
+                )
+              : const PeriodSwitcher(onDark: true),
         ),
         bottomHeight: 44,
       ),
@@ -271,17 +275,22 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
         child: txAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(
-            child: Text(context.tr('Could not load data: {error}', {'error': e})),
+            child: Text(
+              context.tr('Could not load data: {error}', {'error': e}),
+            ),
           ),
           data: (txs) {
             final shown = txs.where((t) {
-              if (!isSearching && _filter != null && t.type != _filter) return false;
+              if (!isSearching && _filter != null && t.type != _filter) {
+                return false;
+              }
               if (_selectedWalletId != null &&
                   t.walletId != _selectedWalletId &&
                   t.toWalletId != _selectedWalletId) {
                 return false;
               }
-              if (_selectedCategoryId != null && t.categoryId != _selectedCategoryId) {
+              if (_selectedCategoryId != null &&
+                  t.categoryId != _selectedCategoryId) {
                 return false;
               }
               if (_needWant != null && t.needWant != _needWant) {
@@ -338,10 +347,16 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                                       color: colors.textMuted,
                                     ),
                                   ),
-                                  suffixIcon: (_query.isNotEmpty || _searchController.text.isNotEmpty)
+                                  suffixIcon:
+                                      (_query.isNotEmpty ||
+                                          _searchController.text.isNotEmpty)
                                       ? IconButton(
                                           tooltip: context.tr('Clear search'),
-                                          icon: Icon(Icons.close_rounded, color: colors.textMuted, size: 18),
+                                          icon: Icon(
+                                            Icons.close_rounded,
+                                            color: colors.textMuted,
+                                            size: 18,
+                                          ),
                                           onPressed: () {
                                             _searchDebounce?.cancel();
                                             _searchController.clear();
@@ -356,19 +371,46 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                                 scrollDirection: Axis.horizontal,
                                 child: Row(
                                   children: [
-                                    for (final f in <(String, TxType?, PhosphorDuotoneIconData)>[
-                                      (context.tr('All'), null, PhosphorIconsDuotone.funnel),
-                                      (context.tr('Expense'), TxType.expense, PhosphorIconsDuotone.trendDown),
-                                      (context.tr('Income'), TxType.income, PhosphorIconsDuotone.trendUp),
-                                      (context.tr('Transfer'), TxType.transfer, PhosphorIconsDuotone.arrowsLeftRight),
-                                    ])
+                                    for (final f
+                                        in <
+                                          (
+                                            String,
+                                            TxType?,
+                                            PhosphorDuotoneIconData,
+                                          )
+                                        >[
+                                          (
+                                            context.tr('All'),
+                                            null,
+                                            PhosphorIconsDuotone.funnel,
+                                          ),
+                                          (
+                                            context.tr('Expense'),
+                                            TxType.expense,
+                                            PhosphorIconsDuotone.trendDown,
+                                          ),
+                                          (
+                                            context.tr('Income'),
+                                            TxType.income,
+                                            PhosphorIconsDuotone.trendUp,
+                                          ),
+                                          (
+                                            context.tr('Transfer'),
+                                            TxType.transfer,
+                                            PhosphorIconsDuotone
+                                                .arrowsLeftRight,
+                                          ),
+                                        ])
                                       Padding(
-                                        padding: const EdgeInsets.only(right: 8),
+                                        padding: const EdgeInsets.only(
+                                          right: 8,
+                                        ),
                                         child: AppChip(
                                           label: f.$1,
                                           duotoneIcon: f.$3,
                                           selected: _filter == f.$2,
-                                          onSelected: () => setState(() => _filter = f.$2),
+                                          onSelected: () =>
+                                              setState(() => _filter = f.$2),
                                         ),
                                       ),
                                   ],
@@ -382,11 +424,15 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                                     // Account filter button
                                     PopupMenuButton<String?>(
                                       tooltip: context.tr('Filter by account'),
-                                      onSelected: (val) => setState(() => _selectedWalletId = val),
+                                      onSelected: (val) => setState(
+                                        () => _selectedWalletId = val,
+                                      ),
                                       itemBuilder: (context) => [
                                         PopupMenuItem<String?>(
                                           value: null,
-                                          child: Text(context.tr('All Accounts')),
+                                          child: Text(
+                                            context.tr('All Accounts'),
+                                          ),
                                         ),
                                         for (final w in wallets.values)
                                           PopupMenuItem<String?>(
@@ -394,7 +440,11 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                                             child: Row(
                                               children: [
                                                 if (w.id == _selectedWalletId)
-                                                  Icon(Icons.check, size: 16, color: colors.income)
+                                                  Icon(
+                                                    Icons.check,
+                                                    size: 16,
+                                                    color: colors.income,
+                                                  )
                                                 else
                                                   const SizedBox(width: 16),
                                                 const SizedBox(width: 8),
@@ -408,20 +458,28 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                                         active: _selectedWalletId != null,
                                         label: _selectedWalletId == null
                                             ? context.tr('All Accounts')
-                                            : (wallets[_selectedWalletId] != null
-                                                ? context.tr(wallets[_selectedWalletId]!.name)
-                                                : context.tr('All Accounts')),
+                                            : (wallets[_selectedWalletId] !=
+                                                      null
+                                                  ? context.tr(
+                                                      wallets[_selectedWalletId]!
+                                                          .name,
+                                                    )
+                                                  : context.tr('All Accounts')),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     // Category filter button
                                     PopupMenuButton<String?>(
                                       tooltip: context.tr('Filter by category'),
-                                      onSelected: (val) => setState(() => _selectedCategoryId = val),
+                                      onSelected: (val) => setState(
+                                        () => _selectedCategoryId = val,
+                                      ),
                                       itemBuilder: (context) => [
                                         PopupMenuItem<String?>(
                                           value: null,
-                                          child: Text(context.tr('All Categories')),
+                                          child: Text(
+                                            context.tr('All Categories'),
+                                          ),
                                         ),
                                         for (final c in cats.values)
                                           PopupMenuItem<String?>(
@@ -429,7 +487,11 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                                             child: Row(
                                               children: [
                                                 if (c.id == _selectedCategoryId)
-                                                  Icon(Icons.check, size: 16, color: colors.income)
+                                                  Icon(
+                                                    Icons.check,
+                                                    size: 16,
+                                                    color: colors.income,
+                                                  )
                                                 else
                                                   const SizedBox(width: 16),
                                                 const SizedBox(width: 8),
@@ -444,26 +506,40 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                                         label: _selectedCategoryId == null
                                             ? context.tr('All Categories')
                                             : (cats[_selectedCategoryId] != null
-                                                ? context.tr(cats[_selectedCategoryId]!.name)
-                                                : context.tr('All Categories')),
+                                                  ? context.tr(
+                                                      cats[_selectedCategoryId]!
+                                                          .name,
+                                                    )
+                                                  : context.tr(
+                                                      'All Categories',
+                                                    )),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     // Need / Want filter button
                                     PopupMenuButton<NeedWant?>(
-                                      tooltip: context.tr('Filter by Need / Want'),
-                                      onSelected: (val) => setState(() => _needWant = val),
+                                      tooltip: context.tr(
+                                        'Filter by Need / Want',
+                                      ),
+                                      onSelected: (val) =>
+                                          setState(() => _needWant = val),
                                       itemBuilder: (context) => [
                                         PopupMenuItem<NeedWant?>(
                                           value: null,
-                                          child: Text(context.tr('All Needs & Wants')),
+                                          child: Text(
+                                            context.tr('All Needs & Wants'),
+                                          ),
                                         ),
                                         PopupMenuItem<NeedWant?>(
                                           value: NeedWant.need,
                                           child: Row(
                                             children: [
                                               if (_needWant == NeedWant.need)
-                                                Icon(Icons.check, size: 16, color: colors.income)
+                                                Icon(
+                                                  Icons.check,
+                                                  size: 16,
+                                                  color: colors.income,
+                                                )
                                               else
                                                 const SizedBox(width: 16),
                                               const SizedBox(width: 8),
@@ -476,7 +552,11 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                                           child: Row(
                                             children: [
                                               if (_needWant == NeedWant.want)
-                                                Icon(Icons.check, size: 16, color: colors.income)
+                                                Icon(
+                                                  Icons.check,
+                                                  size: 16,
+                                                  color: colors.income,
+                                                )
                                               else
                                                 const SizedBox(width: 16),
                                               const SizedBox(width: 8),
@@ -486,11 +566,16 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                                         ),
                                       ],
                                       child: _FilterDropdownChip(
-                                        icon: PhosphorIconsDuotone.chartPieSlice,
+                                        icon:
+                                            PhosphorIconsDuotone.chartPieSlice,
                                         active: _needWant != null,
                                         label: _needWant == null
                                             ? context.tr('Need / Want')
-                                            : context.tr(_needWant == NeedWant.need ? 'Needs' : 'Wants'),
+                                            : context.tr(
+                                                _needWant == NeedWant.need
+                                                    ? 'Needs'
+                                                    : 'Wants',
+                                              ),
                                       ),
                                     ),
                                     if (_hasAnyFilter) ...[
@@ -499,21 +584,34 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                                         pressedScale: 0.95,
                                         child: InkWell(
                                           onTap: _clearAllFilters,
-                                          borderRadius: BorderRadius.circular(16),
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
                                           child: Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 6,
+                                            ),
                                             decoration: BoxDecoration(
-                                              color: colors.expense.withValues(alpha: 0.12),
-                                              borderRadius: BorderRadius.circular(16),
+                                              color: colors.expense.withValues(
+                                                alpha: 0.12,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
                                               border: Border.all(
-                                                color: colors.expense.withValues(alpha: 0.38),
+                                                color: colors.expense
+                                                    .withValues(alpha: 0.38),
                                                 width: 0.9,
                                               ),
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                Icon(Icons.close_rounded, size: 14, color: colors.expense),
+                                                Icon(
+                                                  Icons.close_rounded,
+                                                  size: 14,
+                                                  color: colors.expense,
+                                                ),
                                                 const SizedBox(width: 4),
                                                 Text(
                                                   context.tr('Clear filters'),
@@ -575,7 +673,9 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                       child: StaggeredFadeSlide(
                         delay: const Duration(milliseconds: 160),
                         child: EmptyStateCard(
-                          title: context.tr('Start recording your first transaction!'),
+                          title: context.tr(
+                            'Start recording your first transaction!',
+                          ),
                           subtitle: context.tr(
                             'Every small transaction brings you closer to your financial goals.',
                           ),
@@ -592,7 +692,8 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                       child: StaggeredFadeSlide(
                         delay: const Duration(milliseconds: 160),
                         child: EmptyStateCard(
-                          illustrationAsset: 'assets/new_asset/poses/pose_08.png',
+                          illustrationAsset:
+                              'assets/new_asset/poses/pose_08.png',
                           icon: Icons.search_off_rounded,
                           title: context.tr('No matching transactions.'),
                           subtitle: context.tr(
@@ -619,69 +720,88 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                             .fold<int>(0, (s, t) => s + t.amount);
                         final hasDayNet = dayIncome > 0 || dayExpense > 0;
                         final netDay = dayIncome - dayExpense;
-                        final staggerMs = 120 + index.clamp(0, 4) * 55;
 
-                        return StaggeredFadeSlide(
-                          delay: Duration(milliseconds: staggerMs),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: 20, bottom: 8),
-                                child: Row(
-                                  children: [
-                                    Text(
-                                      dayHeader(entry.key),
-                                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                            color: colors.textMuted,
-                                          ),
-                                    ),
-                                    const Spacer(),
-                                    if (hasDayNet)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        decoration: BoxDecoration(
-                                          color: (netDay >= 0 ? colors.income : colors.expense)
-                                              .withValues(alpha: 0.10),
-                                          borderRadius: BorderRadius.circular(8),
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: 20,
+                                bottom: 8,
+                              ),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    dayHeader(entry.key),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: colors.textMuted,
                                         ),
-                                        child: Text(
-                                          '${netDay >= 0 ? '+' : '-'}${rupiah(netDay.abs())}',
-                                          style: context.moneyStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                            color: netDay >= 0 ? colors.income : colors.expense,
-                                          ),
+                                  ),
+                                  const Spacer(),
+                                  if (hasDayNet)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            (netDay >= 0
+                                                    ? colors.income
+                                                    : colors.expense)
+                                                .withValues(alpha: 0.10),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        '${netDay >= 0 ? '+' : '-'}${rupiah(netDay.abs())}',
+                                        style: context.moneyStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: netDay >= 0
+                                              ? colors.income
+                                              : colors.expense,
                                         ),
                                       ),
-                                  ],
-                                ),
-                              ),
-                              TransactionGroupCard(
-                                children: [
-                                  for (final t in entry.value)
-                                    TransactionTile(
-                                      entry: t,
-                                      category: cats[t.categoryId],
-                                      wallet: t.walletId != null ? wallets[t.walletId!] : null,
-                                      toWallet: t.toWalletId != null ? wallets[t.toWalletId!] : null,
-                                      trailingNote: timeLabel(t.createdAt),
-                                      onTap: () => showTransactionForm(context, entry: t),
-                                      onLongPress: () => showDuplicateTransactionForm(context, t),
                                     ),
                                 ],
                               ),
-                            ],
-                          ),
+                            ),
+                            TransactionGroupCard(
+                              children: [
+                                for (final t in entry.value)
+                                  TransactionTile(
+                                    entry: t,
+                                    category: cats[t.categoryId],
+                                    wallet: t.walletId != null
+                                        ? wallets[t.walletId!]
+                                        : null,
+                                    toWallet: t.toWalletId != null
+                                        ? wallets[t.toWalletId!]
+                                        : null,
+                                    trailingNote: timeLabel(t.createdAt),
+                                    onTap: () =>
+                                        showTransactionForm(context, entry: t),
+                                    onLongPress: () =>
+                                        showDuplicateTransactionForm(
+                                          context,
+                                          t,
+                                        ),
+                                  ),
+                              ],
+                            ),
+                          ],
                         );
                       },
                     ),
                   ),
               ],
             );
-        },
-      ),
+          },
+        ),
       ),
     );
   }
@@ -948,7 +1068,11 @@ class _CashflowCalendarCard extends StatelessWidget {
 
     // Daftar seluruh hari dalam periode
     final days = <DateTime>[];
-    var cursor = DateTime(period.start.year, period.start.month, period.start.day);
+    var cursor = DateTime(
+      period.start.year,
+      period.start.month,
+      period.start.day,
+    );
     final end = DateTime(period.end.year, period.end.month, period.end.day);
     while (cursor.isBefore(end)) {
       days.add(cursor);
@@ -994,9 +1118,14 @@ class _CashflowCalendarCard extends StatelessWidget {
                   onTap: () => onSelectDay(null),
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: colors.isDark ? 0.25 : 0.12),
+                      color: colors.primary.withValues(
+                        alpha: colors.isDark ? 0.25 : 0.12,
+                      ),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: colors.isDark
@@ -1013,14 +1142,18 @@ class _CashflowCalendarCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: colors.isDark ? AppColors.dewMint : colors.primary,
+                            color: colors.isDark
+                                ? AppColors.dewMint
+                                : colors.primary,
                           ),
                         ),
                         const SizedBox(width: 4),
                         Icon(
                           Icons.close_rounded,
                           size: 12,
-                          color: colors.isDark ? AppColors.dewMint : colors.primary,
+                          color: colors.isDark
+                              ? AppColors.dewMint
+                              : colors.primary,
                         ),
                       ],
                     ),
@@ -1072,7 +1205,8 @@ class _CashflowCalendarCard extends StatelessWidget {
               final date = days[idx - leadingEmpty];
               final inc = dailyIncome[date] ?? 0;
               final exp = dailyExpense[date] ?? 0;
-              final isSelected = selectedDay != null &&
+              final isSelected =
+                  selectedDay != null &&
                   selectedDay!.year == date.year &&
                   selectedDay!.month == date.month &&
                   selectedDay!.day == date.day;
@@ -1084,31 +1218,37 @@ class _CashflowCalendarCard extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? colors.primary.withValues(alpha: colors.isDark ? 0.30 : 0.14)
+                        ? colors.primary.withValues(
+                            alpha: colors.isDark ? 0.30 : 0.14,
+                          )
                         : (inc > 0 || exp > 0)
-                            ? colors.surfaceContainer.withValues(
-                                alpha: colors.isDark ? 0.65 : 0.90,
-                              )
-                            : Colors.transparent,
+                        ? colors.surfaceContainer.withValues(
+                            alpha: colors.isDark ? 0.65 : 0.90,
+                          )
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(9),
                     border: isSelected
                         ? Border.all(
-                            color: colors.isDark ? AppColors.dewMint : colors.primary,
+                            color: colors.isDark
+                                ? AppColors.dewMint
+                                : colors.primary,
                             width: 1.5,
                           )
                         : isToday
-                            ? Border.all(
-                                color: colors.accentSecondary.withValues(alpha: 0.75),
-                                width: 1.2,
-                              )
-                            : (inc > 0 || exp > 0)
-                                ? Border.all(
-                                    color: colors.borderOutline.withValues(
-                                      alpha: colors.isDark ? 0.45 : 1.0,
-                                    ),
-                                    width: 0.8,
-                                  )
-                                : null,
+                        ? Border.all(
+                            color: colors.accentSecondary.withValues(
+                              alpha: 0.75,
+                            ),
+                            width: 1.2,
+                          )
+                        : (inc > 0 || exp > 0)
+                        ? Border.all(
+                            color: colors.borderOutline.withValues(
+                              alpha: colors.isDark ? 0.45 : 1.0,
+                            ),
+                            width: 0.8,
+                          )
+                        : null,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -1121,12 +1261,16 @@ class _CashflowCalendarCard extends StatelessWidget {
                               ? FontWeight.w800
                               : FontWeight.w600,
                           color: isSelected
-                              ? (colors.isDark ? AppColors.dewMint : colors.primary)
+                              ? (colors.isDark
+                                    ? AppColors.dewMint
+                                    : colors.primary)
                               : isToday
-                                  ? (colors.isDark ? AppColors.dewMint : colors.accentSecondary)
-                                  : (inc > 0 || exp > 0)
-                                      ? colors.textPrimary
-                                      : colors.textMuted,
+                              ? (colors.isDark
+                                    ? AppColors.dewMint
+                                    : colors.accentSecondary)
+                              : (inc > 0 || exp > 0)
+                              ? colors.textPrimary
+                              : colors.textMuted,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -1138,7 +1282,9 @@ class _CashflowCalendarCard extends StatelessWidget {
                             Container(
                               width: 5.5,
                               height: 5.5,
-                              margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 1.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: colors.income,
                                 shape: BoxShape.circle,
@@ -1154,13 +1300,17 @@ class _CashflowCalendarCard extends StatelessWidget {
                             Container(
                               width: 5.5,
                               height: 5.5,
-                              margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 1.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: colors.expense,
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: colors.expense.withValues(alpha: 0.4),
+                                    color: colors.expense.withValues(
+                                      alpha: 0.4,
+                                    ),
                                     blurRadius: 3,
                                   ),
                                 ],

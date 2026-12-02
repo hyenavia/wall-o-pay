@@ -408,16 +408,16 @@ class AppCard extends StatelessWidget {
     final gradientColors = featured
         ? (colors.isDark
               ? [
-                  colors.featuredSurface.withValues(alpha: 0.74),
-                  colors.featuredSurface.withValues(alpha: 0.48),
+                  colors.featuredSurface.withValues(alpha: 0.86),
+                  colors.featuredSurface.withValues(alpha: 0.68),
                 ]
               : [
+                  colors.featuredSurface.withValues(alpha: 0.88),
                   colors.featuredSurface.withValues(alpha: 0.76),
-                  colors.featuredSurface.withValues(alpha: 0.60),
                 ])
         : (colors.isDark
-              ? const [Color(0x42261144), Color(0x28140829)]
-              : const [Color(0xB3F7F4FC), Color(0x91EBE4F7)]);
+              ? const [Color(0x82240E42), Color(0x66120726)]
+              : const [Color(0xD6F7F4FC), Color(0xBCEBE4F7)]);
 
     final card = DecoratedBox(
       decoration: BoxDecoration(
@@ -425,94 +425,85 @@ class AppCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: colors.isDark ? 0.24 : 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: BackdropFilter.grouped(
-          filter: ImageFilter.blur(
-            sigmaX: 12,
-            sigmaY: 12,
-            tileMode: TileMode.clamp,
+        child: CustomPaint(
+          foregroundPainter: GlassRimBorderPainter(
+            radius: radius,
+            isDark: colors.isDark,
+            featured: featured,
+            strokeWidth: featured ? 1.25 : 1.05,
+            accentColor: colors.primary,
           ),
-          child: CustomPaint(
-            foregroundPainter: GlassRimBorderPainter(
-              radius: radius,
-              isDark: colors.isDark,
-              featured: featured,
-              strokeWidth: featured ? 1.25 : 1.05,
-              accentColor: colors.primary,
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: borderRadius,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: gradientColors,
-                ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: borderRadius,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: gradientColors,
               ),
-              child: Material(
-                color: Colors.transparent,
-                clipBehavior: Clip.antiAlias,
-                borderRadius: borderRadius,
-                child: Stack(
-                  children: [
-                    // Pantulan kilau kaca akrilik diagonal lembut dari sudut kiri-atas
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              stops: const [0.0, 0.36, 1.0],
-                              colors: [
-                                Colors.white.withValues(
-                                  alpha: colors.isDark ? 0.14 : 0.34,
-                                ),
-                                Colors.white.withValues(alpha: 0.0),
-                                Colors.white.withValues(
-                                  alpha: colors.isDark ? 0.04 : 0.10,
-                                ),
-                              ],
-                            ),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: Stack(
+                children: [
+                  // Pantulan kilau kaca akrilik diagonal lembut dari sudut kiri-atas
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            stops: const [0.0, 0.36, 1.0],
+                            colors: [
+                              Colors.white.withValues(
+                                alpha: colors.isDark ? 0.14 : 0.34,
+                              ),
+                              Colors.white.withValues(alpha: 0.0),
+                              Colors.white.withValues(
+                                alpha: colors.isDark ? 0.04 : 0.10,
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                    // Garis kilau spekular tipis di tepi atas kartu
-                    Positioned(
-                      top: 0,
-                      left: 20,
-                      right: 20,
-                      height: 1,
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                colors.glassHighlight.withValues(alpha: 0.0),
-                                colors.glassHighlight,
-                                colors.glassHighlight.withValues(alpha: 0.0),
-                              ],
-                            ),
+                  ),
+                  // Garis kilau spekular tipis di tepi atas kartu
+                  Positioned(
+                    top: 0,
+                    left: 20,
+                    right: 20,
+                    height: 1,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              colors.glassHighlight.withValues(alpha: 0.0),
+                              colors.glassHighlight,
+                              colors.glassHighlight.withValues(alpha: 0.0),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                    if (onTap != null)
-                      InkWell(
-                        onTap: onTap,
-                        child: Padding(padding: padding, child: child),
-                      )
-                    else
-                      Padding(padding: padding, child: child),
-                  ],
-                ),
+                  ),
+                  if (onTap != null)
+                    InkWell(
+                      onTap: onTap,
+                      child: Padding(padding: padding, child: child),
+                    )
+                  else
+                    Padding(padding: padding, child: child),
+                ],
               ),
             ),
           ),
@@ -558,37 +549,31 @@ class HeroCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: BackdropFilter.grouped(
-          filter: ImageFilter.blur(
-            sigmaX: 12,
-            sigmaY: 12,
-            tileMode: TileMode.clamp,
+        child: CustomPaint(
+          foregroundPainter: GlassRimBorderPainter(
+            radius: radius,
+            isDark: true,
+            featured: true,
+            strokeWidth: 1.25,
+            accentColor: Colors.white,
           ),
-          child: CustomPaint(
-            foregroundPainter: GlassRimBorderPainter(
-              radius: radius,
-              isDark: true,
-              featured: true,
-              strokeWidth: 1.25,
-              accentColor: Colors.white,
-            ),
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: borderRadius,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    colors.accentHeroStart.withValues(
-                      alpha: colors.isDark ? 0.80 : 0.84,
-                    ),
-                    colors.accentHeroEnd.withValues(
-                      alpha: colors.isDark ? 0.64 : 0.74,
-                    ),
-                  ],
-                ),
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: borderRadius,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  colors.accentHeroStart.withValues(
+                    alpha: colors.isDark ? 0.88 : 0.90,
+                  ),
+                  colors.accentHeroEnd.withValues(
+                    alpha: colors.isDark ? 0.74 : 0.82,
+                  ),
+                ],
               ),
+            ),
               child: Stack(
                 children: [
                   // Tekstur ilustrasi hero sesuai tema aktif di bawah lapisan kristal
@@ -603,8 +588,7 @@ class HeroCard extends StatelessWidget {
                             alignment: Alignment.center,
                             cacheWidth: 640,
                             gaplessPlayback: true,
-                            errorBuilder: (_, _, _) =>
-                                const SizedBox.shrink(),
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
                           ),
                         ),
                       ),
@@ -678,7 +662,6 @@ class HeroCard extends StatelessWidget {
             ),
           ),
         ),
-      ),
     );
   }
 }
@@ -1468,9 +1451,10 @@ class AmbientGlassCanvas extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Seluruh lapisan background (wallpaper + scrim + 3 orb ambient)
-          // dibekukan dalam 1 RepaintBoundary statis agar cache BackdropGroup
-          // tidak hancur saat user melakukan scroll.
+          // Seluruh lapisan background (wallpaper bokeh lembut + scrim + 3 orb)
+          // di-blur sekali dan dibekukan dalam 1 RepaintBoundary statis agar
+          // seluruh kartu kaca di atasnya tampil frosted tanpa blur real-time
+          // saat user menggulir layar (60/120fps).
           Positioned.fill(
             child: ExcludeSemantics(
               child: IgnorePointer(
@@ -1478,13 +1462,20 @@ class AmbientGlassCanvas extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.asset(
-                        colors.verticalBgAsset,
-                        fit: BoxFit.cover,
-                        alignment: Alignment.center,
-                        cacheWidth: 640,
-                        gaplessPlayback: true,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ImageFiltered(
+                        imageFilter: ImageFilter.blur(
+                          sigmaX: 7,
+                          sigmaY: 7,
+                          tileMode: TileMode.clamp,
+                        ),
+                        child: Image.asset(
+                          colors.verticalBgAsset,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.center,
+                          cacheWidth: 480,
+                          gaplessPlayback: true,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
                       ),
                       DecoratedBox(
                         decoration: BoxDecoration(
@@ -1515,7 +1506,7 @@ class AmbientGlassCanvas extends StatelessWidget {
               ),
             ),
           ),
-          BackdropGroup(child: child),
+          child,
         ],
       ),
     );
@@ -1576,9 +1567,9 @@ class StaggeredFadeSlide extends StatefulWidget {
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 440),
-    this.offsetY = 18.0,
-    this.beginScale = 0.94,
+    this.duration = const Duration(milliseconds: 220),
+    this.offsetY = 10.0,
+    this.beginScale = 1.0,
   });
 
   final Widget child;
@@ -1663,16 +1654,11 @@ class _StaggeredFadeSlideState extends State<StaggeredFadeSlide>
         if (_controller.value >= 1.0) return child!;
         final f = _fade.value.clamp(0.0, 1.0);
         final m = _motion.value;
-        final scale = widget.beginScale + (1.0 - widget.beginScale) * m;
         return Opacity(
           opacity: f,
           child: Transform.translate(
             offset: Offset(0, widget.offsetY * (1.0 - m)),
-            child: Transform.scale(
-              scale: scale,
-              alignment: Alignment.center,
-              child: child,
-            ),
+            child: child,
           ),
         );
       },

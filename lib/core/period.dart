@@ -29,17 +29,19 @@ class Period {
     int firstDayOfWeek = DateTime.monday,
     int firstDayOfMonth = 1,
   }) {
+    final safeFirstDayOfMonth = firstDayOfMonth.clamp(1, 31).toInt();
+    final safeFirstDayOfWeek = firstDayOfWeek.clamp(1, 7).toInt();
     if (type == PeriodType.monthly) {
-      if (firstDayOfMonth <= 1) {
+      if (safeFirstDayOfMonth <= 1) {
         return Period(type, DateTime(d.year, d.month, 1));
       }
-      if (d.day >= firstDayOfMonth) {
-        return Period(type, DateTime(d.year, d.month, firstDayOfMonth));
+      if (d.day >= safeFirstDayOfMonth) {
+        return Period(type, DateTime(d.year, d.month, safeFirstDayOfMonth));
       } else {
-        return Period(type, DateTime(d.year, d.month - 1, firstDayOfMonth));
+        return Period(type, DateTime(d.year, d.month - 1, safeFirstDayOfMonth));
       }
     }
-    final diff = ((d.weekday - firstDayOfWeek) % 7 + 7) % 7;
+    final diff = ((d.weekday - safeFirstDayOfWeek) % 7 + 7) % 7;
     return Period(type, DateTime(d.year, d.month, d.day - diff));
   }
 

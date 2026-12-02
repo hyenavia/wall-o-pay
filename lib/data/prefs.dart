@@ -66,6 +66,30 @@ class AppPrefsController extends Notifier<AppPrefs> {
   static const _kFirstDayOfMonth = 'pref_first_day_of_month';
   static const _kUpdated = 'pref_prefs_updated';
 
+  static int sanitizeFirstDayOfWeek(int? value) {
+    if (value == null || value < DateTime.monday || value > DateTime.sunday) {
+      return DateTime.monday;
+    }
+    return value;
+  }
+
+  static int sanitizeFirstDayOfMonth(int? value) {
+    if (value == null || value < 1 || value > 31) {
+      return 1;
+    }
+    return value;
+  }
+
+  static int sanitizeReminderHour(int? value, {int fallback = 20}) {
+    if (value == null || value < 0 || value > 23) return fallback;
+    return value;
+  }
+
+  static int sanitizeReminderMinute(int? value, {int fallback = 0}) {
+    if (value == null || value < 0 || value > 59) return fallback;
+    return value;
+  }
+
   String? _uid() {
     try {
       return FirebaseAuth.instance.currentUser?.uid;
@@ -108,8 +132,12 @@ class AppPrefsController extends Notifier<AppPrefs> {
     );
     final periodStr = p.getString(_k(_kPeriod, uid)) ?? p.getString(_kPeriod);
     final period = periodStr == 'weekly' ? PeriodType.weekly : PeriodType.monthly;
-    final firstDay = p.getInt(_k(_kFirstDayOfWeek, uid)) ?? p.getInt(_kFirstDayOfWeek) ?? DateTime.monday;
-    final firstDayMonth = p.getInt(_k(_kFirstDayOfMonth, uid)) ?? p.getInt(_kFirstDayOfMonth) ?? 1;
+    final firstDay = sanitizeFirstDayOfWeek(
+      p.getInt(_k(_kFirstDayOfWeek, uid)) ?? p.getInt(_kFirstDayOfWeek),
+    );
+    final firstDayMonth = sanitizeFirstDayOfMonth(
+      p.getInt(_k(_kFirstDayOfMonth, uid)) ?? p.getInt(_kFirstDayOfMonth),
+    );
 
     AppLocale.code = locale;
     AppCurrency.code = currency;
@@ -123,7 +151,9 @@ class AppPrefsController extends Notifier<AppPrefs> {
     );
   }
 
-  /// Muat personalisasi akun tertentu saat login / ganti akun
+  /// Muat personalisasi akun tertentu saat login / ganti akun.
+  /// Preferensi finansial (mata uang, periode, hari mulai) tidak jatuh balik ke kunci
+  /// unscoped milik akun lain agar tidak bocor antar akun pada perangkat yang sama.
   void loadForUser(String? uid) {
     if (uid == null) return;
     final p = ref.read(sharedPreferencesProvider);
@@ -134,13 +164,11 @@ class AppPrefsController extends Notifier<AppPrefs> {
       _ => ThemeMode.dark,
     };
     final locale = (p.getString(_k(_kLocale, uid)) ?? p.getString(_kLocale)) == 'id' ? 'id' : 'en';
-    final currency = AppCurrency.normalize(
-      p.getString(_k(_kCurrency, uid)) ?? p.getString(_kCurrency),
-    );
-    final periodStr = p.getString(_k(_kPeriod, uid)) ?? p.getString(_kPeriod);
+    final currency = AppCurrency.normalize(p.getString(_k(_kCurrency, uid)));
+    final periodStr = p.getString(_k(_kPeriod, uid));
     final period = periodStr == 'weekly' ? PeriodType.weekly : PeriodType.monthly;
-    final firstDay = p.getInt(_k(_kFirstDayOfWeek, uid)) ?? p.getInt(_kFirstDayOfWeek) ?? DateTime.monday;
-    final firstDayMonth = p.getInt(_k(_kFirstDayOfMonth, uid)) ?? p.getInt(_kFirstDayOfMonth) ?? 1;
+    final firstDay = sanitizeFirstDayOfWeek(p.getInt(_k(_kFirstDayOfWeek, uid)));
+    final firstDayMonth = sanitizeFirstDayOfMonth(p.getInt(_k(_kFirstDayOfMonth, uid)));
 
     AppLocale.code = locale;
     AppCurrency.code = currency;
@@ -151,6 +179,33 @@ class AppPrefsController extends Notifier<AppPrefs> {
       periodType: period,
       firstDayOfWeek: firstDay,
       firstDayOfMonth: firstDayMonth,
+    );
+  }
+
+  /// Bersihkan preferensi finansial/akun lokal saat logout atau wipe data
+  /// (tetap mempertahankan tema & bahasa tampilan layar login).
+  Future<void> clearLocal([String? uid]) async {
+    final p = ref.read(sharedPreferencesProvider);
+    final targetUid = uid ?? _uid();
+    if (targetUid != null) {
+      await p.remove(_k(_kCurrency, targetUid));
+      await p.remove(_k(_kPeriod, targetUid));
+      await p.remove(_k(_kFirstDayOfWeek, targetUid));
+      await p.remove(_k(_kFirstDayOfMonth, targetUid));
+      await p.remove(_k(_kUpdated, targetUid));
+    }
+    await p.remove(_kCurrency);
+    await p.remove(_kPeriod);
+    await p.remove(_kFirstDayOfWeek);
+    await p.remove(_kFirstDayOfMonth);
+    await p.remove(_kUpdated);
+    final defaultCurrency = AppCurrency.normalize(null);
+    AppCurrency.code = defaultCurrency;
+    state = state.copyWith(
+      currencyCode: defaultCurrency,
+      periodType: PeriodType.monthly,
+      firstDayOfWeek: DateTime.monday,
+      firstDayOfMonth: 1,
     );
   }
 
@@ -186,8 +241,8 @@ class AppPrefsController extends Notifier<AppPrefs> {
       final currency = AppCurrency.normalize(data['currencyCode'] as String?);
       final periodStr = data['periodType'] as String?;
       final period = periodStr == 'weekly' ? PeriodType.weekly : PeriodType.monthly;
-      final firstDay = (data['firstDayOfWeek'] as num?)?.toInt() ?? DateTime.monday;
-      final firstDayMonth = (data['firstDayOfMonth'] as num?)?.toInt() ?? 1;
+      final firstDay = sanitizeFirstDayOfWeek((data['firstDayOfWeek'] as num?)?.toInt());
+      final firstDayMonth = sanitizeFirstDayOfMonth((data['firstDayOfMonth'] as num?)?.toInt());
 
       AppLocale.code = locale;
       AppCurrency.code = currency;
@@ -209,12 +264,14 @@ class AppPrefsController extends Notifier<AppPrefs> {
       await p.setInt(_k(_kUpdated, uid), remoteAt);
 
       // Terapkan pengaturan fitur & pengingat (FeaturePrefs)
-      final rollover = data['rollover'] as bool?;
-      final budgetAlerts = data['budgetAlerts'] as bool?;
-      final dailyReminder = data['dailyReminder'] as bool?;
-      final recapAlerts = data['recapAlerts'] as bool?;
-      final reminderHour = (data['reminderHour'] as num?)?.toInt();
-      final reminderMinute = (data['reminderMinute'] as num?)?.toInt();
+      final rollover = data['rollover'] is bool ? data['rollover'] as bool : null;
+      final budgetAlerts = data['budgetAlerts'] is bool ? data['budgetAlerts'] as bool : null;
+      final dailyReminder = data['dailyReminder'] is bool ? data['dailyReminder'] as bool : null;
+      final recapAlerts = data['recapAlerts'] is bool ? data['recapAlerts'] as bool : null;
+      final rawReminderHour = data['reminderHour'] is num ? (data['reminderHour'] as num).toInt() : null;
+      final rawReminderMinute = data['reminderMinute'] is num ? (data['reminderMinute'] as num).toInt() : null;
+      final reminderHour = rawReminderHour != null ? sanitizeReminderHour(rawReminderHour) : null;
+      final reminderMinute = rawReminderMinute != null ? sanitizeReminderMinute(rawReminderMinute) : null;
 
       ref.read(featurePrefsProvider.notifier).applyRemote(
         rollover: rollover,
@@ -227,8 +284,12 @@ class AppPrefsController extends Notifier<AppPrefs> {
 
       // Jadwalkan notifikasi lokal di perangkat ini jika pengingat harian aktif di cloud
       if (dailyReminder != null) {
-        final hour = reminderHour ?? ref.read(featurePrefsProvider).reminderHour;
-        final min = reminderMinute ?? ref.read(featurePrefsProvider).reminderMinute;
+        final hour = sanitizeReminderHour(
+          reminderHour ?? ref.read(featurePrefsProvider).reminderHour,
+        );
+        final min = sanitizeReminderMinute(
+          reminderMinute ?? ref.read(featurePrefsProvider).reminderMinute,
+        );
         await NotificationService.instance.syncReminder(
           enabled: dailyReminder,
           time: TimeOfDay(hour: hour, minute: min),
@@ -236,7 +297,7 @@ class AppPrefsController extends Notifier<AppPrefs> {
       }
 
       // Terapkan sensor privasi saldo
-      final hide = data['hideBalance'] as bool?;
+      final hide = data['hideBalance'] is bool ? data['hideBalance'] as bool : null;
       if (hide != null) {
         await ref.read(hideBalanceProvider.notifier).set(hide);
       }
@@ -304,23 +365,36 @@ class AppPrefsController extends Notifier<AppPrefs> {
     };
   }
 
-  /// Impor pengaturan fungsional dari file backup JSON.
+  /// Impor pengaturan fungsional dari file backup JSON (merge aman + validasi rentang nilai).
   Future<void> importPreferences(Map<String, dynamic> data) async {
     final uid = _uid();
     final p = ref.read(sharedPreferencesProvider);
 
-    final themeStr = data['themeMode'] as String?;
-    final theme = switch (themeStr) {
-      'light' => ThemeMode.light,
-      'system' => ThemeMode.system,
-      _ => ThemeMode.dark,
-    };
-    final locale = (data['localeCode'] as String? ?? 'en') == 'id' ? 'id' : 'en';
-    final currency = AppCurrency.normalize(data['currencyCode'] as String?);
-    final periodStr = data['periodType'] as String?;
-    final period = periodStr == 'weekly' ? PeriodType.weekly : PeriodType.monthly;
-    final firstDay = (data['firstDayOfWeek'] as num?)?.toInt() ?? DateTime.monday;
-    final firstDayMonth = (data['firstDayOfMonth'] as num?)?.toInt() ?? 1;
+    final theme = data['themeMode'] is String
+        ? switch (data['themeMode'] as String) {
+            'light' => ThemeMode.light,
+            'system' => ThemeMode.system,
+            'dark' => ThemeMode.dark,
+            _ => state.themeMode,
+          }
+        : state.themeMode;
+    final locale = data['localeCode'] is String
+        ? ((data['localeCode'] as String) == 'id' ? 'id' : 'en')
+        : state.localeCode;
+    final currency = data['currencyCode'] is String
+        ? AppCurrency.normalize(data['currencyCode'] as String)
+        : state.currencyCode;
+    final period = data['periodType'] is String
+        ? ((data['periodType'] as String) == 'weekly'
+            ? PeriodType.weekly
+            : PeriodType.monthly)
+        : state.periodType;
+    final firstDay = data['firstDayOfWeek'] is num
+        ? sanitizeFirstDayOfWeek((data['firstDayOfWeek'] as num).toInt())
+        : state.firstDayOfWeek;
+    final firstDayMonth = data['firstDayOfMonth'] is num
+        ? sanitizeFirstDayOfMonth((data['firstDayOfMonth'] as num).toInt())
+        : state.firstDayOfMonth;
 
     AppLocale.code = locale;
     AppCurrency.code = currency;
@@ -335,10 +409,6 @@ class AppPrefsController extends Notifier<AppPrefs> {
 
     await p.setString(_kTheme, theme.name);
     await p.setString(_kLocale, locale);
-    await p.setString(_kCurrency, currency);
-    await p.setString(_kPeriod, period.name);
-    await p.setInt(_kFirstDayOfWeek, firstDay);
-    await p.setInt(_kFirstDayOfMonth, firstDayMonth);
     if (uid != null) {
       await p.setString(_k(_kTheme, uid), theme.name);
       await p.setString(_k(_kLocale, uid), locale);
@@ -348,32 +418,45 @@ class AppPrefsController extends Notifier<AppPrefs> {
       await p.setInt(_k(_kFirstDayOfMonth, uid), firstDayMonth);
       final now = DateTime.now().millisecondsSinceEpoch;
       await p.setInt(_k(_kUpdated, uid), now);
+    } else {
+      await p.setString(_kCurrency, currency);
+      await p.setString(_kPeriod, period.name);
+      await p.setInt(_kFirstDayOfWeek, firstDay);
+      await p.setInt(_kFirstDayOfMonth, firstDayMonth);
     }
 
-    final rollover = data['rollover'] as bool?;
-    final budgetAlerts = data['budgetAlerts'] as bool?;
-    final dailyReminder = data['dailyReminder'] as bool?;
-    final reminderHour = (data['reminderHour'] as num?)?.toInt();
-    final reminderMinute = (data['reminderMinute'] as num?)?.toInt();
+    final rollover = data['rollover'] is bool ? data['rollover'] as bool : null;
+    final budgetAlerts = data['budgetAlerts'] is bool ? data['budgetAlerts'] as bool : null;
+    final dailyReminder = data['dailyReminder'] is bool ? data['dailyReminder'] as bool : null;
+    final recapAlerts = data['recapAlerts'] is bool ? data['recapAlerts'] as bool : null;
+    final rawHour = data['reminderHour'] is num ? (data['reminderHour'] as num).toInt() : null;
+    final rawMinute = data['reminderMinute'] is num ? (data['reminderMinute'] as num).toInt() : null;
+    final reminderHour = rawHour != null ? sanitizeReminderHour(rawHour) : null;
+    final reminderMinute = rawMinute != null ? sanitizeReminderMinute(rawMinute) : null;
 
     ref.read(featurePrefsProvider.notifier).applyRemote(
       rollover: rollover,
       budgetAlerts: budgetAlerts,
       dailyReminder: dailyReminder,
+      recapAlerts: recapAlerts,
       reminderHour: reminderHour,
       reminderMinute: reminderMinute,
     );
 
     if (dailyReminder != null) {
-      final hour = reminderHour ?? ref.read(featurePrefsProvider).reminderHour;
-      final min = reminderMinute ?? ref.read(featurePrefsProvider).reminderMinute;
+      final hour = sanitizeReminderHour(
+        reminderHour ?? ref.read(featurePrefsProvider).reminderHour,
+      );
+      final min = sanitizeReminderMinute(
+        reminderMinute ?? ref.read(featurePrefsProvider).reminderMinute,
+      );
       await NotificationService.instance.syncReminder(
         enabled: dailyReminder,
         time: TimeOfDay(hour: hour, minute: min),
       );
     }
 
-    final hide = data['hideBalance'] as bool?;
+    final hide = data['hideBalance'] is bool ? data['hideBalance'] as bool : null;
     if (hide != null) {
       await ref.read(hideBalanceProvider.notifier).set(hide);
     }
@@ -409,10 +492,11 @@ class AppPrefsController extends Notifier<AppPrefs> {
     state = state.copyWith(currencyCode: value);
     final p = ref.read(sharedPreferencesProvider);
     final uid = _uid();
-    await p.setString(_kCurrency, value);
     if (uid != null) {
       await p.setString(_k(_kCurrency, uid), value);
       uploadToCloud(uid);
+    } else {
+      await p.setString(_kCurrency, value);
     }
   }
 
@@ -420,32 +504,37 @@ class AppPrefsController extends Notifier<AppPrefs> {
     state = state.copyWith(periodType: type);
     final p = ref.read(sharedPreferencesProvider);
     final uid = _uid();
-    await p.setString(_kPeriod, type.name);
     if (uid != null) {
       await p.setString(_k(_kPeriod, uid), type.name);
       uploadToCloud(uid);
+    } else {
+      await p.setString(_kPeriod, type.name);
     }
   }
 
   Future<void> setFirstDayOfWeek(int day) async {
-    state = state.copyWith(firstDayOfWeek: day);
+    final safeDay = sanitizeFirstDayOfWeek(day);
+    state = state.copyWith(firstDayOfWeek: safeDay);
     final p = ref.read(sharedPreferencesProvider);
     final uid = _uid();
-    await p.setInt(_kFirstDayOfWeek, day);
     if (uid != null) {
-      await p.setInt(_k(_kFirstDayOfWeek, uid), day);
+      await p.setInt(_k(_kFirstDayOfWeek, uid), safeDay);
       uploadToCloud(uid);
+    } else {
+      await p.setInt(_kFirstDayOfWeek, safeDay);
     }
   }
 
   Future<void> setFirstDayOfMonth(int day) async {
-    state = state.copyWith(firstDayOfMonth: day);
+    final safeDay = sanitizeFirstDayOfMonth(day);
+    state = state.copyWith(firstDayOfMonth: safeDay);
     final p = ref.read(sharedPreferencesProvider);
     final uid = _uid();
-    await p.setInt(_kFirstDayOfMonth, day);
     if (uid != null) {
-      await p.setInt(_k(_kFirstDayOfMonth, uid), day);
+      await p.setInt(_k(_kFirstDayOfMonth, uid), safeDay);
       uploadToCloud(uid);
+    } else {
+      await p.setInt(_kFirstDayOfMonth, safeDay);
     }
   }
 }

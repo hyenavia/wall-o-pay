@@ -53,10 +53,79 @@ class Lock {
   final state = ValueNotifier<AppLockState>(const AppLockState());
   final isLocked = ValueNotifier<bool>(false);
   final bypassForQuickAction = ValueNotifier<bool>(false);
+  final pendingPinResetConfirmationUid = ValueNotifier<String?>(null);
   final _localAuth = LocalAuthentication();
   final _secureStorage = const FlutterSecureStorage();
   final Map<String, String> _secretCache = {};
+  final Stopwatch _monoClock = Stopwatch()..start();
+  int _monoBootBaseMs = 0;
   static const _channel = MethodChannel('com.example.wall_o_pay/notifications');
+  static const int pendingPinResetTtlMs = 30 * 60 * 1000;
+
+  @visibleForTesting
+  int Function()? nowWallMsOverride;
+
+  @visibleForTesting
+  int Function()? monotonicMsOverride;
+
+  static String pendingPinResetKey(String uid) =>
+      'pending_pin_reset_after_auth_$uid';
+
+  static String pendingPinResetAtKey(String uid) =>
+      'pending_pin_reset_after_auth_at_$uid';
+
+  static Future<void> markPendingPinReset(
+    SharedPreferences prefs,
+    String uid, {
+    int? nowMs,
+  }) async {
+    final ts = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    await prefs.setBool(pendingPinResetKey(uid), true);
+    await prefs.setInt(pendingPinResetAtKey(uid), ts);
+  }
+
+  static Future<void> clearPendingPinReset(
+    SharedPreferences prefs,
+    String uid,
+  ) async {
+    await prefs.remove(pendingPinResetKey(uid));
+    await prefs.remove(pendingPinResetAtKey(uid));
+    if (instance.pendingPinResetConfirmationUid.value == uid) {
+      instance.pendingPinResetConfirmationUid.value = null;
+    }
+  }
+
+  static bool hasValidPendingPinReset(
+    SharedPreferences prefs,
+    String uid, {
+    int? nowMs,
+  }) {
+    if (prefs.getBool(pendingPinResetKey(uid)) != true) return false;
+    final at = prefs.getInt(pendingPinResetAtKey(uid));
+    if (at == null) return false;
+    final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
+    final ageMs = now - at;
+    return ageMs >= -300000 && ageMs <= pendingPinResetTtlMs;
+  }
+
+  int _nowWallMs() =>
+      nowWallMsOverride?.call() ?? DateTime.now().millisecondsSinceEpoch;
+
+  int _nowMonoMs() =>
+      monotonicMsOverride?.call() ??
+      (_monoBootBaseMs + _monoClock.elapsedMilliseconds);
+
+  Future<void> _syncMonotonicBase() async {
+    if (kIsWeb || monotonicMsOverride != null) return;
+    try {
+      final elapsed = await _channel.invokeMethod<int>('getElapsedRealtimeMs');
+      if (elapsed != null && elapsed > 0) {
+        _monoBootBaseMs = elapsed - _monoClock.elapsedMilliseconds;
+      }
+    } catch (_) {
+      // Fallback aman ke Stopwatch in-process saat di lingkungan test/non-Android
+    }
+  }
   SharedPreferences? _p;
   String? _activeUid;
   bool _hasLoaded = false;
@@ -147,7 +216,15 @@ class Lock {
 
   Future<void> _loadSecretsForUid(String? uid) async {
     final targetUid = uid ?? 'guest';
-    for (final field in const ['hash', 'salt', 'fails', 'lockoutUntil', 'lockoutTier']) {
+    for (final field in const [
+      'hash',
+      'salt',
+      'fails',
+      'lockoutUntil',
+      'lockoutMonoUntil',
+      'lockoutDurationSec',
+      'lockoutTier',
+    ]) {
       final key = _k(field, targetUid);
       String? val;
       var secureOk = false;
@@ -178,8 +255,16 @@ class Lock {
     }
   }
 
+  /// Memeriksa apakah pengguna [uid] (`'guest'` untuk tamu) memiliki PIN lokal tersimpan.
+  Future<bool> hasLocalPinFor(String uid) async {
+    _p ??= await SharedPreferences.getInstance();
+    await _loadSecretsForUid(uid);
+    return _getSecret(_k('hash', uid)) != null;
+  }
+
   Future<void> load() async {
     _p = await SharedPreferences.getInstance();
+    await _syncMonotonicBase();
     bypassForQuickAction.value = false;
     try {
       _activeUid = FirebaseAuth.instance.currentUser?.uid;
@@ -197,7 +282,12 @@ class Lock {
     try {
       final uid = _activeUid;
       if (uid != null) {
-        unawaited(syncWithCloud(uid));
+        final p = _p;
+        if (p != null && hasValidPendingPinReset(p, uid)) {
+          pendingPinResetConfirmationUid.value = uid;
+        } else {
+          unawaited(syncWithCloud(uid));
+        }
       }
       await _authSub?.cancel();
       _authSub = FirebaseAuth.instance.authStateChanges().listen(
@@ -251,40 +341,66 @@ class Lock {
     return _p?.getInt(key);
   }
 
-  /// Waktu berakhirnya penalti lockout akibat salah mengetik PIN berulang kali (disimpan persisten).
-  /// Dilengkapi penjaga manipulasi jam sistem mundur (clock-rollback guard).
-  DateTime? get lockoutUntil {
-    final ms = _getSecretInt(_k('lockoutUntil'));
-    if (ms == null) return null;
-    final now = DateTime.now();
-    final until = DateTime.fromMillisecondsSinceEpoch(ms);
-    final diffMs = until.difference(now).inMilliseconds;
-    if (diffMs <= 0) return null;
-    // Maksimum penalti adalah 300 detik. Jika selisih > 305 detik, berarti jam perangkat dimundurkan.
-    if (diffMs > 305000) {
-      final clamped = now.add(const Duration(seconds: 300));
-      unawaited(_writeSecret(_k('lockoutUntil'), clamped.millisecondsSinceEpoch.toString()));
-      return clamped;
+  int _remainingLockoutMs() {
+    final nowWall = _nowWallMs();
+    final nowMono = _nowMonoMs();
+    final durationSec = (_getSecretInt(_k('lockoutDurationSec')) ?? 300).clamp(1, 300);
+
+    var wallDiffMs = 0;
+    final wallUntilMs = _getSecretInt(_k('lockoutUntil'));
+    if (wallUntilMs != null) {
+      final rawDiff = wallUntilMs - nowWall;
+      if (rawDiff > 305000) {
+        wallDiffMs = 300000;
+        unawaited(_writeSecret(_k('lockoutUntil'), (nowWall + 300000).toString()));
+      } else if (rawDiff > 0) {
+        wallDiffMs = rawDiff;
+      }
     }
-    return until;
+
+    var monoDiffMs = 0;
+    final monoUntilMs = _getSecretInt(_k('lockoutMonoUntil'));
+    if (monoUntilMs != null) {
+      final rawMonoDiff = monoUntilMs - nowMono;
+      if (rawMonoDiff > 305000) {
+        // Perangkat mengalami reboot sehingga jam monotonik di-reset lebih kecil
+        monoDiffMs = durationSec * 1000;
+        unawaited(
+          _writeSecret(_k('lockoutMonoUntil'), (nowMono + monoDiffMs).toString()),
+        );
+      } else if (rawMonoDiff > 0) {
+        monoDiffMs = rawMonoDiff;
+      }
+    }
+
+    final effectiveMs = max(wallDiffMs, monoDiffMs);
+    return effectiveMs > 300000 ? 300000 : effectiveMs;
+  }
+
+  /// Waktu berakhirnya penalti lockout akibat salah mengetik PIN berulang kali (disimpan persisten).
+  /// Menggabungkan jam monotonik dan penjaga manipulasi jam sistem mundur/maju.
+  DateTime? get lockoutUntil {
+    final remainingMs = _remainingLockoutMs();
+    if (remainingMs <= 0) return null;
+    return DateTime.fromMillisecondsSinceEpoch(_nowWallMs() + remainingMs);
   }
 
   /// Apakah saat ini sedang dalam masa penalti lockout brute-force PIN.
-  bool get isLockedOut => lockoutUntil != null;
+  bool get isLockedOut => _remainingLockoutMs() > 0;
 
   /// Sisa detik penalti lockout saat ini (0 jika tidak terkunci).
   int get remainingLockoutSeconds {
-    final until = lockoutUntil;
-    if (until == null) return 0;
-    return (until.difference(DateTime.now()).inMilliseconds / 1000)
-        .ceil()
-        .clamp(1, 300);
+    final remainingMs = _remainingLockoutMs();
+    if (remainingMs <= 0) return 0;
+    return (remainingMs / 1000).ceil().clamp(1, 300);
   }
 
   Future<void> _clearLockoutState([String? uid]) async {
     final targetUid = uid ?? _currentUid;
     await _deleteSecret(_k('fails', targetUid));
     await _deleteSecret(_k('lockoutUntil', targetUid));
+    await _deleteSecret(_k('lockoutMonoUntil', targetUid));
+    await _deleteSecret(_k('lockoutDurationSec', targetUid));
     await _deleteSecret(_k('lockoutTier', targetUid));
   }
 
@@ -342,6 +458,7 @@ class Lock {
 
     final future = () async {
       _p = await SharedPreferences.getInstance();
+      await _syncMonotonicBase();
       _activeUid = uid;
       bypassForQuickAction.value = false;
       await _loadSecretsForUid(uid);
@@ -360,6 +477,11 @@ class Lock {
     _loadUserQueue = _loadUserQueue.catchError((_) {}).then((_) async {
       await ensureLocalLoaded(uid);
       if (uid != null) {
+        final p = _p;
+        if (p != null && hasValidPendingPinReset(p, uid)) {
+          pendingPinResetConfirmationUid.value = uid;
+          return;
+        }
         await syncWithCloud(uid);
       }
     });
@@ -506,7 +628,8 @@ class Lock {
       }
       return true;
     }
-    final fails = (_getSecretInt(_k('fails')) ?? 0) + 1;
+    final prevFails = _getSecretInt(_k('fails')) ?? 0;
+    final fails = prevFails >= 5 ? 1 : prevFails + 1;
     if (fails >= 5) {
       final tier = (_getSecretInt(_k('lockoutTier')) ?? 0) + 1;
       final penaltySec = switch (tier) {
@@ -514,14 +637,21 @@ class Lock {
         2 => 120,
         _ => 300,
       };
-      final untilMs = DateTime.now()
-          .add(Duration(seconds: penaltySec))
-          .millisecondsSinceEpoch;
-      unawaited(_writeSecret(_k('fails'), '0'));
+      final penaltyMs = penaltySec * 1000;
+      final untilWallMs = _nowWallMs() + penaltyMs;
+      final untilMonoMs = _nowMonoMs() + penaltyMs;
+      unawaited(_writeSecret(_k('fails'), '5'));
       unawaited(_writeSecret(_k('lockoutTier'), tier.toString()));
-      unawaited(_writeSecret(_k('lockoutUntil'), untilMs.toString()));
+      unawaited(_writeSecret(_k('lockoutDurationSec'), penaltySec.toString()));
+      unawaited(_writeSecret(_k('lockoutUntil'), untilWallMs.toString()));
+      unawaited(_writeSecret(_k('lockoutMonoUntil'), untilMonoMs.toString()));
     } else {
       unawaited(_writeSecret(_k('fails'), fails.toString()));
+      if (prevFails >= 5) {
+        unawaited(_deleteSecret(_k('lockoutUntil')));
+        unawaited(_deleteSecret(_k('lockoutMonoUntil')));
+        unawaited(_deleteSecret(_k('lockoutDurationSec')));
+      }
     }
     return false;
   }
@@ -601,9 +731,11 @@ class Lock {
         final localHash = _getSecret(_k('hash', uid));
         final localSalt = _getSecret(_k('salt', uid));
         if (localHash != null && localSalt != null) {
-          final now =
-              _p?.getInt(_k('updatedAt', uid)) ??
-              DateTime.now().millisecondsSinceEpoch;
+          final storedAt = _p?.getInt(_k('updatedAt', uid));
+          final now = (storedAt == null || storedAt <= 1)
+              ? DateTime.now().millisecondsSinceEpoch
+              : storedAt;
+          await _p?.setInt(_k('updatedAt', uid), now);
           await doc.set({
             'hash': localHash,
             'salt': localSalt,
@@ -671,8 +803,9 @@ class Lock {
       if (guestDelay != null) await p.setInt(_k('delay', uid), guestDelay);
       final guestBio = p.getBool(_k('biometric', 'guest'));
       if (guestBio != null) await p.setBool(_k('biometric', uid), guestBio);
-      final guestAt = p.getInt(_k('updatedAt', 'guest'));
-      if (guestAt != null) await p.setInt(_k('updatedAt', uid), guestAt);
+      // Pakai updatedAt=1 agar PIN mode tamu hanya diunggah jika akun target belum
+      // memiliki dokumen meta/security di cloud, dan tidak pernah menimpa PIN cloud yang sudah ada.
+      await p.setInt(_k('updatedAt', uid), 1);
     }
     await clearLocal('guest');
     _activeUid = uid;

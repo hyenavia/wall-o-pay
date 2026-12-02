@@ -63,8 +63,8 @@ class FeaturePrefsController extends Notifier<FeaturePrefs> {
       budgetAlerts: p.getBool(_kAlerts) ?? false,
       dailyReminder: p.getBool(_kReminder) ?? false,
       recapAlerts: p.getBool(_kRecapAlerts) ?? false,
-      reminderHour: p.getInt(_kHour) ?? 20,
-      reminderMinute: p.getInt(_kMinute) ?? 0,
+      reminderHour: AppPrefsController.sanitizeReminderHour(p.getInt(_kHour)),
+      reminderMinute: AppPrefsController.sanitizeReminderMinute(p.getInt(_kMinute)),
     );
   }
 
@@ -85,21 +85,27 @@ class FeaturePrefsController extends Notifier<FeaturePrefs> {
     int? reminderHour,
     int? reminderMinute,
   }) {
+    final safeHour = reminderHour != null
+        ? AppPrefsController.sanitizeReminderHour(reminderHour)
+        : null;
+    final safeMinute = reminderMinute != null
+        ? AppPrefsController.sanitizeReminderMinute(reminderMinute)
+        : null;
     state = state.copyWith(
       rollover: rollover,
       budgetAlerts: budgetAlerts,
       dailyReminder: dailyReminder,
       recapAlerts: recapAlerts,
-      reminderHour: reminderHour,
-      reminderMinute: reminderMinute,
+      reminderHour: safeHour,
+      reminderMinute: safeMinute,
     );
     final p = ref.read(sharedPreferencesProvider);
     if (rollover != null) p.setBool(_kRollover, rollover);
     if (budgetAlerts != null) p.setBool(_kAlerts, budgetAlerts);
     if (dailyReminder != null) p.setBool(_kReminder, dailyReminder);
     if (recapAlerts != null) p.setBool(_kRecapAlerts, recapAlerts);
-    if (reminderHour != null) p.setInt(_kHour, reminderHour);
-    if (reminderMinute != null) p.setInt(_kMinute, reminderMinute);
+    if (safeHour != null) p.setInt(_kHour, safeHour);
+    if (safeMinute != null) p.setInt(_kMinute, safeMinute);
   }
 
   Future<void> setRollover(bool v) async {
@@ -132,6 +138,25 @@ class FeaturePrefsController extends Notifier<FeaturePrefs> {
     await p.setInt(_kHour, t.hour);
     await p.setInt(_kMinute, t.minute);
     _syncToCloud();
+  }
+
+  /// Reset preferensi fitur lokal saat logout / ganti akun agar tidak bocor antar akun.
+  Future<void> clearLocal() async {
+    final p = ref.read(sharedPreferencesProvider);
+    await p.remove(_kRollover);
+    await p.remove(_kAlerts);
+    await p.remove(_kReminder);
+    await p.remove(_kRecapAlerts);
+    await p.remove(_kHour);
+    await p.remove(_kMinute);
+    state = const FeaturePrefs(
+      rollover: false,
+      budgetAlerts: false,
+      dailyReminder: false,
+      recapAlerts: false,
+      reminderHour: 20,
+      reminderMinute: 0,
+    );
   }
 }
 

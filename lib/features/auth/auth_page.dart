@@ -1,4 +1,4 @@
-/// Halaman autentikasi pengguna ([AuthPage]) untuk masuk menggunakan email/username,
+/// Halaman autentikasi pengguna ([AuthPage]) untuk masuk menggunakan email,
 /// mendaftar akun baru, mereset kata sandi, atau masuk dalam Mode Tamu (offline).
 library;
 
@@ -13,10 +13,12 @@ import '../../core/widgets.dart';
 import '../../data/auth_service.dart';
 import '../../data/cloud.dart';
 import '../../data/cloud_sync.dart';
+import '../../data/lock.dart';
 import '../../data/prefs.dart';
+import '../../data/profile.dart';
 import '../../data/providers.dart';
 
-/// Layar pertama: masuk (dengan email atau username), daftar akun baru, atau lanjut sebagai tamu.
+/// Layar pertama: masuk (dengan email), daftar akun baru, atau lanjut sebagai tamu.
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key, this.initialRegister = false});
 
@@ -27,7 +29,7 @@ class AuthPage extends ConsumerStatefulWidget {
 }
 
 class _AuthPageState extends ConsumerState<AuthPage> {
-  final _identifier = TextEditingController(); // email atau username (login)
+  final _loginEmail = TextEditingController(); // email (login)
   final _username = TextEditingController(); // daftar
   final _email = TextEditingController(); // daftar
   final _password = TextEditingController();
@@ -41,27 +43,37 @@ class _AuthPageState extends ConsumerState<AuthPage> {
 
   @override
   void dispose() {
-    _identifier.dispose();
+    _loginEmail.dispose();
     _username.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
   }
 
-  /// Jika pengguna memiliki transaksi lokal dari Mode Tamu lalu login ke akun yang sudah ada,
+  /// Jika pengguna memiliki data lokal dari Mode Tamu (transaksi, dompet, utang, target,
+  /// anggaran, profil, atau PIN tamu) lalu login ke akun yang sudah ada,
   /// tanyakan apakah ingin menggabungkan data tamu atau memakai data cloud saja.
   Future<bool?> _askGuestDataChoice() async {
-    final lastUid = ref.read(sharedPreferencesProvider).getString('current_sync_user_id');
+    final prefs = ref.read(sharedPreferencesProvider);
+    final lastUid = prefs.getString('current_sync_user_id');
     if (lastUid != null) return true;
-    final hasTx = await ref.read(databaseProvider).hasAnyTransaction();
-    if (!hasTx || !mounted) return true;
+    final hasDbData = await ref.read(databaseProvider).hasAnyUserData();
+    final hasGuestPin = await Lock.instance.hasLocalPinFor('guest');
+    final hasGuestPrefs =
+        (prefs.getString('nickname_${ProfileController.guestId}')?.isNotEmpty ?? false) ||
+        (prefs.getString('photo_${ProfileController.guestId}')?.isNotEmpty ?? false) ||
+        (prefs.getString('pref_budget_total_pools') != null &&
+            prefs.getString('pref_budget_total_pools') != '{}') ||
+        (prefs.getString('pref_budget_custom_allocations') != null &&
+            prefs.getString('pref_budget_custom_allocations') != '{}');
+    if ((!hasDbData && !hasGuestPin && !hasGuestPrefs) || !mounted) return true;
 
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.tr('Keep Guest Data?')),
         content: Text(ctx.tr(
-          'You have local transactions recorded in Guest mode. Would you like to merge them into your account, or replace them with your cloud backup?',
+          'You have local data recorded in Guest mode. Would you like to merge it into your account, or replace it with your cloud backup?',
         )),
         actions: [
           TextButton(
@@ -100,9 +112,22 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         });
         return;
       }
-    } else if (_identifier.text.trim().isEmpty || password.isEmpty) {
+      if (!AuthService.isValidEmail(_email.text.trim())) {
+        setState(() {
+          _error = context.tr('That email address is not valid.');
+          _info = null;
+        });
+        return;
+      }
+    } else if (_loginEmail.text.trim().isEmpty || password.isEmpty) {
       setState(() {
-        _error = context.tr('Enter your email or username and password.');
+        _error = context.tr('Enter your email and password.');
+        _info = null;
+      });
+      return;
+    } else if (!AuthService.isValidEmail(_loginEmail.text.trim())) {
+      setState(() {
+        _error = context.tr('That email address is not valid.');
         _info = null;
       });
       return;
@@ -118,7 +143,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       _info = null;
     });
     final syncService = ref.read(autoSyncServiceProvider);
-    syncService.discardGuestDataOnNextLogin = discardGuest;
+    await syncService.setDiscardGuestDataOnNextLogin(discardGuest);
     try {
       if (_register) {
         await _auth.signUp(
@@ -127,20 +152,20 @@ class _AuthPageState extends ConsumerState<AuthPage> {
           password: password,
         );
       } else {
-        await _auth.signIn(_identifier.text, password);
+        await _auth.signIn(_loginEmail.text, password);
       }
       await ref.read(skipAuthProvider.notifier).reset();
       if (mounted && Navigator.of(context).canPop()) {
         Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst);
       }
     } on AuthFailure catch (e) {
-      syncService.discardGuestDataOnNextLogin = false;
+      await syncService.setDiscardGuestDataOnNextLogin(false);
       if (mounted) setState(() => _error = _message(e.code));
     } on FirebaseException catch (e) {
-      syncService.discardGuestDataOnNextLogin = false;
+      await syncService.setDiscardGuestDataOnNextLogin(false);
       if (mounted) setState(() => _error = _message(e.code));
     } catch (e) {
-      syncService.discardGuestDataOnNextLogin = false;
+      await syncService.setDiscardGuestDataOnNextLogin(false);
       if (mounted) {
         setState(() => _error = context.tr('Something went wrong: {error}', {'error': e}));
       }
@@ -150,16 +175,23 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   }
 
   Future<void> _forgotPassword() async {
-    final id = _register ? _email.text : _identifier.text;
-    if (id.trim().isEmpty) {
+    final email = (_register ? _email.text : _loginEmail.text).trim();
+    if (email.isEmpty) {
       setState(() {
-        _error = context.tr('Enter your email or username first, then tap "Forgot password?".');
+        _error = context.tr('Enter your email first, then tap "Forgot password?".');
+        _info = null;
+      });
+      return;
+    }
+    if (!AuthService.isValidEmail(email)) {
+      setState(() {
+        _error = context.tr('That email address is not valid.');
         _info = null;
       });
       return;
     }
     try {
-      await _auth.sendPasswordReset(id);
+      await _auth.sendPasswordReset(email);
       if (mounted) {
         setState(() {
           _error = null;
@@ -180,7 +212,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       case 'user-not-found':
       case 'wrong-password':
       case 'invalid-credential':
-        return context.tr('Incorrect username/email or password.');
+        return context.tr('Incorrect email or password.');
       case 'email-already-in-use':
         return context.tr('This email is already registered. Try logging in.');
       case 'weak-password':
@@ -298,10 +330,15 @@ class _AuthPageState extends ConsumerState<AuthPage> {
               ),
             ] else
               TextField(
-                controller: _identifier,
+                controller: _loginEmail,
                 autocorrect: false,
-                autofillHints: const [AutofillHints.username],
-                decoration: appInput(context, label: context.tr('Email or username')),
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: appInput(
+                  context,
+                  label: context.tr('Email'),
+                  prefixIcon: const Icon(Icons.mail_outline_rounded),
+                ),
               ),
             const SizedBox(height: 14),
             TextField(

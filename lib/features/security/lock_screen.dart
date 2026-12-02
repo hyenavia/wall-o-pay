@@ -3,20 +3,18 @@
 library;
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/brand.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
-import '../../data/budget_rule.dart';
 import '../../data/cloud.dart';
 import '../../data/cloud_sync.dart';
 import '../../data/lock.dart';
-import '../../data/notifications.dart';
 import '../../data/prefs.dart';
-import '../../data/profile.dart';
-import '../../data/providers.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../settings/settings_actions.dart';
 
 /// Membungkus aplikasi: terkunci saat dibuka (jika PIN aktif),
 /// dan terkunci kembali setelah ditinggalkan di latar belakang sesuai batas waktu.
@@ -36,7 +34,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
 
   late bool locked = Lock.instance.state.value.enabled;
   bool _resolvingUser = false;
-  DateTime? leftAt;
+  final Stopwatch _backgroundStopwatch = Stopwatch();
 
   @override
   void initState() {
@@ -112,20 +110,25 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
     if (Lock.instance.isAuthenticatingBiometric) return;
     final st = Lock.instance.state.value;
     if (state == AppLifecycleState.paused) {
-      leftAt = DateTime.now();
+      _backgroundStopwatch
+        ..reset()
+        ..start();
     }
     if (state == AppLifecycleState.resumed) {
-      final previousLeftAt = leftAt;
-      leftAt = null;
+      final wasPaused = _backgroundStopwatch.isRunning;
+      final elapsed = _backgroundStopwatch.elapsed;
+      _backgroundStopwatch
+        ..stop()
+        ..reset();
       if (locked) {
         Lock.instance.refreshBiometricSupport();
         return;
       }
-      if (st.enabled && previousLeftAt != null && !_resolvingUser) {
+      if (st.enabled && wasPaused && !_resolvingUser) {
         final timeout = st.delayMin == 0
             ? const Duration(seconds: 3)
             : Duration(minutes: st.delayMin);
-        if (DateTime.now().difference(previousLeftAt) >= timeout) {
+        if (elapsed >= timeout) {
           if (mounted) {
             try {
               Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
@@ -286,9 +289,15 @@ class PinPad extends StatelessWidget {
 
 /// Layar pembuka kunci PIN utama aplikasi.
 class LockScreen extends ConsumerStatefulWidget {
-  const LockScreen({super.key, required this.onUnlock});
+  const LockScreen({
+    super.key,
+    required this.onUnlock,
+    @visibleForTesting this.signOutOverride,
+  });
 
   final VoidCallback onUnlock;
+  @visibleForTesting
+  final Future<void> Function()? signOutOverride;
 
   @override
   ConsumerState<LockScreen> createState() => _LockScreenState();
@@ -374,56 +383,53 @@ class _LockScreenState extends ConsumerState<LockScreen> {
 
     if (ok == true) {
       final userUid = ref.read(currentUserProvider)?.uid;
+      final prefs = ref.read(sharedPreferencesProvider);
       try {
-        ref.read(autoSyncServiceProvider).stopSync();
-      } catch (_) {}
-      try {
-        await ref.read(databaseProvider).resetAllData();
-      } catch (_) {}
-      try {
-        if (userUid != null) {
-          await ref.read(profileProvider.notifier).clearLocal(userUid);
-          await ref.read(budgetRuleProvider.notifier).clearLocal(userUid);
-        }
-        await ref.read(profileProvider.notifier).clearLocal(ProfileController.guestId);
-        await ref.read(budgetRuleProvider.notifier).clearLocal();
-      } catch (_) {}
-      try {
-        await Lock.instance.clearLocal(userUid ?? 'guest');
-        await Lock.instance.clearLocal('guest');
-      } catch (_) {}
-      try {
-        await NotificationService.instance.cancelDailyReminder();
-      } catch (_) {}
-      try {
-        final prefs = ref.read(sharedPreferencesProvider);
-        final prevSyncUid = prefs.getString('current_sync_user_id');
-        if (prevSyncUid != null) {
-          await AutoSyncService.clearPullCursor(prefs, prevSyncUid);
-        }
-        if (userUid != null) {
-          await AutoSyncService.clearPullCursor(prefs, userUid);
-        }
-        await prefs.remove('current_sync_user_id');
-        await prefs.remove('onboarding_done_local');
-        await ref.read(skipAuthProvider.notifier).reset();
-      } catch (_) {}
+        await ref.read(autoSyncServiceProvider).stopSync();
+        // Bersihkan data lokal terlebih dahulu TANPA menghapus kunci PIN lokal dulu,
+        // sehingga LockGate tidak terbuka prematur sebelum signOut benar-benar selesai.
+        await SettingsActions.clearAccountLocalState(
+          ref,
+          userUid: userUid,
+          clearPinSecrets: false,
+        );
 
-      if (!isGuest) {
-        // Jika pengguna memilih keluar akun karena lupa PIN, jadwalkan penghapusan PIN
-        // hanya setelah pengguna berhasil membuktikan kepemilikan akun (login ulang dengan password).
-        if (userUid != null) {
+        if (!isGuest) {
+          if (userUid != null) {
+            await Lock.markPendingPinReset(prefs, userUid);
+          }
           try {
-            await ref
-                .read(sharedPreferencesProvider)
-                .setBool('pending_pin_reset_after_auth_$userUid', true);
-          } catch (_) {}
+            if (widget.signOutOverride != null) {
+              await widget.signOutOverride!();
+            } else if (Firebase.apps.isNotEmpty) {
+              await FirebaseAuth.instance.signOut();
+            }
+          } catch (e) {
+            if (userUid != null) {
+              await Lock.clearPendingPinReset(prefs, userUid);
+            }
+            if (mounted) {
+              setState(() {
+                msg = context.tr('Unable to log out right now. Please try again.');
+              });
+            }
+            return;
+          }
         }
-        try {
-          await FirebaseAuth.instance.signOut();
-        } catch (_) {}
+
+        // Hanya bersihkan PIN lokal dan buka kunci setelah signOut (jika login) sukses.
+        if (userUid != null) {
+          await Lock.instance.clearLocal(userUid);
+        }
+        await Lock.instance.clearLocal('guest');
+        widget.onUnlock();
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            msg = context.tr('Unable to reset local data right now. Please try again.');
+          });
+        }
       }
-      widget.onUnlock();
     }
   }
 

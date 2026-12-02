@@ -60,18 +60,59 @@ class AutoSyncService {
   int _applyingRemoteCount = 0;
   bool get _isApplyingRemote => _applyingRemoteCount > 0;
   Future<void> _remoteApplyQueue = Future<void>.value();
+  int _pendingRemoteApplyCount = 0;
 
   bool _isSyncing = false;
   int _syncRunSeq = 0;
   int _activeSyncSeq = 0;
 
-  bool discardGuestDataOnNextLogin = false;
+  static const pendingDiscardGuestKey = 'pending_discard_guest_on_next_login';
+
+  bool _discardGuestDataOnNextLogin = false;
+
+  /// Menentukan apakah data Mode Tamu lokal harus dibuang saat login berikutnya.
+  /// Dipersistensikan di SharedPreferences agar tidak hilang jika aplikasi restart
+  /// sebelum [startSync] selesai dijalankan.
+  bool get discardGuestDataOnNextLogin {
+    if (_discardGuestDataOnNextLogin) return true;
+    try {
+      return _ref.read(sharedPreferencesProvider).getBool(pendingDiscardGuestKey) == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  set discardGuestDataOnNextLogin(bool value) {
+    _discardGuestDataOnNextLogin = value;
+    try {
+      final prefs = _ref.read(sharedPreferencesProvider);
+      if (value) {
+        unawaited(prefs.setBool(pendingDiscardGuestKey, true));
+      } else {
+        unawaited(prefs.remove(pendingDiscardGuestKey));
+      }
+    } catch (_) {}
+  }
+
+  Future<void> setDiscardGuestDataOnNextLogin(bool value) async {
+    _discardGuestDataOnNextLogin = value;
+    try {
+      final prefs = _ref.read(sharedPreferencesProvider);
+      if (value) {
+        await prefs.setBool(pendingDiscardGuestKey, true);
+      } else {
+        await prefs.remove(pendingDiscardGuestKey);
+      }
+    } catch (_) {}
+  }
+
   Timer? _debounceTimer;
   final List<StreamSubscription> _subscriptions = [];
   String? _currentUid;
   String? _startingUid;
   Future<void>? _startInFlight;
   Future<void>? _twoWayInFlight;
+  Future<void>? _pullInFlight;
   String? _twoWayUid;
   int _sessionEpoch = 0;
   DateTime _lastPushedAt = DateTime.fromMillisecondsSinceEpoch(0);
@@ -90,9 +131,14 @@ class AutoSyncService {
     String uid,
     Future<void> Function() fn,
   ) {
+    _pendingRemoteApplyCount++;
     final next = _remoteApplyQueue.then((_) async {
-      if (epoch != _sessionEpoch || _currentUid != uid) return;
-      await _runRemoteWrite(fn);
+      try {
+        if (epoch != _sessionEpoch || _currentUid != uid) return;
+        await _runRemoteWrite(fn);
+      } finally {
+        if (_pendingRemoteApplyCount > 0) _pendingRemoteApplyCount--;
+      }
     });
     _remoteApplyQueue = next.catchError((_) {});
     return next;
@@ -160,7 +206,7 @@ class AutoSyncService {
           return existing;
         }
         // Pergantian UID saat startSync lain masih berjalan: batalkan sesi lama lalu tunggu selesai.
-        stopSync();
+        await stopSync();
         try {
           await existing;
         } catch (_) {}
@@ -197,19 +243,24 @@ class AutoSyncService {
       _lastPushedAt = DateTime.fromMillisecondsSinceEpoch(0);
     }
 
-    // Cek apakah terjadi pergantian akun atau sesi baru pada perangkat ini
+    // Cek apakah terjadi pergantian akun atau sesi baru pada perangkat ini.
+    // Fail-closed: jika reset database lokal gagal saat pergantian akun, jangan lanjutkan
+    // memasang listener atau mengunggah data lokal ke akun baru.
     try {
       final prefs = _ref.read(sharedPreferencesProvider);
       final lastUid = prefs.getString('current_sync_user_id');
       if (lastUid != uid) {
         debugPrint('[AutoSync] Account switch or new session ($lastUid -> $uid). Preparing local data...');
         if (lastUid != null) {
-          await clearPullCursor(prefs, lastUid);
           await _db.resetAllData();
+          await clearPullCursor(prefs, lastUid);
+          await _ref.read(profileProvider.notifier).clearLocal(lastUid);
+          await _ref.read(budgetRuleProvider.notifier).clearLocal(lastUid);
+          await _ref.read(appPrefsProvider.notifier).clearLocal(lastUid);
           await prefs.remove('current_sync_user_id');
         } else if (discardGuestDataOnNextLogin) {
-          discardGuestDataOnNextLogin = false;
           await _db.resetAllData();
+          await setDiscardGuestDataOnNextLogin(false);
           await prefs.remove('current_sync_user_id');
           await _ref.read(profileProvider.notifier).clearLocal(ProfileController.guestId);
           await _ref.read(budgetRuleProvider.notifier).clearLocal();
@@ -227,21 +278,24 @@ class AutoSyncService {
         if (epoch != _sessionEpoch) return;
         _ref.read(appPrefsProvider.notifier).loadForUser(uid);
         _ref.read(budgetRuleProvider.notifier).loadForUser(uid);
-        final pendingPinResetKey = 'pending_pin_reset_after_auth_$uid';
-        if (prefs.getBool(pendingPinResetKey) == true) {
-          await prefs.remove(pendingPinResetKey);
-          await Lock.instance.disable();
+        if (Lock.hasValidPendingPinReset(prefs, uid)) {
+          // Jangan matikan PIN cloud secara diam-diam: minta konfirmasi eksplisit pemilik di HomeShell.
+          Lock.instance.pendingPinResetConfirmationUid.value = uid;
         } else {
+          await Lock.clearPendingPinReset(prefs, uid);
           await Lock.instance.syncWithCloud(uid);
         }
       }
       if (epoch != _sessionEpoch) return;
-      discardGuestDataOnNextLogin = false;
+      await setDiscardGuestDataOnNextLogin(false);
       await _ref.read(skipAuthProvider.notifier).reset();
       if (epoch != _sessionEpoch) return;
       await prefs.setString('current_sync_user_id', uid);
     } catch (e) {
-      debugPrint('[AutoSync] Error during account switch check: $e');
+      debugPrint('[AutoSync] Critical error during account switch isolation; aborting sync start: $e');
+      _clearSessionResources();
+      _currentUid = null;
+      return;
     }
 
     if (epoch != _sessionEpoch || _currentUid != uid) return;
@@ -390,17 +444,34 @@ class AutoSyncService {
     unawaited(triggerTwoWaySync());
   }
 
-  /// Menghentikan seluruh listener saat user logout atau pergantian akun.
-  void stopSync() {
+  /// Menghentikan seluruh listener dan menunggu operasi sinkronisasi aktif selesai
+  /// (dengan batas waktu aman) agar tulisan lama tidak menimpa data setelah logout/reset.
+  Future<void> stopSync({Duration drainTimeout = const Duration(seconds: 3)}) async {
     _sessionEpoch++;
     _activeSyncSeq++;
     _isSyncing = false;
+    final pendingTwoWay = _twoWayInFlight;
+    final pendingPull = _pullInFlight;
+    final pendingApply = _remoteApplyQueue;
     _twoWayInFlight = null;
+    _pullInFlight = null;
     _twoWayUid = null;
     _lastPushedAt = DateTime.fromMillisecondsSinceEpoch(0);
     _clearSessionResources();
     _currentUid = null;
     debugPrint('[AutoSync] Stopped sync session');
+
+    final inFlight = <Future<void>>[
+      if (_pendingRemoteApplyCount > 0) pendingApply.catchError((_) {}),
+      if (pendingTwoWay != null) pendingTwoWay.catchError((_) {}),
+      if (pendingPull != null) pendingPull.catchError((_) {}),
+    ];
+    if (inFlight.isEmpty) return;
+    try {
+      await Future.wait(inFlight).timeout(drainTimeout);
+    } catch (_) {
+      // Batas waktu drain tercapai; epoch sudah dinaikkan sehingga penulisan berikutnya dibatalkan.
+    }
   }
 
   /// Menjadwalkan push data lokal ke cloud dengan jeda debounce (1.5 detik).
@@ -711,149 +782,180 @@ class AutoSyncService {
           _ref.read(syncStateProvider).copyWith(status: SyncStatus.syncing),
         );
 
-    try {
-      final root = FirebaseFirestore.instance.collection('users').doc(uid);
-      final prefs = _ref.read(sharedPreferencesProvider);
-      final syncStartedMs = DateTime.now().millisecondsSinceEpoch;
-      await clearPullCursor(prefs, uid);
-      final pulledUpdatedAtMs = <int>[];
-      var totalRestored = 0;
+    final pullFuture = () async {
+      try {
+        final root = FirebaseFirestore.instance.collection('users').doc(uid);
+        final prefs = _ref.read(sharedPreferencesProvider);
+        final syncStartedMs = DateTime.now().millisecondsSinceEpoch;
+        await clearPullCursor(prefs, uid);
+        if (epoch != _sessionEpoch) return 0;
+        final pulledUpdatedAtMs = <int>[];
+        var totalRestored = 0;
 
-      await _ref.read(profileProvider.notifier).restoreFromCloud(uid);
-      await _ref.read(budgetRuleProvider.notifier).restoreFromCloud(uid);
-      await _ref.read(appPrefsProvider.notifier).restoreFromCloud(uid);
-
-      for (final t in _db.syncTables) {
+        await _ref.read(profileProvider.notifier).restoreFromCloud(uid);
         if (epoch != _sessionEpoch) return totalRestored;
-        final snap = await root.collection(t.name).get().timeout(_timeout);
-        await _runRemoteWrite(() async {
-          for (final doc in snap.docs) {
-            if (epoch != _sessionEpoch) return;
-            final data = doc.data();
-            pulledUpdatedAtMs.add((data['updatedAt'] as num?)?.toInt() ?? 0);
-            final applied = await t.applyRemote(data);
-            if (applied) totalRestored++;
-          }
-        });
+        await _ref.read(budgetRuleProvider.notifier).restoreFromCloud(uid);
+        if (epoch != _sessionEpoch) return totalRestored;
+        await _ref.read(appPrefsProvider.notifier).restoreFromCloud(uid);
+        if (epoch != _sessionEpoch) return totalRestored;
+
+        for (final t in _db.syncTables) {
+          if (epoch != _sessionEpoch) return totalRestored;
+          final snap = await root.collection(t.name).get().timeout(_timeout);
+          if (epoch != _sessionEpoch) return totalRestored;
+          await _runRemoteWrite(() async {
+            for (final doc in snap.docs) {
+              if (epoch != _sessionEpoch) return;
+              final data = doc.data();
+              pulledUpdatedAtMs.add((data['updatedAt'] as num?)?.toInt() ?? 0);
+              final applied = await t.applyRemote(data);
+              if (applied) totalRestored++;
+            }
+          });
+        }
+
+        if (epoch != _sessionEpoch) return totalRestored;
+
+        await prefs.setInt(
+          pullCursorKey(uid),
+          computeNextPullCursorMs(
+            previousCursorMs: 0,
+            pulledUpdatedAtMs: pulledUpdatedAtMs,
+            syncStartedMs: syncStartedMs,
+          ),
+        );
+        if (epoch != _sessionEpoch) return totalRestored;
+
+        await RecurringService.checkAndGenerateDue(_db);
+        if (epoch != _sessionEpoch) return totalRestored;
+
+        final now = DateTime.now();
+        await CloudBackupService.saveLastBackup(uid, now);
+        if (epoch == _sessionEpoch) {
+          _ref.read(syncStateProvider.notifier).update(SyncState(
+                status: SyncStatus.synced,
+                lastSynced: now,
+              ));
+        }
+        return totalRestored;
+      } catch (e) {
+        debugPrint('[AutoSync] Error during pullAllRemoteToLocal: $e');
+        if (epoch == _sessionEpoch) {
+          _ref.read(syncStateProvider.notifier).update(
+                _ref.read(syncStateProvider).copyWith(
+                      status: SyncStatus.error,
+                      errorMessage: e.toString(),
+                    ),
+              );
+        }
+        rethrow;
+      } finally {
+        if (_activeSyncSeq == runSeq) {
+          _isSyncing = false;
+        }
       }
-
-      if (epoch != _sessionEpoch) return totalRestored;
-
-      await prefs.setInt(
-        pullCursorKey(uid),
-        computeNextPullCursorMs(
-          previousCursorMs: 0,
-          pulledUpdatedAtMs: pulledUpdatedAtMs,
-          syncStartedMs: syncStartedMs,
-        ),
-      );
-
-      await RecurringService.checkAndGenerateDue(_db);
-      if (epoch != _sessionEpoch) return totalRestored;
-
-      final now = DateTime.now();
-      await CloudBackupService.saveLastBackup(uid, now);
-      if (epoch == _sessionEpoch) {
-        _ref.read(syncStateProvider.notifier).update(SyncState(
-              status: SyncStatus.synced,
-              lastSynced: now,
-            ));
-      }
-      return totalRestored;
-    } catch (e) {
-      debugPrint('[AutoSync] Error during pullAllRemoteToLocal: $e');
-      if (epoch == _sessionEpoch) {
-        _ref.read(syncStateProvider.notifier).update(
-              _ref.read(syncStateProvider).copyWith(
-                    status: SyncStatus.error,
-                    errorMessage: e.toString(),
-                  ),
-            );
-      }
-      rethrow;
+    }();
+    final trackedPull = pullFuture.then<void>((_) {}, onError: (_) {});
+    _pullInFlight = trackedPull;
+    try {
+      return await pullFuture;
     } finally {
-      if (_activeSyncSeq == runSeq) {
-        _isSyncing = false;
+      if (identical(_pullInFlight, trackedPull)) {
+        _pullInFlight = null;
       }
     }
   }
 
-  /// Menghapus seluruh data pengguna dari Cloud Firestore (dipanggil saat 'Keluar & hapus data').
+  /// Menghapus seluruh data pengguna dari Cloud Firestore secara fail-closed.
+  /// Melempar [StateError] jika ada koleksi, metadata, pemetaan username legacy,
+  /// atau dokumen root yang gagal dihapus agar [AuthService.deleteAccount] tidak
+  /// menghapus akun Firebase sebelum data cloud bersih.
   static Future<void> wipeCloudUserData(String uid) async {
-    try {
-      final root = FirebaseFirestore.instance.collection('users').doc(uid);
-      final collections = [
-        'categories',
-        'wallets',
-        'transactions',
-        'budgets',
-        'savingsGoals',
-        'savings_goals',
-        'recurringRules',
-        'recurring_rules',
-        'debts',
-        'debtPayments',
-        'debt_payments',
-        'txTemplates',
-        'tx_templates',
-        'pendingTransactions',
-        'pending_transactions',
-        'installments',
-        'installmentPayments',
-      ];
+    final root = FirebaseFirestore.instance.collection('users').doc(uid);
+    final collections = [
+      'categories',
+      'wallets',
+      'transactions',
+      'budgets',
+      'savingsGoals',
+      'savings_goals',
+      'recurringRules',
+      'recurring_rules',
+      'debts',
+      'debtPayments',
+      'debt_payments',
+      'txTemplates',
+      'tx_templates',
+      'pendingTransactions',
+      'pending_transactions',
+      'installments',
+      'installmentPayments',
+    ];
 
-      for (final colName in collections) {
-        try {
-          final snap = await root.collection(colName).get().timeout(const Duration(seconds: 15));
-          if (snap.docs.isEmpty) continue;
-          for (var i = 0; i < snap.docs.length; i += 400) {
-            final batch = FirebaseFirestore.instance.batch();
-            for (final doc in snap.docs.skip(i).take(400)) {
-              batch.delete(doc.reference);
-            }
-            await batch.commit();
-          }
-        } catch (e) {
-          debugPrint('[AutoSync] Error wiping collection $colName: $e');
-        }
-      }
+    final failures = <String>[];
 
-      final metaDocs = ['profile', 'security', 'budgetConfig', 'preferences'];
-      final metaBatch = FirebaseFirestore.instance.batch();
-      for (final m in metaDocs) {
-        metaBatch.delete(root.collection('meta').doc(m));
-      }
+    for (final colName in collections) {
       try {
-        await metaBatch.commit();
-      } catch (e) {
-        debugPrint('[AutoSync] Error wiping meta docs: $e');
-      }
-
-      // Hapus pemetaan username di Firestore jika masih ada
-      try {
-        final usernameSnap = await FirebaseFirestore.instance
-            .collection('usernames')
-            .where('uid', isEqualTo: uid)
+        final snap = await root
+            .collection(colName)
             .get()
-            .timeout(const Duration(seconds: 10));
-        for (final doc in usernameSnap.docs) {
-          await doc.reference.delete();
+            .timeout(const Duration(seconds: 15));
+        if (snap.docs.isEmpty) continue;
+        for (var i = 0; i < snap.docs.length; i += 400) {
+          final batch = FirebaseFirestore.instance.batch();
+          for (final doc in snap.docs.skip(i).take(400)) {
+            batch.delete(doc.reference);
+          }
+          await batch.commit().timeout(const Duration(seconds: 15));
         }
       } catch (e) {
-        debugPrint('[AutoSync] Error wiping username mapping: $e');
+        debugPrint('[AutoSync] Error wiping collection $colName: $e');
+        failures.add('collection:$colName');
       }
-
-      // Hapus dokumen root pengguna
-      try {
-        await root.delete().timeout(const Duration(seconds: 10));
-      } catch (e) {
-        debugPrint('[AutoSync] Error wiping root user doc: $e');
-      }
-
-      debugPrint('[AutoSync] Successfully wiped all cloud data for user: $uid');
-    } catch (e) {
-      debugPrint('[AutoSync] Error wiping cloud data: $e');
     }
+
+    final metaDocs = ['profile', 'security', 'budgetConfig', 'preferences'];
+    final metaBatch = FirebaseFirestore.instance.batch();
+    for (final m in metaDocs) {
+      metaBatch.delete(root.collection('meta').doc(m));
+    }
+    try {
+      await metaBatch.commit().timeout(const Duration(seconds: 15));
+    } catch (e) {
+      debugPrint('[AutoSync] Error wiping meta docs: $e');
+      failures.add('meta');
+    }
+
+    // Hapus pemetaan username legacy milik UID ini jika masih ada
+    try {
+      final usernameSnap = await FirebaseFirestore.instance
+          .collection('usernames')
+          .where('uid', isEqualTo: uid)
+          .get()
+          .timeout(const Duration(seconds: 10));
+      for (final doc in usernameSnap.docs) {
+        await doc.reference.delete().timeout(const Duration(seconds: 10));
+      }
+    } catch (e) {
+      debugPrint('[AutoSync] Error wiping username mapping: $e');
+      failures.add('usernames');
+    }
+
+    // Hapus dokumen root pengguna
+    try {
+      await root.delete().timeout(const Duration(seconds: 10));
+    } catch (e) {
+      debugPrint('[AutoSync] Error wiping root user doc: $e');
+      failures.add('user_root');
+    }
+
+    if (failures.isNotEmpty) {
+      throw StateError(
+        'Cloud wipe incomplete for $uid (${failures.join(', ')})',
+      );
+    }
+
+    debugPrint('[AutoSync] Successfully wiped all cloud data for user: $uid');
   }
 
   Future<void> _pushLocalOnly(String uid, int epoch) async {

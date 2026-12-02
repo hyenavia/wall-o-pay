@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -156,6 +157,191 @@ class ExportService {
     await _share('wall_o_pay_backup_${_stamp()}.json', json);
   }
 
+  /// Batas ukuran berkas backup JSON (20 MB) untuk mencegah exhaustion memori.
+  static const int maxBackupFileBytes = 20 * 1024 * 1024;
+  static const int _maxSafeBudgetAmount = 999999999999;
+
+  static const Set<String> _knownTableKeys = {
+    'categories',
+    'wallets',
+    'transactions',
+    'budgets',
+    'savingsGoals',
+    'recurringRules',
+    'debts',
+    'debtPayments',
+    'pendingTransactions',
+    'txTemplates',
+    'installments',
+    'installmentPayments',
+  };
+
+  /// Memvalidasi struktur & batas nilai payload backup JSON SEBELUM menulis ke SQLite
+  /// atau SharedPreferences agar impor bersifat atomik (tidak ada commit parsial saat gagal).
+  static void validateBackupData(Map<String, dynamic> data) {
+    if (data['app'] != 'wall_o_pay') {
+      throw const FormatException("This is not a Wall o' Pay backup file.");
+    }
+
+    for (final key in _knownTableKeys) {
+      if (data.containsKey(key) && data[key] != null && data[key] is! List) {
+        throw const FormatException("This is not a Wall o' Pay backup file.");
+      }
+    }
+
+    if (data.containsKey('preferences') && data['preferences'] != null) {
+      final rawPrefs = data['preferences'];
+      if (rawPrefs is! Map<String, dynamic>) {
+        throw const FormatException('Backup file contains invalid preferences.');
+      }
+      for (final strKey in const ['themeMode', 'localeCode', 'currencyCode', 'periodType']) {
+        final v = rawPrefs[strKey];
+        if (v != null && v is! String) {
+          throw const FormatException('Backup file contains invalid preferences.');
+        }
+      }
+      for (final boolKey in const [
+        'rollover',
+        'budgetAlerts',
+        'dailyReminder',
+        'recapAlerts',
+        'hideBalance',
+      ]) {
+        final v = rawPrefs[boolKey];
+        if (v != null && v is! bool) {
+          throw const FormatException('Backup file contains invalid preferences.');
+        }
+      }
+      final firstDayOfWeek = rawPrefs['firstDayOfWeek'];
+      if (firstDayOfWeek != null &&
+          (firstDayOfWeek is! int ||
+              firstDayOfWeek < DateTime.monday ||
+              firstDayOfWeek > DateTime.sunday)) {
+        throw const FormatException('Backup file contains invalid preferences.');
+      }
+      final firstDayOfMonth = rawPrefs['firstDayOfMonth'];
+      if (firstDayOfMonth != null &&
+          (firstDayOfMonth is! int ||
+              firstDayOfMonth < 1 ||
+              firstDayOfMonth > 31)) {
+        throw const FormatException('Backup file contains invalid preferences.');
+      }
+      final reminderHour = rawPrefs['reminderHour'];
+      if (reminderHour != null &&
+          (reminderHour is! int || reminderHour < 0 || reminderHour > 23)) {
+        throw const FormatException('Backup file contains invalid preferences.');
+      }
+      final reminderMinute = rawPrefs['reminderMinute'];
+      if (reminderMinute != null &&
+          (reminderMinute is! int || reminderMinute < 0 || reminderMinute > 59)) {
+        throw const FormatException('Backup file contains invalid preferences.');
+      }
+    }
+
+    if (data.containsKey('budgetConfig') && data['budgetConfig'] != null) {
+      final rawBudget = data['budgetConfig'];
+      if (rawBudget is! Map<String, dynamic>) {
+        throw const FormatException(
+          'Backup file contains invalid budget configuration.',
+        );
+      }
+      final totalPools = rawBudget['totalPools'];
+      if (totalPools != null) {
+        if (totalPools is! Map) {
+          throw const FormatException(
+            'Backup file contains invalid budget configuration.',
+          );
+        }
+        for (final v in totalPools.values) {
+          if (v is! num || v < 0 || v > _maxSafeBudgetAmount) {
+            throw const FormatException(
+              'Backup file contains invalid budget configuration.',
+            );
+          }
+        }
+      }
+      final categoryBuckets = rawBudget['categoryBuckets'];
+      if (categoryBuckets != null) {
+        if (categoryBuckets is! Map) {
+          throw const FormatException(
+            'Backup file contains invalid budget configuration.',
+          );
+        }
+        for (final v in categoryBuckets.values) {
+          if (v is! String) {
+            throw const FormatException(
+              'Backup file contains invalid budget configuration.',
+            );
+          }
+        }
+      }
+      final customAlloc = rawBudget['customAllocations'];
+      if (customAlloc != null) {
+        if (customAlloc is! Map) {
+          throw const FormatException(
+            'Backup file contains invalid budget configuration.',
+          );
+        }
+        for (final entry in customAlloc.values) {
+          if (entry is! Map) {
+            throw const FormatException(
+              'Backup file contains invalid budget configuration.',
+            );
+          }
+          for (final v in entry.values) {
+            if (v is! num || v < 0 || v > _maxSafeBudgetAmount) {
+              throw const FormatException(
+                'Backup file contains invalid budget configuration.',
+              );
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /// Memvalidasi dan mengimpor payload backup JSON secara atomik (validasi seluruh bagian
+  /// terlebih dahulu sebelum menulis ke SQLite maupun SharedPreferences).
+  @visibleForTesting
+  Future<String> importBackupMap(
+    Map<String, dynamic> data, {
+    Future<void> Function(Map<String, dynamic> preferences)? onImportPreferences,
+    Future<void> Function(Map<String, dynamic> budgetConfig)? onImportBudgetConfig,
+  }) async {
+    try {
+      validateBackupData(data);
+      final n = await _db.importBackup(data);
+      var configImported = false;
+      if (data['preferences'] is Map<String, dynamic>) {
+        await onImportPreferences?.call(
+          data['preferences'] as Map<String, dynamic>,
+        );
+        configImported = true;
+      }
+      if (data['budgetConfig'] is Map<String, dynamic>) {
+        await onImportBudgetConfig?.call(
+          data['budgetConfig'] as Map<String, dynamic>,
+        );
+        configImported = true;
+      }
+      if (n == 0 && !configImported) {
+        return trG('Backup file read. Nothing new to add.');
+      }
+      if (n == 0 && configImported) {
+        return trG('Settings and budget configuration imported.');
+      }
+      return n == 1
+          ? trG('Imported 1 item from the backup file.')
+          : trG('Imported {n} items from the backup file.', {'n': n});
+    } on FormatException catch (e) {
+      return trG('Import failed: {error}', {'error': trG(e.message)});
+    } catch (_) {
+      return trG('Import failed: {error}', {
+        'error': trG("This is not a Wall o' Pay backup file."),
+      });
+    }
+  }
+
   /// Pilih file backup JSON dari penyimpanan, lalu gabungkan ke data lokal.
   /// Mengembalikan pesan hasil untuk ditampilkan ke pengguna.
   Future<String> importBackupFile({
@@ -165,28 +351,26 @@ class ExportService {
     final file = await openFile();
     if (file == null) return trG('Import cancelled.');
     try {
-      final data = jsonDecode(await file.readAsString());
-      if (data is! Map<String, dynamic>) {
-        throw const FormatException("This is not a Wall o' Pay backup file.");
+      final length = await file.length();
+      if (length > maxBackupFileBytes) {
+        return trG('Import failed: {error}', {
+          'error': trG('Backup file is too large.'),
+        });
       }
-      final n = await _db.importBackup(data);
-      var configImported = false;
-      if (data['preferences'] is Map<String, dynamic>) {
-        await onImportPreferences?.call(data['preferences'] as Map<String, dynamic>);
-        configImported = true;
+      final decoded = jsonDecode(await file.readAsString());
+      if (decoded is! Map<String, dynamic>) {
+        return trG('Import failed: {error}', {
+          'error': trG("This is not a Wall o' Pay backup file."),
+        });
       }
-      if (data['budgetConfig'] is Map<String, dynamic>) {
-        await onImportBudgetConfig?.call(data['budgetConfig'] as Map<String, dynamic>);
-        configImported = true;
-      }
-      if (n == 0 && !configImported) return trG('Backup file read. Nothing new to add.');
-      if (n == 0 && configImported) return trG('Settings and budget configuration imported.');
-      return n == 1
-          ? trG('Imported 1 item from the backup file.')
-          : trG('Imported {n} items from the backup file.', {'n': n});
+      return await importBackupMap(
+        decoded,
+        onImportPreferences: onImportPreferences,
+        onImportBudgetConfig: onImportBudgetConfig,
+      );
     } on FormatException catch (e) {
       return trG('Import failed: {error}', {'error': trG(e.message)});
-    } catch (e) {
+    } catch (_) {
       return trG('Import failed: {error}', {
         'error': trG("This is not a Wall o' Pay backup file."),
       });
@@ -194,9 +378,16 @@ class ExportService {
   }
 
   static final RegExp _csvFormulaTriggerRe = RegExp(r'^[\=\+\-\@\t\r]');
+  static final RegExp _csvLeadingControlRe =
+      RegExp(r'^[\x00-\x08\x0B\x0C\x0E-\x1F]+');
 
   static String _csvEscape(String s) {
-    final sanitized = _csvFormulaTriggerRe.hasMatch(s.trimLeft()) ? "'$s" : s;
+    final stripped = s.replaceFirst(_csvLeadingControlRe, '');
+    final dangerous = _csvFormulaTriggerRe.hasMatch(s) ||
+        _csvFormulaTriggerRe.hasMatch(s.trimLeft()) ||
+        _csvFormulaTriggerRe.hasMatch(stripped) ||
+        _csvFormulaTriggerRe.hasMatch(stripped.trimLeft());
+    final sanitized = dangerous ? "'$stripped" : stripped;
     return '"${sanitized.replaceAll('"', '""')}"';
   }
 

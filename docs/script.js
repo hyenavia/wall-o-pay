@@ -5,7 +5,7 @@
  */
 
 const REPO_NAME = "hyenavia/wall-o-pay";
-const APP_VERSION = "3.10.3";
+const APP_VERSION = "3.10.4";
 
 let activeLang = "en";
 let activeCurrency = "IDR";
@@ -37,11 +37,11 @@ const I18N = {
     cap1Title: "Local Drift SQLite engine",
     cap1Desc: "Offline-first storage with instant local reads and writes without waiting for a server.",
     cap2Title: "Hardware Keystore lock",
-    cap2Desc: "2,048-iteration salted HMAC-SHA256 PIN hashing and native biometric unlock.",
+    cap2Desc: "2,048-iteration salted HMAC-SHA256 PIN, monotonic anti-tamper lockout, biometrics, and Android 12+ transfer exclusion.",
     cap3Title: "50/30/20 budget pools",
     cap3Desc: "Automatic allocation into Needs, Wants, and Savings with monthly rollover.",
     cap4Title: "Portable local exports",
-    cap4Desc: "No ads, no trackers, and free PDF, CSV, and JSON statement exports.",
+    cap4Desc: "No ads, no trackers, free PDF & formula-safe CSV exports, and atomic pre-validated JSON backups.",
     trackEyebrow: "Interactive preview",
     trackTitle: "Command your cashflow <em>in real time</em>",
     trackLead:
@@ -93,13 +93,13 @@ const I18N = {
     calSavingsLabel: "Savings (20%)",
     bentoKeyTitle: "Hardware biometric Keystore",
     bentoKeyDesc:
-      "PIN is never stored in plaintext. It is hashed with 2,048-iteration salted HMAC-SHA256 inside Android Keystore.",
-    bentoSqlTitle: "Zero cloud dependency",
+      "PIN is never stored in plaintext. Protected with 2,048-iteration salted HMAC-SHA256 in Android Keystore, monotonic anti-tamper lockout, fail-closed recovery, and Android 12+ device-transfer exclusion.",
+    bentoSqlTitle: "Offline-first & isolated cloud",
     bentoSqlDesc:
-      "Drift SQLite compiles straight to native C SQLite bindings so reads and writes run locally on device.",
-    bentoExportTitle: "Free export & multi-currency",
+      "Drift SQLite runs locally on device with zero cloud requirement. Optional email-only Firebase sync enforces strict owner-only Firestore rules and clean multi-account isolation.",
+    bentoExportTitle: "Free export, receipt OCR & multi-currency",
     bentoExportDesc:
-      "Built with Indonesian Rupiah (IDR) as primary and ready for USD, EUR, GBP, SGD, MYR, and JPY display, plus free PDF, CSV, and JSON backups with no paywalls.",
+      "Built with Indonesian Rupiah (IDR) as primary and ready for USD, EUR, GBP, SGD, MYR, and JPY offline, with on-device receipt OCR, filtered PDF statements, formula-safe CSV, and atomic pre-validated JSON backups.",
     badgePdf: "PDF reports",
     badgeCsv: "CSV spreadsheets",
     badgeJson: "JSON backup",
@@ -126,10 +126,10 @@ const I18N = {
       "Yes. While IDR (Rp) is the primary default, you can switch anytime in Settings or Onboarding to USD ($), EUR (€), GBP (£), SGD (S$), MYR (RM), or JPY (¥) with matching number separators and quick-amount presets, all 100% offline.",
     faqQ4: "How are my PIN and biometric credentials protected?",
     faqA4:
-      "Your PIN is never saved in plaintext. It is protected with 2,048-iteration salted HMAC-SHA256 hashing within the Android Keystore hardware module, alongside native biometric fingerprint and face unlock.",
+      "Your PIN is never saved in plaintext. It uses 2,048-iteration salted HMAC-SHA256 inside Android Keystore with native biometrics, monotonic anti-tamper lockout, fail-closed recovery, Android 12+ backup/transfer exclusion, privacy-redacted alerts, and owner-only email cloud sync rules.",
     faqQ5: "Why is it distributed as a direct APK via GitHub Releases?",
     faqA5:
-      "Direct distribution via GitHub Releases allows anyone to inspect the source code, verify builds, and install updates immediately without app store review delays.",
+      "Direct distribution via hardened GitHub Actions releases allows anyone to inspect the source code, verify published SHA-256 checksums (SHA256SUMS.txt), and install ABI-split updates immediately without app store review delays.",
     artEyebrow: "Vice City Sunset palette",
     artTitle: 'Signature atmosphere,<br><em class="hero-title-accent">built for daily focus</em>',
     artLead:
@@ -174,11 +174,11 @@ const I18N = {
     cap1Title: "Mesin Drift SQLite lokal",
     cap1Desc: "Penyimpanan offline-first dengan baca dan tulis data lokal tanpa menunggu server.",
     cap2Title: "Kunci Hardware Keystore",
-    cap2Desc: "Hash PIN salted HMAC-SHA256 2.048 iterasi dan buka kunci biometrik native.",
+    cap2Desc: "Hash PIN salted HMAC-SHA256 2.048 iterasi, lockout monotonik anti-manipulasi, biometrik, dan proteksi transfer Android 12+.",
     cap3Title: "Pos anggaran 50/30/20",
     cap3Desc: "Pembagian otomatis ke Kebutuhan, Keinginan, dan Tabungan dengan rollover bulanan.",
     cap4Title: "Ekspor data lokal bebas",
-    cap4Desc: "Tanpa iklan, tanpa pelacak, serta ekspor laporan PDF, CSV, dan JSON gratis.",
+    cap4Desc: "Tanpa iklan, tanpa pelacak, ekspor PDF & CSV aman formula gratis, serta cadangan JSON tervalidasi atomik.",
     trackEyebrow: "Pratinjau interaktif",
     trackTitle: "Kendalikan arus kas <em>secara langsung</em>",
     trackLead:
@@ -230,13 +230,13 @@ const I18N = {
     calSavingsLabel: "Tabungan (20%)",
     bentoKeyTitle: "Biometric hardware Keystore",
     bentoKeyDesc:
-      "PIN tidak pernah disimpan sebagai teks polos, melainkan di-hash dengan salted HMAC-SHA256 2.048 iterasi di Android Keystore.",
-    bentoSqlTitle: "Tanpa ketergantungan cloud",
+      "PIN tidak pernah disimpan polos. Dilindungi salted HMAC-SHA256 2.048 iterasi di Android Keystore, lockout monotonik anti-manipulasi jam, pemulihan fail-closed, dan pengecualian transfer perangkat Android 12+.",
+    bentoSqlTitle: "Offline-first & cloud terisolasi",
     bentoSqlDesc:
-      "Drift SQLite dikompilasi langsung ke binding C SQLite native sehingga baca dan tulis berjalan lokal di perangkat.",
-    bentoExportTitle: "Ekspor gratis & multi-mata uang",
+      "Drift SQLite berjalan penuh secara lokal tanpa kewajiban cloud. Sinkronisasi Firebase opsional berbasis email dilindungi aturan Firestore khusus pemilik dan isolasi multi-akun ketat.",
+    bentoExportTitle: "Ekspor gratis, OCR struk & multi-mata uang",
     bentoExportDesc:
-      "Dibuat di Indonesia dengan IDR sebagai utama dan siap dipakai dengan tampilan USD, EUR, GBP, SGD, MYR, serta JPY, lengkap dengan cadangan PDF, CSV, dan JSON gratis.",
+      "Hadir dengan IDR sebagai utama serta dukungan offline USD, EUR, GBP, SGD, MYR, dan JPY, lengkap dengan OCR struk di perangkat, laporan PDF terfilter, CSV aman formula, dan cadangan JSON tervalidasi atomik.",
     badgePdf: "Laporan PDF",
     badgeCsv: "Spreadsheet CSV",
     badgeJson: "Cadangan JSON",
@@ -263,10 +263,10 @@ const I18N = {
       "Ya. Meski IDR (Rp) menjadi default utama, Anda bisa beralih kapan saja di Pengaturan atau Onboarding ke USD ($), EUR (€), GBP (£), SGD (S$), MYR (RM), atau JPY (¥) secara offline.",
     faqQ4: "Bagaimana PIN dan biometrik saya diamankan?",
     faqA4:
-      "PIN tidak pernah disimpan polos, melainkan di-hash dengan salted HMAC-SHA256 2.048 iterasi di Android Keystore bersama kunci sidik jari dan wajah.",
+      "PIN tidak pernah disimpan polos, melainkan dilindungi salted HMAC-SHA256 2.048 iterasi di Android Keystore bersama biometrik native, lockout monotonik anti-manipulasi jam, pemulihan fail-closed, pengecualian transfer Android 12+, notifikasi privasi ter-redaksi, dan aturan cloud khusus pemilik.",
     faqQ5: "Mengapa dirilis sebagai APK langsung di GitHub Releases?",
     faqA5:
-      "Distribusi langsung melalui GitHub Releases memudahkan siapa pun meninjau kode sumber, memverifikasi build, dan mengunduh pembaruan secara langsung tanpa jeda peninjauan toko aplikasi.",
+      "Distribusi langsung melalui pipeline GitHub Actions yang diperketat memudahkan siapa pun meninjau kode sumber, memverifikasi checksum SHA-256 (SHA256SUMS.txt), dan mengunduh pembaruan per ABI secara langsung tanpa jeda peninjauan toko aplikasi.",
     artEyebrow: "Palet Vice City Sunset",
     artTitle: 'Atmosfer khas,<br><em class="hero-title-accent">dirancang untuk fokus</em>',
     artLead:

@@ -203,6 +203,8 @@ const Map<String, String> _id = {
   'Email/password sign-in is not enabled in Firebase.': 'Login email/password belum diaktifkan di Firebase.',
   'Enter 0 to remove the budget': 'Isi 0 untuk menghapus anggaran',
   'Enter a name and a target amount.': 'Isi nama dan nominal target.',
+  'Enter your email and password.': 'Isi email dan kata sandi.',
+  'Enter your email first, then tap "Forgot password?".': 'Isi email dulu, lalu ketuk "Lupa kata sandi?".',
   'Enter your email or username and password.': 'Isi email atau username dan kata sandi.',
   'Enter your email or username first, then tap "Forgot password?".': 'Isi email atau username dulu, lalu ketuk "Lupa kata sandi?".',
   'Entertainment': 'Hiburan',
@@ -360,10 +362,16 @@ const Map<String, String> _id = {
   'Import backup file?': 'Impor file cadangan?',
   'Import cancelled.': 'Impor dibatalkan.',
   'Import failed: {error}': 'Impor gagal: {error}',
+  'Backup file contains invalid preferences.': 'File cadangan berisi pengaturan yang tidak valid.',
+  'Backup file contains invalid budget configuration.': 'File cadangan berisi konfigurasi anggaran yang tidak valid.',
+  'Backup file is too large.': 'Ukuran file cadangan terlalu besar.',
   'Imported 1 item from the backup file.': '1 data diimpor dari file cadangan.',
   'Imported {n} items from the backup file.': '{n} data diimpor dari file cadangan.',
   'Income': 'Pemasukan',
+  'Incorrect email or password.': 'Email atau kata sandi salah.',
   'Incorrect username/email or password.': 'Username/email atau kata sandi salah.',
+  'Failed to erase cloud data. Your account was not deleted. Please try again.':
+      'Gagal menghapus data cloud. Akun kamu tidak dihapus. Silakan coba lagi.',
   'Insights': 'Analisis',
   'Insight': 'Analisis',
   'Weekly Summary': 'Ringkasan Minggu Ini',
@@ -1120,5 +1128,19 @@ const Map<String, String> _id = {
       'Cicilan {name} ({seq}/{tenor}) sebesar {amount} jatuh tempo pada {date}',
   "You have an installment due on {date}. Open Wall o' Pay to review.":
       "Ada cicilan yang jatuh tempo pada {date}. Buka Wall o' Pay untuk meninjau.",
+  // Security Hardening — Batch P0
+  'Unable to log out right now. Please try again.':
+      'Tidak dapat keluar akun saat ini. Silakan coba lagi.',
+  'Unable to reset local data right now. Please try again.':
+      'Tidak dapat mereset data lokal saat ini. Silakan coba lagi.',
+  'Reset App PIN?': 'Reset PIN Aplikasi?',
+  'A "Forgot PIN" reset was requested on this device before login. Do you want to disable your App PIN across your synced devices, or keep your existing PIN?':
+      'Permintaan "Lupa PIN" diajukan di perangkat ini sebelum masuk. Apakah kamu ingin menonaktifkan PIN Aplikasi di semua perangkat tersinkronisasi, atau tetap mempertahankan PIN saat ini?',
+  'Keep PIN': 'Pertahankan PIN',
+  'Disable PIN': 'Nonaktifkan PIN',
+  'You have local data recorded in Guest mode. Would you like to merge it into your account, or replace it with your cloud backup?':
+      'Kamu memiliki data lokal yang tercatat di Mode Tamu. Apakah ingin menggabungkannya ke akunmu, atau menggantinya dengan cadangan cloud?',
+  "You have a budget alert. Open Wall o' Pay to review.":
+      "Ada peringatan anggaran. Buka Wall o' Pay untuk meninjau.",
 };
 

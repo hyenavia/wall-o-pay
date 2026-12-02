@@ -987,36 +987,12 @@ class AppDatabase extends _$AppDatabase {
       await delete(budgets).go();
       await delete(savingsGoals).go();
       await delete(recurringRules).go();
-      try {
-        await delete(debtPayments).go();
-      } catch (e) {
-        debugPrint('[AppDatabase] Warning resetting debtPayments: $e');
-      }
-      try {
-        await delete(debts).go();
-      } catch (e) {
-        debugPrint('[AppDatabase] Warning resetting debts: $e');
-      }
-      try {
-        await delete(pendingTransactions).go();
-      } catch (e) {
-        debugPrint('[AppDatabase] Warning resetting pendingTransactions: $e');
-      }
-      try {
-        await delete(txTemplates).go();
-      } catch (e) {
-        debugPrint('[AppDatabase] Warning resetting txTemplates: $e');
-      }
-      try {
-        await delete(installmentPayments).go();
-      } catch (e) {
-        debugPrint('[AppDatabase] Warning resetting installmentPayments: $e');
-      }
-      try {
-        await delete(installments).go();
-      } catch (e) {
-        debugPrint('[AppDatabase] Warning resetting installments: $e');
-      }
+      await delete(debtPayments).go();
+      await delete(debts).go();
+      await delete(pendingTransactions).go();
+      await delete(txTemplates).go();
+      await delete(installmentPayments).go();
+      await delete(installments).go();
       await delete(categories).go();
       await delete(wallets).go();
       await _seedCategories();
@@ -1105,6 +1081,12 @@ class AppDatabase extends _$AppDatabase {
     } catch (_) {}
     try {
       if (tempDir != null && await tempDir.exists()) {
+        final stagedDir = Directory('${tempDir.path}/pending_shared_receipts');
+        if (await stagedDir.exists()) {
+          try {
+            await stagedDir.delete(recursive: true);
+          } catch (_) {}
+        }
         await for (final entity in tempDir.list()) {
           final name = entity.uri.pathSegments.lastWhere(
             (s) => s.isNotEmpty,
@@ -1316,7 +1298,13 @@ class AppDatabase extends _$AppDatabase {
             final parsed = RecurringRule.fromJson(json);
             if (parsed.id.trim().isEmpty ||
                 parsed.amount < 0 ||
-                parsed.amount > _maxSafeAmount) {
+                parsed.amount > _maxSafeAmount ||
+                (parsed.dayOfMonth != null &&
+                    (parsed.dayOfMonth! < 1 || parsed.dayOfMonth! > 31)) ||
+                (parsed.dayOfWeek != null &&
+                    (parsed.dayOfWeek! < 1 || parsed.dayOfWeek! > 7)) ||
+                parsed.nextDueDate.year < 1970 ||
+                parsed.nextDueDate.year > 2100) {
               return false;
             }
             final remote = parsed.copyWith(
@@ -2390,6 +2378,38 @@ class AppDatabase extends _$AppDatabase {
           ..limit(1))
         .get();
     return rows.isNotEmpty;
+  }
+
+  /// Memeriksa apakah ada data buatan pengguna di tabel lokal mana pun
+  /// (transaksi, anggaran, target, cicilan, utang, berulang, template, atau dompet/kategori kustom).
+  Future<bool> hasAnyUserData() async {
+    if (await hasAnyTransaction()) return true;
+    if ((await (select(budgets)..where((t) => t.deletedAt.isNull())..limit(1)).get()).isNotEmpty) return true;
+    if ((await (select(savingsGoals)..where((t) => t.deletedAt.isNull())..limit(1)).get()).isNotEmpty) return true;
+    if ((await (select(recurringRules)..where((t) => t.deletedAt.isNull())..limit(1)).get()).isNotEmpty) return true;
+    if ((await (select(debts)..where((t) => t.deletedAt.isNull())..limit(1)).get()).isNotEmpty) return true;
+    if ((await (select(debtPayments)..where((t) => t.deletedAt.isNull())..limit(1)).get()).isNotEmpty) return true;
+    if ((await (select(pendingTransactions)..where((t) => t.deletedAt.isNull())..limit(1)).get()).isNotEmpty) return true;
+    if ((await (select(txTemplates)..where((t) => t.deletedAt.isNull())..limit(1)).get()).isNotEmpty) return true;
+    if ((await (select(installments)..where((t) => t.deletedAt.isNull())..limit(1)).get()).isNotEmpty) return true;
+    if ((await (select(installmentPayments)..where((t) => t.deletedAt.isNull())..limit(1)).get()).isNotEmpty) return true;
+
+    final defaultWalletIds = _walletSeed.map((w) => w.$1).toSet();
+    final activeWallets = await (select(wallets)..where((w) => w.deletedAt.isNull())).get();
+    for (final w in activeWallets) {
+      if (!defaultWalletIds.contains(w.id) || w.initialBalance != 0) return true;
+    }
+
+    final defaultCatIds = {
+      ..._expenseSeed.map((c) => c.$1),
+      ..._incomeSeed.map((c) => c.$1),
+      ..._transferSeed.map((c) => c.$1),
+    };
+    final activeCats = await (select(categories)..where((c) => c.deletedAt.isNull())).get();
+    for (final c in activeCats) {
+      if (!defaultCatIds.contains(c.id)) return true;
+    }
+    return false;
   }
 
   Future<int> budgetAmount(String categoryId, String key) async {

@@ -2,6 +2,8 @@
 /// unggah/pulihkan cloud manual, keluar akun (logout), hapus data lokal, dan hapus akun permanen.
 library;
 
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +14,9 @@ import '../../data/auth_service.dart';
 import '../../data/budget_rule.dart';
 import '../../data/cloud.dart';
 import '../../data/cloud_sync.dart';
+import '../../data/feature_prefs.dart';
 import '../../data/lock.dart';
+import '../../data/module_prefs.dart';
 import '../../data/notifications.dart';
 import '../../data/prefs.dart';
 import '../../data/profile.dart';
@@ -21,6 +25,61 @@ import '../../data/providers.dart';
 /// Handler aksi sinkronisasi cloud, autentikasi, dan penghapusan akun pada halaman Pengaturan.
 class SettingsActions {
   SettingsActions._();
+
+  /// Membersihkan seluruh state lokal akun secara terpusat (DB SQLite, profil, anggaran,
+  /// preferensi unscoped, notifikasi, kursor sync, dan opsional rahasia PIN lokal).
+  /// Fail-closed: error dari [AppDatabase.resetAllData] tidak ditelan agar data akun
+  /// sebelumnya tidak pernah bocor ke akun berikutnya.
+  static Future<void> clearAccountLocalState(
+    WidgetRef ref, {
+    String? userUid,
+    bool clearPinSecrets = true,
+  }) async {
+    final db = ref.read(databaseProvider);
+    await db.resetAllData();
+
+    if (userUid != null) {
+      await ref.read(profileProvider.notifier).clearLocal(userUid);
+      await ref.read(budgetRuleProvider.notifier).clearLocal(userUid);
+      await ref.read(appPrefsProvider.notifier).clearLocal(userUid);
+    }
+    await ref.read(profileProvider.notifier).clearLocal(ProfileController.guestId);
+    await ref.read(budgetRuleProvider.notifier).clearLocal();
+    await ref.read(appPrefsProvider.notifier).clearLocal();
+    await ref.read(featurePrefsProvider.notifier).clearLocal();
+    await ref.read(modulePrefsProvider.notifier).clearLocal();
+    await ref.read(hideBalanceProvider.notifier).clearLocal();
+
+    if (clearPinSecrets) {
+      if (userUid != null) {
+        await Lock.instance.clearLocal(userUid);
+      }
+      await Lock.instance.clearLocal('guest');
+      await Lock.instance.loadForUser(null);
+    }
+
+    try {
+      await NotificationService.instance.cancelDailyReminder();
+      await NotificationService.instance.cancelAll();
+    } catch (e) {
+      debugPrint('[SettingsActions] Warning cancelling notifications: $e');
+    }
+
+    final prefs = ref.read(sharedPreferencesProvider);
+    await NotificationService.clearLocalNotificationState(prefs);
+    await prefs.remove('security.privacy_shield');
+    final prevSyncUid = prefs.getString('current_sync_user_id');
+    if (prevSyncUid != null) {
+      await AutoSyncService.clearPullCursor(prefs, prevSyncUid);
+    }
+    if (userUid != null) {
+      await AutoSyncService.clearPullCursor(prefs, userUid);
+    }
+    await prefs.remove('current_sync_user_id');
+    await prefs.remove('onboarding_done_local');
+    await prefs.remove(AutoSyncService.pendingDiscardGuestKey);
+    await ref.read(skipAuthProvider.notifier).reset();
+  }
 
   static Future<void> handleManualUpload(BuildContext context, WidgetRef ref) async {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -242,34 +301,12 @@ class SettingsActions {
     }
 
     try {
-      ref.read(autoSyncServiceProvider).stopSync();
-      final db = ref.read(databaseProvider);
+      final userUid = ref.read(currentUserProvider)?.uid;
+      await ref.read(autoSyncServiceProvider).stopSync();
 
-      // Reset database lokal perangkat agar tidak bocor ke akun berikutnya
-      try {
-        await db.resetAllData();
-      } catch (e) {
-        debugPrint('[SettingsPage] Error resetting local db on logout: $e');
-      }
-      try {
-        await ref.read(profileProvider.notifier).clearLocal();
-        await ref.read(budgetRuleProvider.notifier).clearLocal();
-      } catch (e) {
-        debugPrint('[SettingsPage] Error clearing local caches: $e');
-      }
-      try {
-        await Lock.instance.loadForUser(null);
-      } catch (e) {
-        debugPrint('[SettingsPage] Error resetting lock: $e');
-      }
-
-      final prefs = ref.read(sharedPreferencesProvider);
-      final prevSyncUid = prefs.getString('current_sync_user_id');
-      if (prevSyncUid != null) {
-        await AutoSyncService.clearPullCursor(prefs, prevSyncUid);
-      }
-      await prefs.remove('current_sync_user_id');
-      await ref.read(skipAuthProvider.notifier).reset();
+      // Fail-closed: bersihkan seluruh database, preferensi unscoped, notifikasi, dan PIN lokal
+      // sebelum mengakhiri sesi Firebase agar tidak ada data Akun A yang bocor ke Akun B.
+      await clearAccountLocalState(ref, userUid: userUid);
 
       await FirebaseAuth.instance.signOut();
 
@@ -365,7 +402,6 @@ class SettingsActions {
       return;
     }
 
-    final db = ref.read(databaseProvider);
     final userUid = user?.uid;
     final username = ref.read(usernameProvider);
 
@@ -392,43 +428,17 @@ class SettingsActions {
     }
 
     try {
-      ref.read(autoSyncServiceProvider).stopSync();
+      await ref.read(autoSyncServiceProvider).stopSync();
       await AuthService().deleteAccount(
         password: password.isNotEmpty ? password : null,
         username: username,
       );
 
+      await clearAccountLocalState(ref, userUid: userUid);
       if (userUid != null) {
-        await ref.read(profileProvider.notifier).clearLocal(userUid);
-        await ref.read(budgetRuleProvider.notifier).clearLocal(userUid);
-        await Lock.instance.clearLocal(userUid);
-      }
-      try {
-        await db.resetAllData();
-      } catch (e) {
-        debugPrint('[SettingsPage] Error resetting local db on delete: $e');
-      }
-      await ref.read(profileProvider.notifier).clearLocal();
-      await ref.read(budgetRuleProvider.notifier).clearLocal();
-      await Lock.instance.loadForUser(null);
-
-      // Batalkan seluruh jadwal pengingat harian lokal
-      try {
-        await NotificationService.instance.cancelDailyReminder();
-      } catch (e) {
-        debugPrint('[SettingsPage] Error cancelling reminder on delete: $e');
-      }
-
-      final prefs = ref.read(sharedPreferencesProvider);
-      final prevSyncUid = prefs.getString('current_sync_user_id');
-      if (prevSyncUid != null) {
-        await AutoSyncService.clearPullCursor(prefs, prevSyncUid);
-      }
-      await prefs.remove('current_sync_user_id');
-      await ref.read(skipAuthProvider.notifier).reset();
-      if (userUid != null) {
-        await AutoSyncService.clearPullCursor(prefs, userUid);
-        await prefs.remove('onboarding_done_$userUid');
+        await ref
+            .read(sharedPreferencesProvider)
+            .remove('onboarding_done_$userUid');
       }
 
       if (context.mounted) {
@@ -441,6 +451,9 @@ class SettingsActions {
         );
       }
     } on FirebaseAuthException catch (e) {
+      if (userUid != null && FirebaseAuth.instance.currentUser?.uid == userUid) {
+        unawaited(ref.read(autoSyncServiceProvider).startSync(userUid));
+      }
       if (context.mounted) {
         Navigator.of(context).pop(); // dismiss loading
         final errorMsg = e.code == 'wrong-password' || e.code == 'invalid-credential'
@@ -450,7 +463,29 @@ class SettingsActions {
           SnackBar(backgroundColor: context.themeColors.expense, content: Text(errorMsg)),
         );
       }
+    } on AuthFailure catch (e) {
+      if (userUid != null && FirebaseAuth.instance.currentUser?.uid == userUid) {
+        unawaited(ref.read(autoSyncServiceProvider).startSync(userUid));
+      }
+      if (context.mounted) {
+        Navigator.of(context).pop(); // dismiss loading
+        final errorMsg = switch (e.code) {
+          'cloud-wipe-failed' => context.tr(
+              'Failed to erase cloud data. Your account was not deleted. Please try again.',
+            ),
+          'requires-recent-login' => context.tr(
+              'Password is required to delete account.',
+            ),
+          _ => context.tr('Failed ({code}).', {'code': e.code}),
+        };
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(backgroundColor: context.themeColors.expense, content: Text(errorMsg)),
+        );
+      }
     } catch (e) {
+      if (userUid != null && FirebaseAuth.instance.currentUser?.uid == userUid) {
+        unawaited(ref.read(autoSyncServiceProvider).startSync(userUid));
+      }
       if (context.mounted) {
         Navigator.of(context).pop(); // dismiss loading
         ScaffoldMessenger.of(context).showSnackBar(
@@ -520,16 +555,7 @@ class SettingsActions {
     if (ok != true) return;
 
     try {
-      await ref.read(databaseProvider).resetAllData();
-      await ref.read(profileProvider.notifier).clearLocal(ProfileController.guestId);
-      await ref.read(budgetRuleProvider.notifier).clearLocal();
-      await Lock.instance.clearLocal('guest');
-      try {
-        await NotificationService.instance.cancelDailyReminder();
-      } catch (_) {}
-      final prefs = ref.read(sharedPreferencesProvider);
-      await prefs.remove('onboarding_done_local');
-      await ref.read(skipAuthProvider.notifier).reset();
+      await clearAccountLocalState(ref);
 
       if (context.mounted) {
         Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst);

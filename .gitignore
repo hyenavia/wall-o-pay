@@ -51,13 +51,20 @@ app.*.map.json
 # Archive & backup files
 *.zip
 
-# Android signing credentials (never commit to git)
+# Android & iOS signing credentials (never commit to git)
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pem
+*.key
 key.properties
 android/key.properties
 android/app/*.jks
 android/app/*.keystore
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
+*firebase-adminsdk*.json
 
 # Environment & secret configuration files
 .env
@@ -65,7 +72,7 @@ android/app/*.keystore
 
 # Security & threat modeling reports (never commit to git)
 threat-model/
-~/
-~
+# Guard against accidental literal "~/" folder created on Windows (e.g. ~/grim-prompter)
+/~/
 
 

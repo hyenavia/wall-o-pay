@@ -477,7 +477,7 @@ class AboutWallOPaySheet extends StatelessWidget {
                             value: 'GitHub Repository',
                             isLink: true,
                             onTap: () {
-                              UpdateCheckerService.openUrl(
+                              UpdateCheckerService.openExternalLink(
                                 'https://github.com/hyenavia/wall-o-pay',
                               );
                             },
@@ -551,7 +551,7 @@ class AboutWallOPaySheet extends StatelessWidget {
                               final url = isIndonesian
                                   ? 'https://forms.gle/jzhTG5HmxA96xCsX8'
                                   : 'https://forms.gle/W5MNr8eeZcmiiPbp9';
-                              UpdateCheckerService.openUrl(url);
+                              UpdateCheckerService.openExternalLink(url);
                             },
                           ),
                         ),

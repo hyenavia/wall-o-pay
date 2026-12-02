@@ -2,8 +2,10 @@
 /// beserta dialog unduh APK rilis terbaru.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show BytesBuilder;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -52,7 +54,7 @@ final availableUpdateProvider =
 
 class UpdateCheckerService {
   /// Versi fallback jika native method channel gagal membaca PackageManager.
-  static const fallbackVersion = '3.10.3';
+  static const fallbackVersion = '3.10.4';
   static String _resolvedVersion = fallbackVersion;
 
   /// Versi aplikasi saat ini. Dinamis dibaca dari native PackageManager Android atau fallback.
@@ -134,6 +136,10 @@ class UpdateCheckerService {
   static const String _directDownloadUrl =
       'https://github.com/hyenavia/wall-o-pay/releases/latest/download/Wall_o_Pay.apk';
 
+  /// Batas maksimal body JSON dari GitHub Releases API (256 KB) agar aman dari respons berlebih.
+  static const int maxApiResponseBytes = 256 * 1024;
+  static const Duration _apiRequestTimeout = Duration(seconds: 12);
+
   /// Memeriksa apakah URL unduhan pembaruan berasal dari repositori GitHub resmi melalui HTTPS.
   static bool isTrustedReleaseUrl(String url) {
     final uri = Uri.tryParse(url.trim());
@@ -148,7 +154,45 @@ class UpdateCheckerService {
     return false;
   }
 
-  /// Membuka URL di browser atau installer eksternal via native intent.
+  /// Memeriksa apakah tautan eksternal UI (Source Code, Feedback, Landing Page resmi)
+  /// berasal dari host/path resmi yang diizinkan melalui HTTPS.
+  static bool isTrustedExternalUiUrl(String url) {
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null || uri.scheme != 'https') return false;
+    final host = uri.host.toLowerCase();
+    if (host == 'github.com') {
+      return uri.path == '/hyenavia/wall-o-pay' ||
+          uri.path.startsWith('/hyenavia/wall-o-pay/');
+    }
+    if (host == 'forms.gle') {
+      return uri.path.length > 1 && !uri.path.substring(1).contains('/');
+    }
+    if (host == 'hyenavia.github.io') {
+      return uri.path == '/wall-o-pay' || uri.path.startsWith('/wall-o-pay/');
+    }
+    return false;
+  }
+
+  /// Membaca stream HTTP secara terbatas hingga [maxBytes] dengan batas waktu [timeout].
+  @visibleForTesting
+  static Future<String> readBoundedUtf8Body(
+    Stream<List<int>> stream, {
+    int maxBytes = maxApiResponseBytes,
+    Duration timeout = _apiRequestTimeout,
+  }) async {
+    final builder = BytesBuilder(copy: false);
+    var total = 0;
+    await for (final chunk in stream.timeout(timeout)) {
+      total += chunk.length;
+      if (total > maxBytes) {
+        throw const FormatException('Update API response exceeded size limit.');
+      }
+      builder.add(chunk);
+    }
+    return utf8.decode(builder.takeBytes());
+  }
+
+  /// Membuka URL unduhan rilis APK di browser/installer eksternal via native intent.
   static Future<void> openUrl(String url) async {
     if (!isTrustedReleaseUrl(url)) {
       debugPrint('Blocked untrusted update URL: $url');
@@ -158,6 +202,19 @@ class UpdateCheckerService {
       await _channel.invokeMethod('openUrl', {'url': url});
     } catch (e) {
       debugPrint('Failed to open URL via native: $e');
+    }
+  }
+
+  /// Membuka tautan UI eksternal resmi (repositori GitHub, formulir umpan balik, situs resmi).
+  static Future<void> openExternalLink(String url) async {
+    if (!isTrustedExternalUiUrl(url)) {
+      debugPrint('Blocked untrusted external UI URL: $url');
+      return;
+    }
+    try {
+      await _channel.invokeMethod('openUrl', {'url': url});
+    } catch (e) {
+      debugPrint('Failed to open external link via native: $e');
     }
   }
 
@@ -221,16 +278,18 @@ class UpdateCheckerService {
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
     try {
       final installedVersion = await getInstalledVersion();
-      final request = await client.getUrl(Uri.parse(_latestReleaseApi));
+      final request = await client
+          .getUrl(Uri.parse(_latestReleaseApi))
+          .timeout(_apiRequestTimeout);
       request.headers.set('User-Agent', 'Wall-o-Pay-Android/$installedVersion');
       request.headers.set('Accept', 'application/vnd.github.v3+json');
 
-      final response = await request.close();
+      final response = await request.close().timeout(_apiRequestTimeout);
       if (response.statusCode != 200) {
         return null;
       }
 
-      final body = await response.transform(utf8.decoder).join();
+      final body = await readBoundedUtf8Body(response);
 
       final data = jsonDecode(body) as Map<String, dynamic>;
       final rawTag = (data['tag_name'] as String? ?? '').trim();

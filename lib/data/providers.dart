@@ -91,6 +91,13 @@ class HideBalanceNotifier extends Notifier<bool> {
     await prefs.setBool(_kKey, value);
     _syncToCloud();
   }
+
+  /// Reset status sensor saldo lokal saat logout / ganti akun tanpa memicu unggah ke cloud.
+  Future<void> clearLocal() async {
+    state = false;
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.remove(_kKey);
+  }
 }
 
 final hideBalanceProvider = NotifierProvider<HideBalanceNotifier, bool>(

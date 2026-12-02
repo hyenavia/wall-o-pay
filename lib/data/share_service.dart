@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'lock.dart';
 import 'receipt_ocr_service.dart';
@@ -18,6 +19,8 @@ import '../features/transactions/transaction_form.dart';
 /// Kelas penghubung penerima data Share Intent & App Shortcuts Android dengan form transaksi.
 class ShareService {
   static const _channel = MethodChannel('com.example.wall_o_pay/share');
+  static const int maxPendingQueueSize = 5;
+  static const int maxSharedTextChars = 4096;
   static final List<Map<String, dynamic>> _pendingQueue = [];
   static BuildContext? _activeContext;
   static bool _listenerRegistered = false;
@@ -88,15 +91,64 @@ class ShareService {
     }
   }
 
+  static void _deleteStagedTempIfManaged(String? path) {
+    if (path == null || path.isEmpty) return;
+    final normalized = path.replaceAll('\\', '/');
+    if (!normalized.contains('/pending_shared_receipts/')) return;
+    try {
+      final f = File(path);
+      if (f.existsSync()) f.deleteSync();
+    } catch (_) {}
+  }
+
+  /// Memindahkan file gambar hasil share yang di-stage sementara di cacheDir
+  /// ke direktori `shared_receipts` permanen HANYA setelah aplikasi terbuka (unlocked).
+  static Future<String?> _promoteStagedReceiptAfterUnlock(String imagePath) async {
+    final normalized = imagePath.replaceAll('\\', '/');
+    if (!normalized.contains('/pending_shared_receipts/')) return imagePath;
+    final src = File(imagePath);
+    if (!src.existsSync()) return null;
+    try {
+      final supportDir = await getApplicationSupportDirectory();
+      final receiptsDir = Directory('${supportDir.path}/shared_receipts');
+      if (!await receiptsDir.exists()) {
+        await receiptsDir.create(recursive: true);
+      }
+      final dest = File(
+        '${receiptsDir.path}/receipt_${DateTime.now().millisecondsSinceEpoch}.jpg',
+      );
+      await src.copy(dest.path);
+      try {
+        await src.delete();
+      } catch (_) {}
+      return dest.path;
+    } catch (_) {
+      return src.existsSync() ? src.path : null;
+    }
+  }
+
   static void _enqueue(Map<String, dynamic> map) {
-    final incomingShortcut = map['shortcutType'];
+    final sanitized = Map<String, dynamic>.from(map);
+    final rawText = sanitized['text'];
+    if (rawText is String && rawText.length > maxSharedTextChars) {
+      sanitized['text'] = rawText.substring(0, maxSharedTextChars);
+    }
+
+    final incomingShortcut = sanitized['shortcutType'];
     if (incomingShortcut != null &&
         _pendingQueue.isNotEmpty &&
         _pendingQueue.last['shortcutType'] == incomingShortcut) {
       return;
     }
-    _pendingQueue.add(map);
+    while (_pendingQueue.length >= maxPendingQueueSize) {
+      final evicted = _pendingQueue.removeAt(0);
+      _deleteStagedTempIfManaged(evicted['imagePath'] as String?);
+    }
+    _pendingQueue.add(sanitized);
   }
+
+  @visibleForTesting
+  static void enqueueForTesting(Map<String, dynamic> map) => _enqueue(map);
 
   /// Memeriksa data intent awal sebelum frame pertama di-render agar pintasan cepat
   /// dapat melewati layar splash tanpa melewati kunci PIN/biometrik.
@@ -207,7 +259,11 @@ class ShareService {
 
     String? validImagePath;
     if (imagePath != null && File(imagePath).existsSync()) {
-      validImagePath = imagePath;
+      if (Lock.instance.isLocked.value) {
+        _pendingQueue.insert(0, data);
+        return;
+      }
+      validImagePath = await _promoteStagedReceiptAfterUnlock(imagePath);
     }
 
     if (validImagePath != null && parsedAmount == null) {

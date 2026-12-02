@@ -971,7 +971,7 @@ class SettingsPage extends ConsumerWidget {
                     final url = isIndonesian
                         ? 'https://forms.gle/jzhTG5HmxA96xCsX8'
                         : 'https://forms.gle/W5MNr8eeZcmiiPbp9';
-                    UpdateCheckerService.openUrl(url);
+                    UpdateCheckerService.openExternalLink(url);
                   },
                 ),
               ],

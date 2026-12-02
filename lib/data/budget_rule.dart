@@ -269,13 +269,20 @@ class BudgetRuleNotifier extends Notifier<BudgetRuleState> {
     state = _loadFromPrefs(uid);
   }
 
-  /// Bersihkan data anggaran lokal saat logout.
+  /// Bersihkan data anggaran lokal saat logout (termasuk kunci unscoped agar tidak bocor ke akun lain).
   Future<void> clearLocal([String? uid]) async {
     final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.remove(_key(_kTotalPools, uid));
-    await prefs.remove(_key(_kCategoryBuckets, uid));
-    await prefs.remove(_key(_kCustomAllocations, uid));
-    await prefs.remove(_key(_kUpdated, uid));
+    final effectiveUid = uid ?? _uid();
+    if (effectiveUid != null) {
+      await prefs.remove('${_kTotalPools}_$effectiveUid');
+      await prefs.remove('${_kCategoryBuckets}_$effectiveUid');
+      await prefs.remove('${_kCustomAllocations}_$effectiveUid');
+      await prefs.remove('${_kUpdated}_$effectiveUid');
+    }
+    await prefs.remove(_kTotalPools);
+    await prefs.remove(_kCategoryBuckets);
+    await prefs.remove(_kCustomAllocations);
+    await prefs.remove(_kUpdated);
     state = const BudgetRuleState(
       totalPools: {},
       categoryBuckets: {},
@@ -393,41 +400,69 @@ class BudgetRuleNotifier extends Notifier<BudgetRuleState> {
     };
   }
 
-  /// Impor konfigurasi aturan anggaran dari file backup JSON.
+  static const int _maxSafeBudgetAmount = 999999999999;
+
+  /// Impor konfigurasi aturan anggaran dari file backup JSON secara non-destruktif (merge).
+  /// Tidak menimpa atau menghapus konfigurasi lokal/cloud yang sudah ada ketika entri backup kosong.
   Future<void> importConfig(Map<String, dynamic> data) async {
     final effectiveUid = _uid();
     final prefs = ref.read(sharedPreferencesProvider);
 
-    final pools = <String, int>{};
+    final pools = Map<String, int>.from(state.totalPools);
+    var mergedAny = false;
     if (data['totalPools'] is Map) {
       for (final e in (data['totalPools'] as Map).entries) {
-        if (e.value is num) pools[e.key.toString()] = (e.value as num).toInt();
-      }
-    }
-
-    final buckets = <String, BudgetBucket>{};
-    if (data['categoryBuckets'] is Map) {
-      for (final e in (data['categoryBuckets'] as Map).entries) {
-        final bucket = BudgetBucket.values.firstWhere(
-          (b) => b.name == e.value,
-          orElse: () => BudgetBucket.wants,
-        );
-        buckets[e.key.toString()] = bucket;
-      }
-    }
-
-    final customAlloc = <String, Map<String, int>>{};
-    if (data['customAllocations'] is Map) {
-      for (final e in (data['customAllocations'] as Map).entries) {
-        if (e.value is Map) {
-          final inner = <String, int>{};
-          for (final sub in (e.value as Map).entries) {
-            if (sub.value is num) inner[sub.key.toString()] = (sub.value as num).toInt();
+        if (e.value is num) {
+          final val = (e.value as num).toInt();
+          if (val >= 0 && val <= _maxSafeBudgetAmount) {
+            pools[e.key.toString()] = val;
+            mergedAny = true;
           }
-          customAlloc[e.key.toString()] = inner;
         }
       }
     }
+
+    final buckets = Map<String, BudgetBucket>.from(state.categoryBuckets);
+    if (data['categoryBuckets'] is Map) {
+      for (final e in (data['categoryBuckets'] as Map).entries) {
+        if (e.value is! String) continue;
+        final matched = BudgetBucket.values.where((b) => b.name == e.value);
+        if (matched.isNotEmpty) {
+          buckets[e.key.toString()] = matched.first;
+          mergedAny = true;
+        }
+      }
+    }
+
+    final customAlloc = <String, Map<String, int>>{
+      for (final entry in state.customAllocations.entries)
+        entry.key: Map<String, int>.from(entry.value),
+    };
+    if (data['customAllocations'] is Map) {
+      for (final e in (data['customAllocations'] as Map).entries) {
+        if (e.value is Map) {
+          final inner = Map<String, int>.from(
+            customAlloc[e.key.toString()] ?? const {},
+          );
+          var innerMerged = false;
+          for (final sub in (e.value as Map).entries) {
+            if (sub.value is num) {
+              final val = (sub.value as num).toInt();
+              if (val >= 0 && val <= _maxSafeBudgetAmount) {
+                inner[sub.key.toString()] = val;
+                innerMerged = true;
+              }
+            }
+          }
+          if (innerMerged) {
+            customAlloc[e.key.toString()] = inner;
+            mergedAny = true;
+          }
+        }
+      }
+    }
+
+    if (!mergedAny) return;
 
     state = BudgetRuleState(
       totalPools: pools,
@@ -440,17 +475,17 @@ class BudgetRuleNotifier extends Notifier<BudgetRuleState> {
     final bucketsJson = jsonEncode(buckets.map((k, v) => MapEntry(k, v.name)));
     final allocJson = jsonEncode(customAlloc);
 
-    await prefs.setString(_kTotalPools, poolsJson);
-    await prefs.setString(_kCategoryBuckets, bucketsJson);
-    await prefs.setString(_kCustomAllocations, allocJson);
-    await prefs.setInt(_kUpdated, now);
-
     if (effectiveUid != null) {
       await prefs.setString(_key(_kTotalPools, effectiveUid), poolsJson);
       await prefs.setString(_key(_kCategoryBuckets, effectiveUid), bucketsJson);
       await prefs.setString(_key(_kCustomAllocations, effectiveUid), allocJson);
       await prefs.setInt(_key(_kUpdated, effectiveUid), now);
       uploadToCloud(effectiveUid);
+    } else {
+      await prefs.setString(_kTotalPools, poolsJson);
+      await prefs.setString(_kCategoryBuckets, bucketsJson);
+      await prefs.setString(_kCustomAllocations, allocJson);
+      await prefs.setInt(_kUpdated, now);
     }
   }
 

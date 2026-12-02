@@ -46,17 +46,57 @@ class ReleaseEntry {
 class AppChangelog {
   static const List<ReleaseEntry> releases = [
     ReleaseEntry(
-      version: '3.10.3',
+      version: '3.10.4',
       dateEn: 'December 2, 2026',
       dateId: '2 Desember 2026',
       isCurrent: true,
       changes: [
         ChangeItem(
-          type: ChangeType.added,
+          type: ChangeType.fixed,
           textEn:
-              'Added a lightweight, theme-aware Sunset Bloom sweep transition right after Splash Screen that seamlessly bridges into PIN Lock, Onboarding, Auth, or Home without blocking touch input.',
+              'Hardened CI/CD release pipeline (main-only trigger, separated least-privilege build & publish jobs, SHA-pinned GitHub Actions, always-run keystore cleanup, and SHA256SUMS verification), fixed GitHub & Feedback links via a dedicated HTTPS allowlist, and capped Update Checker API response size/timeout.',
           textId:
-              'Menambahkan transisi sapuan cahaya Sunset Bloom yang ringan dan adaptif tema tepat setelah Splash Screen, menyambung mulus ke layar PIN, Onboarding, Login, maupun Beranda tanpa menghalangi sentuhan.',
+              'Memperketat pipeline rilis CI/CD (pemicu khusus main, pemisahan job build & publish least-privilege, pin commit SHA GitHub Actions, pembersihan keystore otomatis, serta verifikasi SHA256SUMS), memperbaiki tautan GitHub & Masukan melalui allowlist HTTPS terpisah, dan membatasi ukuran/timeout respons Update Checker.',
+        ),
+        ChangeItem(
+          type: ChangeType.fixed,
+          textEn:
+              'Hardened Android Share Intent IPC (off-UI-thread copy with timeout, self-URI rejection, image magic-byte check, bounded pre-unlock staging, HTTPS-only URL launch), eliminated TransactionParser ReDoS, and added atomic pre-validated JSON backup import with non-destructive budget config merge and safe date/time clamping.',
+          textId:
+              'Memperketat keamanan Android Share Intent IPC (salin gambar di luar UI thread dengan timeout, blokir self-URI & validasi magic-byte gambar, antrean & staging terbatas sebelum unlock, URL khusus HTTPS), menghilangkan ReDoS pada TransactionParser, serta menambahkan validasi atomik impor backup JSON, merge konfigurasi anggaran non-destruktif, dan penjagaan batas tanggal/waktu.',
+        ),
+        ChangeItem(
+          type: ChangeType.fixed,
+          textEn: 'Hardened authentication & Firestore security: switched login and password reset to email-only (closing public /usernames lookup and binding /users/{uid}.email to Firebase Auth token), added atomic sign-up rollback with sync gating, and made account deletion fail-closed when cloud wipe fails.',
+          textId: 'Memperketat keamanan autentikasi & Firestore: beralih ke login & reset sandi khusus email (menutup akses publik /usernames dan mengikat email /users/{uid} ke token Firebase Auth), menambahkan rollback pendaftaran atomik dengan penjagaan sync, serta membuat hapus akun fail-closed bila pembersihan cloud gagal.',
+        ),
+        ChangeItem(
+          type: ChangeType.fixed,
+          textEn: 'Hardened App Lock and multi-account privacy: fail-closed Forgot-PIN with explicit post-login confirmation, monotonic auto-lock & lockout timers, complete logout/account-switch cleanup, persistent Guest merge choice, Android 12+ device-transfer exclusion, and redacted budget alert notifications.',
+          textId: 'Memperketat keamanan App Lock & privasi multi-akun: pemulihan Lupa PIN fail-closed dengan konfirmasi eksplisit pasca-login, timer auto-lock & lockout monotonik tahan manipulasi jam OS, pembersihan total saat logout/ganti akun, persistensi pilihan data Tamu, perlindungan transfer perangkat Android 12+, serta redaksi notifikasi anggaran.',
+        ),
+        ChangeItem(
+          type: ChangeType.fixed,
+          textEn: 'Rolled back the post-splash Sunset Bloom overlay so LockGate never remounts and biometric fingerprint unlock prompts cleanly once.',
+          textId: 'Melakukan rollback overlay Sunset Bloom pasca-Splash agar LockGate tidak ter-remount dan verifikasi sidik jari kembali cukup 1 kali.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Switched scrolling glass cards and dock to a pre-blurred coastal bokeh canvas + acrylic glass surfaces (zero real-time scroll blur), removed SliverList.builder scroll stagger on Transactions, and tightened StaggeredFadeSlide to 220ms for smoother 60/120fps interactions.',
+          textId: 'Mengganti blur real-time pada kartu scroll & dock ke kanvas bokeh pre-blurred + kaca akrilik (nol beban blur saat scroll), menghapus stagger pada daftar scroll Transaksi, serta mempercepat StaggeredFadeSlide ke 220ms agar interaksi jauh lebih mulus 60/120fps.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.10.3',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn: 'Added a lightweight, theme-aware Sunset Bloom sweep transition right after Splash Screen that seamlessly bridges into PIN Lock, Onboarding, Auth, or Home without blocking touch input.',
+          textId: 'Menambahkan transisi sapuan cahaya Sunset Bloom yang ringan dan adaptif tema tepat setelah Splash Screen, menyambung mulus ke layar PIN, Onboarding, Login, maupun Beranda tanpa menghalangi sentuhan.',
         ),
       ],
     ),

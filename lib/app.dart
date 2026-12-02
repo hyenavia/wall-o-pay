@@ -20,9 +20,11 @@ import 'core/widgets.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'data/auth_service.dart';
 import 'data/cloud.dart';
 import 'data/cloud_sync.dart';
 import 'data/feature_prefs.dart';
+import 'data/lock.dart';
 import 'data/module_prefs.dart';
 import 'data/notifications.dart';
 import 'data/prefs.dart';
@@ -66,8 +68,7 @@ class WallOPayApp extends ConsumerWidget {
   }
 }
 
-/// Menampilkan layar splash bertema Vice City, diikuti sapuan cahaya Sunset Bloom
-/// saat masuk ke gerbang autentikasi / kunci PIN / beranda.
+/// Menampilkan layar splash bertema Vice City, lalu lanjut ke gerbang autentikasi.
 class _Root extends StatefulWidget {
   const _Root();
 
@@ -75,204 +76,45 @@ class _Root extends StatefulWidget {
   State<_Root> createState() => _RootState();
 }
 
-class _RootState extends State<_Root> with SingleTickerProviderStateMixin {
+class _RootState extends State<_Root> {
   bool _ready = ShareService.hasPendingShortcut;
-  bool _bloomTriggered = ShareService.hasPendingShortcut;
-  bool _bloomDone = ShareService.hasPendingShortcut;
-  late final AnimationController _bloomController = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 780),
-  );
   Timer? _fallbackTimer;
 
   @override
   void initState() {
     super.initState();
-    _bloomController.addListener(_handleBloomTick);
-    _bloomController.addStatusListener(_handleBloomStatus);
     if (!_ready) {
       // Fallback pengaman agar aplikasi selalu lanjut jika terjadi interupsi lifecycle
-      _fallbackTimer = Timer(
-        const Duration(milliseconds: 2200),
-        _triggerBloomTransition,
-      );
-    }
-  }
-
-  void _handleBloomTick() {
-    if (!_ready && _bloomController.value >= 0.34 && mounted) {
-      setState(() => _ready = true);
-    }
-  }
-
-  void _handleBloomStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed && mounted) {
-      setState(() {
-        _ready = true;
-        _bloomDone = true;
+      _fallbackTimer = Timer(const Duration(milliseconds: 2200), () {
+        if (mounted && !_ready) setState(() => _ready = true);
       });
     }
-  }
-
-  void _triggerBloomTransition() {
-    if (!mounted || _bloomTriggered) return;
-    _bloomTriggered = true;
-    _fallbackTimer?.cancel();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      setState(() {
-        _ready = true;
-        _bloomDone = true;
-      });
-      return;
-    }
-    setState(() {});
-    _bloomController.forward(from: 0.0);
   }
 
   @override
   void dispose() {
     _fallbackTimer?.cancel();
-    _bloomController.removeListener(_handleBloomTick);
-    _bloomController.removeStatusListener(_handleBloomStatus);
-    _bloomController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final content = _ready
-        ? const AuthGate(key: ValueKey('gate'))
-        : SplashPage(
-            key: const ValueKey('splash'),
-            onFinish: _triggerBloomTransition,
-          );
-
-    if (!_bloomTriggered || _bloomDone) {
-      return content;
-    }
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        content,
-        Positioned.fill(
-          child: IgnorePointer(
-            child: RepaintBoundary(
-              child: CustomPaint(
-                painter: _SunsetBloomPainter(
-                  animation: _bloomController,
-                  colors: context.themeColors,
-                ),
-              ),
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: _ready
+          ? const AuthGate(key: ValueKey('gate'))
+          : SplashPage(
+              key: const ValueKey('splash'),
+              onFinish: () {
+                if (mounted && !_ready) {
+                  setState(() => _ready = true);
+                }
+              },
             ),
-          ),
-        ),
-      ],
     );
   }
-}
-
-/// Painter sapuan cahaya lembut (*Sunset Bloom*) adaptif tema setelah Splash Screen.
-/// Menggunakan [RadialGradient] & [LinearGradient] murni tanpa [BackdropFilter]
-/// agar tetap mulus 60/120fps di perangkat Android.
-class _SunsetBloomPainter extends CustomPainter {
-  _SunsetBloomPainter({required this.animation, required this.colors})
-    : super(repaint: animation);
-
-  final Animation<double> animation;
-  final AppThemeColors colors;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = animation.value.clamp(0.0, 1.0);
-    if (p <= 0.0 || p >= 1.0 || size.isEmpty) return;
-
-    const peak = 0.34;
-    final strength = p <= peak
-        ? Curves.easeInOutCubic.transform((p / peak).clamp(0.0, 1.0))
-        : 1.0 -
-              Curves.easeOutCubic.transform(
-                ((p - peak) / (1.0 - peak)).clamp(0.0, 1.0),
-              );
-    if (strength <= 0.002) return;
-
-    final rect = Offset.zero & size;
-    final maxDim = math.max(size.width, size.height);
-    final isDark = colors.isDark;
-
-    // 1. Lapisan tirai cahaya penuh agar pertukaran Splash -> Gate mulus tanpa kedip.
-    final veilPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: isDark
-            ? [
-                AppColors.midnightNavy.withValues(alpha: strength * 0.94),
-                AppColors.deepNavy.withValues(alpha: strength * 0.96),
-                AppColors.sunsetMagenta.withValues(alpha: strength * 0.42),
-              ]
-            : [
-                AppColors.softWhite.withValues(alpha: strength * 0.94),
-                colors.bg.withValues(alpha: strength * 0.96),
-                AppColors.sunsetOrange.withValues(alpha: strength * 0.32),
-              ],
-      ).createShader(rect);
-    canvas.drawRect(rect, veilPaint);
-
-    // 2. Sapuan utama Sunset / Daylight Bloom yang mekar naik dari tengah-bawah.
-    final bloomCenter = Offset(
-      size.width * 0.5,
-      size.height * (0.64 - 0.28 * Curves.easeOutCubic.transform(p)),
-    );
-    final bloomRadius =
-        maxDim * (0.36 + 0.98 * Curves.easeOutCubic.transform(p));
-    final bloomRect = Rect.fromCircle(center: bloomCenter, radius: bloomRadius);
-    final bloomPaint = Paint()
-      ..shader = RadialGradient(
-        stops: const [0.0, 0.36, 0.72, 1.0],
-        colors: isDark
-            ? [
-                AppColors.goldenYellow.withValues(alpha: strength * 0.72),
-                AppColors.sunsetOrange.withValues(alpha: strength * 0.58),
-                AppColors.sunsetMagenta.withValues(alpha: strength * 0.42),
-                AppColors.neonPurple.withValues(alpha: 0.0),
-              ]
-            : [
-                AppColors.softWhite.withValues(alpha: strength * 0.88),
-                AppColors.goldenYellow.withValues(alpha: strength * 0.52),
-                AppColors.sunsetOrange.withValues(alpha: strength * 0.36),
-                colors.primary.withValues(alpha: 0.0),
-              ],
-      ).createShader(bloomRect);
-    canvas.drawCircle(bloomCenter, bloomRadius, bloomPaint);
-
-    // 3. Aksen aura pesisir sekunder (Neon Cyan di Dark / Primary tint di Light).
-    final accentCenter = Offset(
-      size.width * (0.82 - 0.16 * p),
-      size.height * (0.22 + 0.14 * p),
-    );
-    final accentRadius = maxDim * (0.42 + 0.38 * p);
-    final accentRect = Rect.fromCircle(
-      center: accentCenter,
-      radius: accentRadius,
-    );
-    final accentPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          (isDark ? AppColors.neonCyan : colors.accentSecondary).withValues(
-            alpha: strength * (isDark ? 0.30 : 0.22),
-          ),
-          (isDark ? AppColors.neonCyan : colors.accentSecondary).withValues(
-            alpha: 0.0,
-          ),
-        ],
-      ).createShader(accentRect);
-    canvas.drawCircle(accentCenter, accentRadius, accentPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _SunsetBloomPainter oldDelegate) =>
-      oldDelegate.animation != animation || oldDelegate.colors != colors;
 }
 
 /// Aplikasi bisa dipakai setelah login/daftar atau melalui Mode Tamu (offline).
@@ -295,34 +137,39 @@ class AuthGate extends ConsumerWidget {
     }
 
     final auth = ref.watch(authStateProvider);
-    return auth.when(
-      loading: () => skip
-          ? const LockGate(
-              key: ValueKey('guest'),
-              child: OnboardingGate(child: HomeShell()),
-            )
-          : const _AuthLoadingScreen(),
-      error: (e, _) => skip
-          ? const LockGate(
-              key: ValueKey('guest'),
-              child: OnboardingGate(child: HomeShell()),
-            )
-          : const AuthPage(),
-      data: (user) {
-        if (user != null) {
-          return LockGate(
-            key: ValueKey(user.uid),
-            uid: user.uid,
-            child: const OnboardingGate(child: HomeShell()),
-          );
-        }
-        if (skip) {
-          return const LockGate(
-            key: ValueKey('guest'),
-            child: OnboardingGate(child: HomeShell()),
-          );
-        }
-        return const AuthPage();
+    return ValueListenableBuilder<bool>(
+      valueListenable: AuthService.signUpInProgress,
+      builder: (context, signingUp, _) {
+        return auth.when(
+          loading: () => skip
+              ? const LockGate(
+                  key: ValueKey('guest'),
+                  child: OnboardingGate(child: HomeShell()),
+                )
+              : const _AuthLoadingScreen(),
+          error: (e, _) => skip
+              ? const LockGate(
+                  key: ValueKey('guest'),
+                  child: OnboardingGate(child: HomeShell()),
+                )
+              : const AuthPage(),
+          data: (user) {
+            if (user != null && !signingUp) {
+              return LockGate(
+                key: ValueKey(user.uid),
+                uid: user.uid,
+                child: const OnboardingGate(child: HomeShell()),
+              );
+            }
+            if (skip) {
+              return const LockGate(
+                key: ValueKey('guest'),
+                child: OnboardingGate(child: HomeShell()),
+              );
+            }
+            return const AuthPage();
+          },
+        );
       },
     );
   }
@@ -350,10 +197,14 @@ class _HomeShellState extends ConsumerState<HomeShell>
     InsightsPage(),
   ];
 
+  bool _showingPinResetDialog = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    Lock.instance.pendingPinResetConfirmationUid.addListener(_maybeShowPinResetConfirmation);
+    AuthService.signUpInProgress.addListener(_onSignUpProgressChanged);
     ShareService.initialize(context, ref);
     RecurringService.checkAndGenerateDue(ref.read(databaseProvider));
     checkDebtDueReminders(ref.read(databaseProvider));
@@ -362,14 +213,63 @@ class _HomeShellState extends ConsumerState<HomeShell>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       final user = ref.read(currentUserProvider);
-      if (user != null) {
+      if (user != null && !AuthService.signUpInProgress.value) {
         await ref.read(autoSyncServiceProvider).startSync(user.uid);
+        _maybeShowPinResetConfirmation();
       }
     });
     Future.delayed(const Duration(milliseconds: 1500), () async {
       if (!mounted) return;
       await UpdateCheckerService.checkAndNotify(ref, context: context);
     });
+  }
+
+  Future<void> _maybeShowPinResetConfirmation() async {
+    if (!mounted || _showingPinResetDialog) return;
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+    if (Lock.instance.pendingPinResetConfirmationUid.value != user.uid) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (!Lock.hasValidPendingPinReset(prefs, user.uid)) {
+      await Lock.clearPendingPinReset(prefs, user.uid);
+      await Lock.instance.syncWithCloud(user.uid);
+      return;
+    }
+
+    _showingPinResetDialog = true;
+    try {
+      final disablePin = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => AlertDialog(
+          title: Text(ctx.tr('Reset App PIN?')),
+          content: Text(ctx.tr(
+            'A "Forgot PIN" reset was requested on this device before login. Do you want to disable your App PIN across your synced devices, or keep your existing PIN?',
+          )),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(ctx.tr('Keep PIN')),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: ctx.themeColors.expense,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(ctx.tr('Disable PIN')),
+            ),
+          ],
+        ),
+      );
+      await Lock.clearPendingPinReset(prefs, user.uid);
+      if (disablePin == true) {
+        await Lock.instance.disable();
+      } else {
+        await Lock.instance.syncWithCloud(user.uid);
+      }
+    } finally {
+      _showingPinResetDialog = false;
+    }
   }
 
   void _checkRecapNotification() {
@@ -387,6 +287,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (Lock.instance.isLocked.value) return;
     if (state == AppLifecycleState.resumed) {
       UpdateCheckerService.checkAndNotify(ref, context: context);
       RecurringService.checkAndGenerateDue(ref.read(databaseProvider));
@@ -401,8 +302,18 @@ class _HomeShellState extends ConsumerState<HomeShell>
     }
   }
 
+  void _onSignUpProgressChanged() {
+    if (!mounted || AuthService.signUpInProgress.value) return;
+    final user = ref.read(currentUserProvider);
+    if (user != null) {
+      unawaited(ref.read(autoSyncServiceProvider).startSync(user.uid));
+    }
+  }
+
   @override
   void dispose() {
+    Lock.instance.pendingPinResetConfirmationUid.removeListener(_maybeShowPinResetConfirmation);
+    AuthService.signUpInProgress.removeListener(_onSignUpProgressChanged);
     ShareService.detachContext(context);
     UpdateCheckerService.cancelPendingPrompt();
     WidgetsBinding.instance.removeObserver(this);
@@ -413,9 +324,10 @@ class _HomeShellState extends ConsumerState<HomeShell>
   Widget build(BuildContext context) {
     ref.listen<User?>(currentUserProvider, (previous, next) {
       if (next != null) {
+        if (AuthService.signUpInProgress.value) return;
         unawaited(ref.read(autoSyncServiceProvider).startSync(next.uid));
       } else {
-        ref.read(autoSyncServiceProvider).stopSync();
+        unawaited(ref.read(autoSyncServiceProvider).stopSync());
       }
     });
 
@@ -884,217 +796,198 @@ class _HomeShellState extends ConsumerState<HomeShell>
                               ),
                               child: ClipRRect(
                                 borderRadius: railBorderRadius,
-                                child: BackdropFilter.grouped(
-                                  filter: ImageFilter.blur(
-                                    sigmaX: 12,
-                                    sigmaY: 12,
-                                    tileMode: TileMode.clamp,
+                                child: CustomPaint(
+                                  foregroundPainter: GlassRimBorderPainter(
+                                    radius: railRadius,
+                                    isDark: colors.isDark,
+                                    featured: true,
+                                    strokeWidth: 1.2,
+                                    accentColor: colors.primary,
                                   ),
-                                  child: CustomPaint(
-                                    foregroundPainter: GlassRimBorderPainter(
-                                      radius: railRadius,
-                                      isDark: colors.isDark,
-                                      featured: true,
-                                      strokeWidth: 1.2,
-                                      accentColor: colors.primary,
-                                    ),
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        borderRadius: railBorderRadius,
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: colors.isDark
-                                              ? const [
-                                                  Color(0x68240E42),
-                                                  Color(0x52120726),
-                                                ]
-                                              : const [
-                                                  Color(0xC4F7F4FC),
-                                                  Color(0xA6EBE4F7),
-                                                ],
-                                        ),
-                                      ),
-                                      child: SingleChildScrollView(
-                                        child: SizedBox(
-                                          height: math.max(
-                                            constraints.maxHeight,
-                                            380.0,
-                                          ),
-                                          child: NavigationRail(
-                                            extended: effectiveExtended,
-                                            backgroundColor: Colors.transparent,
-                                            indicatorColor: colors.isDark
-                                                ? AppColors.goldenYellow
-                                                      .withValues(alpha: 0.22)
-                                                : colors.primary.withValues(
-                                                    alpha: 0.16,
-                                                  ),
-                                            indicatorShape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                              side: BorderSide(
-                                                color:
-                                                    (colors.isDark
-                                                            ? AppColors
-                                                                  .goldenYellow
-                                                            : colors.primary)
-                                                        .withValues(
-                                                          alpha: 0.35,
-                                                        ),
-                                                width: 1.0,
-                                              ),
-                                            ),
-                                            labelType: effectiveExtended
-                                                ? NavigationRailLabelType.none
-                                                : NavigationRailLabelType.all,
-                                            selectedLabelTextStyle: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                              color: colors.isDark
-                                                  ? AppColors.goldenYellow
-                                                  : colors.primary,
-                                            ),
-                                            unselectedLabelTextStyle: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                              color: colors.isDark
-                                                  ? AppColors.mutedBlueGray
-                                                        .withValues(alpha: 0.84)
-                                                  : colors.textMuted,
-                                            ),
-                                            leading: Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const SizedBox(height: 6),
-                                                IconButton(
-                                                  tooltip: context.tr(
-                                                    'Toggle sidebar',
-                                                  ),
-                                                  visualDensity:
-                                                      VisualDensity.compact,
-                                                  icon: Container(
-                                                    width: 30,
-                                                    height: 30,
-                                                    decoration: BoxDecoration(
-                                                      shape: BoxShape.circle,
-                                                      color:
-                                                          colors.glassSurface,
-                                                      border: Border.all(
-                                                        color:
-                                                            colors.glassBorder,
-                                                      ),
-                                                    ),
-                                                    child: Icon(
-                                                      effectiveExtended
-                                                          ? Icons
-                                                                .chevron_left_rounded
-                                                          : Icons
-                                                                .chevron_right_rounded,
-                                                      size: 18,
-                                                      color: colors.textPrimary,
-                                                    ),
-                                                  ),
-                                                  onPressed: () => setState(
-                                                    () =>
-                                                        _railExtendedOverride =
-                                                            !effectiveExtended,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 8),
-                                                buildFab(
-                                                  size: 54,
-                                                  showLabel: false,
-                                                ),
-                                                const SizedBox(height: 12),
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: railBorderRadius,
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: colors.isDark
+                                            ? const [
+                                                Color(0xC8240E42),
+                                                Color(0xB8120726),
+                                              ]
+                                            : const [
+                                                Color(0xE8F7F4FC),
+                                                Color(0xD8EBE4F7),
                                               ],
+                                      ),
+                                    ),
+                                    child: SingleChildScrollView(
+                                      child: SizedBox(
+                                        height: math.max(
+                                          constraints.maxHeight,
+                                          380.0,
+                                        ),
+                                        child: NavigationRail(
+                                          extended: effectiveExtended,
+                                          backgroundColor: Colors.transparent,
+                                          indicatorColor: colors.isDark
+                                              ? AppColors.goldenYellow
+                                                    .withValues(alpha: 0.22)
+                                              : colors.primary.withValues(
+                                                  alpha: 0.16,
+                                                ),
+                                          indicatorShape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              16,
                                             ),
-                                            trailing: Expanded(
-                                              child: Align(
-                                                alignment:
-                                                    Alignment.bottomCenter,
-                                                child: Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                        bottom: 10,
-                                                      ),
-                                                  child: IconButton(
-                                                    tooltip: context.tr(
-                                                      'Theme',
-                                                    ),
-                                                    onPressed: () {
-                                                      final nextMode =
-                                                          colors.isDark
-                                                          ? ThemeMode.light
-                                                          : ThemeMode.dark;
-                                                      ref
-                                                          .read(
-                                                            appPrefsProvider
-                                                                .notifier,
-                                                          )
-                                                          .setThemeMode(
-                                                            nextMode,
-                                                          );
-                                                    },
-                                                    icon: AppDuotoneIcon(
-                                                      colors.isDark
-                                                          ? PhosphorIconsDuotone
-                                                                .sun
-                                                          : PhosphorIconsDuotone
-                                                                .moonStars,
-                                                      size: 20,
-                                                      color: colors.textMuted,
+                                            side: BorderSide(
+                                              color:
+                                                  (colors.isDark
+                                                          ? AppColors
+                                                                .goldenYellow
+                                                          : colors.primary)
+                                                      .withValues(alpha: 0.35),
+                                              width: 1.0,
+                                            ),
+                                          ),
+                                          labelType: effectiveExtended
+                                              ? NavigationRailLabelType.none
+                                              : NavigationRailLabelType.all,
+                                          selectedLabelTextStyle: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.isDark
+                                                ? AppColors.goldenYellow
+                                                : colors.primary,
+                                          ),
+                                          unselectedLabelTextStyle: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: colors.isDark
+                                                ? AppColors.mutedBlueGray
+                                                      .withValues(alpha: 0.84)
+                                                : colors.textMuted,
+                                          ),
+                                          leading: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const SizedBox(height: 6),
+                                              IconButton(
+                                                tooltip: context.tr(
+                                                  'Toggle sidebar',
+                                                ),
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                icon: Container(
+                                                  width: 30,
+                                                  height: 30,
+                                                  decoration: BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    color: colors.glassSurface,
+                                                    border: Border.all(
+                                                      color: colors.glassBorder,
                                                     ),
                                                   ),
+                                                  child: Icon(
+                                                    effectiveExtended
+                                                        ? Icons
+                                                              .chevron_left_rounded
+                                                        : Icons
+                                                              .chevron_right_rounded,
+                                                    size: 18,
+                                                    color: colors.textPrimary,
+                                                  ),
+                                                ),
+                                                onPressed: () => setState(
+                                                  () => _railExtendedOverride =
+                                                      !effectiveExtended,
                                                 ),
                                               ),
-                                            ),
-                                            selectedIndex: railSelectedIndex,
-                                            onDestinationSelected: (railIdx) =>
-                                                notifier.set(tabs[railIdx].$1),
-                                            destinations: [
-                                              for (final t in tabs)
-                                                NavigationRailDestination(
-                                                  icon: PhosphorDuotoneIcon(
-                                                    t.$2,
-                                                    size: 24,
-                                                    color: colors.isDark
-                                                        ? AppColors
-                                                              .mutedBlueGray
-                                                              .withValues(
-                                                                alpha: 0.84,
-                                                              )
-                                                        : colors.textMuted,
-                                                    secondaryColor:
-                                                        (colors.isDark
-                                                                ? AppColors
-                                                                      .mutedBlueGray
-                                                                : colors
-                                                                      .textMuted)
-                                                            .withValues(
-                                                              alpha: 0.14,
-                                                            ),
-                                                  ),
-                                                  selectedIcon: PhosphorDuotoneIcon(
-                                                    t.$2,
-                                                    size: 24,
-                                                    color: colors.isDark
-                                                        ? AppColors.goldenYellow
-                                                        : colors.primary,
-                                                    secondaryColor:
-                                                        (colors.isDark
-                                                                ? AppColors
-                                                                      .goldenYellow
-                                                                : colors
-                                                                      .primary)
-                                                            .withValues(
-                                                              alpha: 0.30,
-                                                            ),
-                                                  ),
-                                                  label: Text(t.$3),
-                                                ),
+                                              const SizedBox(height: 8),
+                                              buildFab(
+                                                size: 54,
+                                                showLabel: false,
+                                              ),
+                                              const SizedBox(height: 12),
                                             ],
                                           ),
+                                          trailing: Expanded(
+                                            child: Align(
+                                              alignment: Alignment.bottomCenter,
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 10,
+                                                ),
+                                                child: IconButton(
+                                                  tooltip: context.tr('Theme'),
+                                                  onPressed: () {
+                                                    final nextMode =
+                                                        colors.isDark
+                                                        ? ThemeMode.light
+                                                        : ThemeMode.dark;
+                                                    ref
+                                                        .read(
+                                                          appPrefsProvider
+                                                              .notifier,
+                                                        )
+                                                        .setThemeMode(nextMode);
+                                                  },
+                                                  icon: AppDuotoneIcon(
+                                                    colors.isDark
+                                                        ? PhosphorIconsDuotone
+                                                              .sun
+                                                        : PhosphorIconsDuotone
+                                                              .moonStars,
+                                                    size: 20,
+                                                    color: colors.textMuted,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          selectedIndex: railSelectedIndex,
+                                          onDestinationSelected: (railIdx) =>
+                                              notifier.set(tabs[railIdx].$1),
+                                          destinations: [
+                                            for (final t in tabs)
+                                              NavigationRailDestination(
+                                                icon: PhosphorDuotoneIcon(
+                                                  t.$2,
+                                                  size: 24,
+                                                  color: colors.isDark
+                                                      ? AppColors.mutedBlueGray
+                                                            .withValues(
+                                                              alpha: 0.84,
+                                                            )
+                                                      : colors.textMuted,
+                                                  secondaryColor:
+                                                      (colors.isDark
+                                                              ? AppColors
+                                                                    .mutedBlueGray
+                                                              : colors
+                                                                    .textMuted)
+                                                          .withValues(
+                                                            alpha: 0.14,
+                                                          ),
+                                                ),
+                                                selectedIcon: PhosphorDuotoneIcon(
+                                                  t.$2,
+                                                  size: 24,
+                                                  color: colors.isDark
+                                                      ? AppColors.goldenYellow
+                                                      : colors.primary,
+                                                  secondaryColor:
+                                                      (colors.isDark
+                                                              ? AppColors
+                                                                    .goldenYellow
+                                                              : colors.primary)
+                                                          .withValues(
+                                                            alpha: 0.30,
+                                                          ),
+                                                ),
+                                                label: Text(t.$3),
+                                              ),
+                                          ],
                                         ),
                                       ),
                                     ),
@@ -1145,60 +1038,50 @@ class _HomeShellState extends ConsumerState<HomeShell>
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(28),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(
-                        sigmaX: 14,
-                        sigmaY: 14,
-                        tileMode: TileMode.clamp,
+                    child: CustomPaint(
+                      foregroundPainter: GlassRimBorderPainter(
+                        radius: 28,
+                        isDark: colors.isDark,
+                        featured: true,
+                        strokeWidth: 1.2,
+                        accentColor: colors.primary,
                       ),
-                      child: CustomPaint(
-                        foregroundPainter: GlassRimBorderPainter(
-                          radius: 28,
-                          isDark: colors.isDark,
-                          featured: true,
-                          strokeWidth: 1.2,
-                          accentColor: colors.primary,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: colors.isDark
+                                ? const [Color(0xDC200D3B), Color(0xCC120726)]
+                                : const [Color(0xECF7F4FC), Color(0xDEEBE4F7)],
+                          ),
                         ),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(28),
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: colors.isDark
-                                  ? const [Color(0x9E200D3B), Color(0x88120726)]
-                                  : const [
-                                      Color(0xCCF7F4FC),
-                                      Color(0xB8EBE4F7),
-                                    ],
+                        child: Row(
+                          children: [
+                            item(
+                              0,
+                              PhosphorIconsDuotone.house,
+                              context.tr('Home'),
                             ),
-                          ),
-                          child: Row(
-                            children: [
+                            item(
+                              1,
+                              PhosphorIconsDuotone.receipt,
+                              context.tr('Transactions'),
+                            ),
+                            const SizedBox(width: 72),
+                            if (budgetEnabled)
                               item(
-                                0,
-                                PhosphorIconsDuotone.house,
-                                context.tr('Home'),
+                                2,
+                                PhosphorIconsDuotone.chartPieSlice,
+                                context.tr('Budget'),
                               ),
-                              item(
-                                1,
-                                PhosphorIconsDuotone.receipt,
-                                context.tr('Transactions'),
-                              ),
-                              const SizedBox(width: 72),
-                              if (budgetEnabled)
-                                item(
-                                  2,
-                                  PhosphorIconsDuotone.chartPieSlice,
-                                  context.tr('Budget'),
-                                ),
-                              item(
-                                3,
-                                PhosphorIconsDuotone.chartLineUp,
-                                context.tr('Insight'),
-                              ),
-                            ],
-                          ),
+                            item(
+                              3,
+                              PhosphorIconsDuotone.chartLineUp,
+                              context.tr('Insight'),
+                            ),
+                          ],
                         ),
                       ),
                     ),

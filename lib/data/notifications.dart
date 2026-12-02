@@ -64,26 +64,36 @@ class NotificationService {
     required String categoryName,
     required int percent,
     required int notificationId,
+    bool redactSensitive = false,
   }) async {
     if (!_supported) return;
     await init();
     if (!_ready) return;
     try {
+      final shouldRedact = redactSensitive ||
+          Lock.instance.state.value.enabled ||
+          Lock.instance.state.value.privacyShield;
       final over = percent >= 100;
+      final title = shouldRedact
+          ? trG('Budget alerts')
+          : trG(
+              over
+                  ? 'Budget exceeded: {category}'
+                  : 'Budget almost used: {category}',
+              {'category': trG(categoryName)},
+            );
+      final body = shouldRedact
+          ? trG("You have a budget alert. Open Wall o' Pay to review.")
+          : trG(
+              over
+                  ? 'You have used all of your {category} budget for this period.'
+                  : 'You have used {pct}% of your {category} budget.',
+              {'category': trG(categoryName), 'pct': percent},
+            );
       await _plugin.show(
         notificationId,
-        trG(
-          over
-              ? 'Budget exceeded: {category}'
-              : 'Budget almost used: {category}',
-          {'category': trG(categoryName)},
-        ),
-        trG(
-          over
-              ? 'You have used all of your {category} budget for this period.'
-              : 'You have used {pct}% of your {category} budget.',
-          {'category': trG(categoryName), 'pct': percent},
-        ),
+        title,
+        body,
         NotificationDetails(
           android: AndroidNotificationDetails(
             'budget_alerts',
@@ -238,6 +248,45 @@ class NotificationService {
   Future<void> syncReminder({required bool enabled, required TimeOfDay time}) {
     return enabled ? scheduleDailyReminder(time) : cancelDailyReminder();
   }
+
+  /// Hapus seluruh notifikasi aktif & terjadwal di tray OS saat logout/wipe akun.
+  Future<void> cancelAll() async {
+    if (!_supported) return;
+    await init();
+    if (!_ready) return;
+    try {
+      await _plugin.cancelAll();
+    } catch (e) {
+      debugPrint('Cancel all notifications failed: $e');
+    }
+  }
+
+  /// Hapus kunci deduplikasi notifikasi lokal agar tidak bocor atau menekan alert akun berikutnya.
+  static Future<void> clearLocalNotificationState(
+    SharedPreferences prefs,
+  ) async {
+    const prefixes = [
+      'alert_',
+      'notified_debt_',
+      'notified_installment_',
+      'notified_recap_',
+      'last_recap_seen_',
+    ];
+    final keysToRemove = prefs
+        .getKeys()
+        .where((k) => prefixes.any(k.startsWith))
+        .toList();
+    for (final k in keysToRemove) {
+      await prefs.remove(k);
+    }
+  }
+}
+
+/// Menentukan apakah isi notifikasi finansial harus disamarkan.
+bool shouldRedactSensitiveNotification(SharedPreferences prefs) {
+  return (prefs.getBool('pref_hide_balance') ?? false) ||
+      Lock.instance.state.value.enabled ||
+      Lock.instance.state.value.privacyShield;
 }
 
 /// Periksa anggaran kategori setelah pengeluaran dicatat. Peringatan dikirim
@@ -277,6 +326,8 @@ Future<void> checkBudgetAfterExpense({
     }
   }
 
+  final redactSensitive = shouldRedactSensitiveNotification(prefs);
+
   if (budget > 0) {
     final spent = await db.expenseTotal(categoryId, period.start, period.end);
 
@@ -289,6 +340,7 @@ Future<void> checkBudgetAfterExpense({
         categoryName: categoryName,
         percent: level,
         notificationId: categoryId.hashCode & 0x7fffffff,
+        redactSensitive: redactSensitive,
       );
     } else if (level < last) {
       await prefs.setInt(key, level);
@@ -314,6 +366,7 @@ Future<void> checkBudgetAfterExpense({
         categoryName: 'Total Budget',
         percent: poolLevel,
         notificationId: ('pool_${period.key}').hashCode & 0x7fffffff,
+        redactSensitive: redactSensitive,
       );
     } else if (poolLevel < lastPool) {
       await prefs.setInt(poolKey, poolLevel);
