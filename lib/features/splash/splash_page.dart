@@ -1,6 +1,8 @@
-/// Layar pembuka (Splash Screen) bertema Enchanted Glasshouse untuk Wall o' Pay.
-/// Menampilkan perpaduan arsitektur rumah kaca modern, elemen kaca transparan,
-/// dedaunan botani emerald/sage, serta tunas bertumbuh di dalam lengkungan kaca.
+/// Layar pembuka (Splash Screen) responsif bertema Vice City Sunset & Daylight
+/// untuk Wall o' Pay.
+/// Menggabungkan latar artwork pesisir Vice City (portrait & landscape),
+/// lapisan glass wash & vignette berkalibrasi kontras, partikel cahaya halus,
+/// animasi intro bertahap, serta tata letak adaptif untuk layar kecil hingga tablet.
 library;
 
 import 'dart:math' as math;
@@ -12,9 +14,10 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
 
-/// Simbol kombinasi (combination logo) Wall o' Pay bertema Enchanted Glasshouse:
-/// Menampilkan lengkungan arsitektur rumah kaca modern (vaulted glasshouse arch),
-/// tunas botani bertumbuh di atas koin finansial, dan cincin orbit bercahaya.
+/// Simbol kombinasi (combination logo) Wall o' Pay dengan ambient halo glow
+/// bernuansa Vice City Sunset & Neon Cyan.
+///
+/// Nama kelas dipertahankan demi kompatibilitas dengan unit/widget test yang ada.
 class GlasshouseCombinationLogo extends StatelessWidget {
   const GlasshouseCombinationLogo({
     super.key,
@@ -39,15 +42,34 @@ class GlasshouseCombinationLogo extends StatelessWidget {
       );
     }
 
-    final imageWidget = ClipRRect(
-      borderRadius: BorderRadius.circular(size * 0.22),
-      child: Image.asset(
-        'assets/images/logo.png',
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        filterQuality: FilterQuality.high,
-        semanticLabel: "Wall o' Pay",
+    final radius = BorderRadius.circular(size * 0.22);
+    final imageWidget = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.22),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.midnightNavy.withValues(alpha: 0.42),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Image.asset(
+          'assets/images/logo.png',
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.high,
+          semanticLabel: "Wall o' Pay",
+        ),
       ),
     );
 
@@ -59,19 +81,19 @@ class GlasshouseCombinationLogo extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Ambient Halo Glow bernuansa Vice City sunset magenta & neon cyan
+          // Ambient Halo Glow bernuansa Vice City Sunset Magenta & Neon Cyan
           Container(
-            width: size * 1.15,
-            height: size * 1.15,
+            width: size * 1.18,
+            height: size * 1.18,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  AppColors.sunsetMagenta.withValues(alpha: 0.35),
-                  AppColors.neonCyan.withValues(alpha: 0.18),
+                  AppColors.sunsetMagenta.withValues(alpha: 0.38),
+                  AppColors.neonCyan.withValues(alpha: 0.20),
                   Colors.transparent,
                 ],
-                stops: const [0.0, 0.55, 1.0],
+                stops: const [0.0, 0.56, 1.0],
               ),
             ),
           ),
@@ -82,34 +104,27 @@ class GlasshouseCombinationLogo extends StatelessWidget {
   }
 }
 
-/// Painter latar belakang Enchanted Glasshouse:
-/// - Gradasi dalam Moss Shadow (#10251F) & Glasshouse Green (#23483B).
-/// - Siluet dedaunan emerald dan sage di bagian tepi.
-/// - Sinar matahari lembut (soft sunbeam rays) yang menembus panel kaca.
-/// - Refleksi kaca dan partikel cahaya halus (floating dew motes).
-class EnchantedGlasshouseBackgroundPainter extends CustomPainter {
-  EnchantedGlasshouseBackgroundPainter({
-    required this.sunbeamAnimation,
-    required this.particleAnimation,
-    this.isDark = true,
-  }) : super(repaint: Listenable.merge([sunbeamAnimation, particleAnimation]));
+/// Painter atmosfer ringan di atas artwork Vice City:
+/// - Berkas cahaya matahari lembut (soft sunbeam rays).
+/// - Partikel cahaya halus (sunset dust / coastal starlight motes).
+class _SplashAtmospherePainter extends CustomPainter {
+  _SplashAtmospherePainter({
+    required this.ambientAnimation,
+    required this.isDark,
+  }) : super(repaint: ambientAnimation);
 
-  final Animation<double> sunbeamAnimation;
-  final Animation<double> particleAnimation;
+  final Animation<double> ambientAnimation;
   final bool isDark;
 
-  // Koordinat partikel tetap agar pergerakan halus tanpa re-seed acak
   static const List<_MoteData> _motes = [
-    _MoteData(0.18, 0.28, 1.6, 0.35, 1.0),
-    _MoteData(0.82, 0.22, 2.0, 0.40, 1.2),
-    _MoteData(0.28, 0.45, 1.4, 0.25, 0.8),
-    _MoteData(0.72, 0.48, 1.8, 0.38, 1.1),
-    _MoteData(0.14, 0.65, 2.2, 0.30, 0.9),
-    _MoteData(0.85, 0.68, 1.5, 0.42, 1.3),
-    _MoteData(0.40, 0.78, 1.8, 0.28, 1.0),
-    _MoteData(0.60, 0.82, 1.4, 0.32, 0.9),
-    _MoteData(0.24, 0.15, 1.2, 0.25, 1.1),
-    _MoteData(0.76, 0.36, 1.7, 0.30, 1.0),
+    _MoteData(0.16, 0.24, 1.6, 0.34, 1.0),
+    _MoteData(0.84, 0.20, 1.9, 0.38, 1.2),
+    _MoteData(0.28, 0.44, 1.4, 0.26, 0.85),
+    _MoteData(0.74, 0.48, 1.7, 0.34, 1.1),
+    _MoteData(0.14, 0.66, 2.0, 0.28, 0.9),
+    _MoteData(0.86, 0.68, 1.5, 0.38, 1.25),
+    _MoteData(0.38, 0.78, 1.6, 0.26, 1.0),
+    _MoteData(0.62, 0.80, 1.4, 0.30, 0.95),
   ];
 
   @override
@@ -118,30 +133,10 @@ class EnchantedGlasshouseBackgroundPainter extends CustomPainter {
     final h = size.height;
     if (w <= 0 || h <= 0) return;
 
-    // 1. Kanvas Latar Belakang Gradasi Deep Navy (Sunset) / Ocean Sapphire (Daylight)
-    final bgPaint = Paint()
-      ..shader = RadialGradient(
-        center: const Alignment(0.2, -0.6),
-        radius: 1.35,
-        colors: isDark
-            ? [
-                const Color(0xFF162354),
-                const Color(0xFF0F183C),
-                AppColors.midnightNavy,
-              ]
-            : const [
-                Color(0xFF0E5EC4),
-                Color(0xFF0A4DA6),
-                Color(0xFF082E6E),
-              ],
-        stops: const [0.0, 0.42, 1.0],
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
-
-    // 2. Efek Cahaya Sunset / Daylight Menembus Cakrawala
-    final sunProgress = sunbeamAnimation.value;
-    final sunAlpha = 0.05 + 0.04 * math.sin(sunProgress * math.pi * 2);
-    final beamOffset = math.sin(sunProgress * math.pi * 2) * 14.0;
+    // 1. Berkas cahaya halus melintasi langit
+    final progress = ambientAnimation.value;
+    final sunAlpha = 0.04 + 0.03 * math.sin(progress * math.pi * 2);
+    final beamOffset = math.sin(progress * math.pi * 2) * 12.0;
 
     void drawSunbeam(double startX, double beamWidth, double angle) {
       final beamPaint = Paint()
@@ -150,16 +145,16 @@ class EnchantedGlasshouseBackgroundPainter extends CustomPainter {
           end: Alignment.bottomCenter,
           colors: isDark
               ? [
-                  AppColors.sunsetOrange.withValues(alpha: sunAlpha * 1.5),
-                  AppColors.sunsetMagenta.withValues(alpha: sunAlpha * 0.9),
+                  AppColors.sunsetOrange.withValues(alpha: sunAlpha * 1.4),
+                  AppColors.sunsetMagenta.withValues(alpha: sunAlpha * 0.8),
                   Colors.transparent,
                 ]
               : [
-                  AppColors.goldenYellow.withValues(alpha: sunAlpha * 1.8),
+                  AppColors.goldenYellow.withValues(alpha: sunAlpha * 1.6),
                   Colors.white.withValues(alpha: sunAlpha * 1.1),
                   Colors.transparent,
                 ],
-          stops: const [0.0, 0.30, 1.0],
+          stops: const [0.0, 0.32, 1.0],
         ).createShader(Rect.fromLTWH(0, 0, w, h));
 
       final path = Path()
@@ -171,134 +166,44 @@ class EnchantedGlasshouseBackgroundPainter extends CustomPainter {
       canvas.drawPath(path, beamPaint);
     }
 
-    drawSunbeam(w * 0.48, w * 0.22, 0.34);
-    drawSunbeam(w * 0.70, w * 0.18, 0.30);
-    drawSunbeam(w * 0.25, w * 0.14, 0.38);
+    drawSunbeam(w * 0.44, w * 0.22, 0.34);
+    drawSunbeam(w * 0.68, w * 0.16, 0.30);
 
-    // 3. Lengkungan Cahaya Neon Sunset (Retro Horizon Arc Waves)
-    final arcPaintCyan = Paint()
-      ..color = AppColors.neonCyan.withValues(alpha: 0.05)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-
-    final arcArch1 = Path()
-      ..moveTo(0, h * 0.18)
-      ..cubicTo(w * 0.30, h * 0.06, w * 0.70, h * 0.06, w, h * 0.18);
-    canvas.drawPath(arcArch1, arcPaintCyan);
-
-    final arcPaintMagenta = Paint()
-      ..color = AppColors.sunsetMagenta.withValues(alpha: 0.04)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-
-    final arcArch2 = Path()
-      ..moveTo(0, h * 0.32)
-      ..cubicTo(w * 0.30, h * 0.20, w * 0.70, h * 0.20, w, h * 0.32);
-    canvas.drawPath(arcArch2, arcPaintMagenta);
-
-    // 4. Siluet Pesisir Tropis Halus di Sudut Layar (Vice City Palms Silhouette)
-    _drawTropicalSilhouettes(canvas, size);
-
-    // 5. Partikel Cahaya Starlight & Sunset Dust Berpendar Halus
-    final pTime = particleAnimation.value;
+    // 2. Partikel cahaya berpendar lembut
     for (int i = 0; i < _motes.length; i++) {
       final mote = _motes[i];
-      final dyOffset = ((mote.y - pTime * 0.12 * mote.speed) % 1.0) * h;
-      final dxOffset =
-          mote.x * w + math.sin((pTime + mote.x) * math.pi * 2) * 6.0;
-      final alphaPulse =
+      final dy = ((mote.y - progress * 0.10 * mote.speed) % 1.0) * h;
+      final dx = mote.x * w + math.sin((progress + mote.x) * math.pi * 2) * 5.0;
+      final alpha =
           (mote.baseAlpha *
-                  (0.7 + 0.3 * math.sin((pTime + mote.y) * math.pi * 4)))
+                  (0.7 + 0.3 * math.sin((progress + mote.y) * math.pi * 4)))
               .clamp(0.0, 1.0);
 
-      final moteColor = (i % 3 == 0)
-          ? AppColors.sunsetMagenta
-          : (i % 3 == 1)
-          ? AppColors.goldenYellow
-          : AppColors.neonCyan;
+      final moteColor = isDark
+          ? (i % 3 == 0
+                ? AppColors.sunsetMagenta
+                : i % 3 == 1
+                ? AppColors.goldenYellow
+                : AppColors.neonCyan)
+          : (i.isEven ? Colors.white : AppColors.goldenYellow);
 
-      final motePaint = Paint()
-        ..color = moteColor.withValues(alpha: alphaPulse * 0.75)
-        ..style = PaintingStyle.fill;
-      canvas.drawCircle(Offset(dxOffset, dyOffset), mote.radius, motePaint);
-
-      // Halo pendaran lembut
-      final haloPaint = Paint()
-        ..color = Colors.white.withValues(alpha: alphaPulse * 0.35)
-        ..style = PaintingStyle.fill;
       canvas.drawCircle(
-        Offset(dxOffset, dyOffset),
-        mote.radius * 2.2,
-        haloPaint,
+        Offset(dx, dy),
+        mote.radius,
+        Paint()..color = moteColor.withValues(alpha: alpha * 0.75),
+      );
+      canvas.drawCircle(
+        Offset(dx, dy),
+        mote.radius * 2.1,
+        Paint()..color = Colors.white.withValues(alpha: alpha * 0.28),
       );
     }
   }
 
-  /// Menggambar siluet palem pesisir tropis bernuansa Vice City Sunset gelap
-  void _drawTropicalSilhouettes(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final palmColor = isDark
-        ? const Color(0xFF04081E).withValues(alpha: 0.65)
-        : const Color(0xFF041A42).withValues(alpha: 0.55);
-
-    final palmPaint = Paint()
-      ..color = palmColor
-      ..style = PaintingStyle.fill;
-
-    final trunkPaint = Paint()
-      ..color = palmColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round;
-
-    // Helper daun palem tunggal
-    void drawFrond(Offset origin, double angle, double length, double width) {
-      canvas.save();
-      canvas.translate(origin.dx, origin.dy);
-      canvas.rotate(angle);
-      final p = Path()
-        ..moveTo(0, 0)
-        ..cubicTo(
-          -width * 0.45,
-          length * 0.35,
-          -width * 0.45,
-          length * 0.75,
-          0,
-          length,
-        )
-        ..cubicTo(
-          width * 0.45,
-          length * 0.75,
-          width * 0.45,
-          length * 0.35,
-          0,
-          0,
-        )
-        ..close();
-      canvas.drawPath(p, palmPaint);
-      canvas.restore();
-    }
-
-    // A. Sudut Kanan Atas: Siluet palem pesisir halus
-    canvas.drawLine(Offset(w + 10, -5), Offset(w - 28, h * 0.12), trunkPaint);
-    drawFrond(Offset(w - 28, h * 0.12), 0.6, 36.0, 14.0);
-    drawFrond(Offset(w - 28, h * 0.12), 1.1, 32.0, 13.0);
-    drawFrond(Offset(w - 28, h * 0.12), -0.4, 30.0, 12.0);
-    drawFrond(Offset(w - 28, h * 0.12), 1.6, 28.0, 11.0);
-
-    // B. Sudut Kiri Bawah: Siluet palem pesisir kecil
-    canvas.drawLine(Offset(-8, h + 8), Offset(w * 0.10, h * 0.88), trunkPaint);
-    drawFrond(Offset(w * 0.10, h * 0.88), -0.7, 34.0, 14.0);
-    drawFrond(Offset(w * 0.10, h * 0.88), -1.2, 30.0, 12.0);
-    drawFrond(Offset(w * 0.10, h * 0.88), 0.3, 28.0, 11.0);
-  }
-
   @override
-  bool shouldRepaint(
-    covariant EnchantedGlasshouseBackgroundPainter oldDelegate,
-  ) => true;
+  bool shouldRepaint(covariant _SplashAtmospherePainter oldDelegate) =>
+      oldDelegate.isDark != isDark ||
+      oldDelegate.ambientAnimation != ambientAnimation;
 }
 
 class _MoteData {
@@ -310,12 +215,8 @@ class _MoteData {
   final double speed;
 }
 
-/// Layar pembuka (Splash Screen) utama Wall o' Pay bertema **Enchanted Glasshouse**.
-///
-/// Komposisi:
-/// - Bagian Tengah: Combination Logo (rumah kaca + tunas) & teks "Wall o' Pay" (Outfit SemiBold).
-/// - Bagian Bawah: Tagline "Grow Your Financial Habits." (DM Sans Regular) & indikator loading minimalis.
-/// - Background: Moss Shadow / Glasshouse Green dengan siluet dedaunan tepi, sinar matahari lembut, dan partikel pendaran kaca.
+/// Layar pembuka (Splash Screen) utama Wall o' Pay bertema Vice City
+/// Sunset (Dark) & Vice City Daylight (Light) dengan tata letak responsif.
 class SplashPage extends StatefulWidget {
   const SplashPage({
     super.key,
@@ -336,6 +237,7 @@ class SplashPage extends StatefulWidget {
 class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
   late final AnimationController _introController;
   late final AnimationController _ambientController;
+  late final AnimationController _loadingController;
 
   late final Animation<double> _logoFade;
   late final Animation<double> _logoScale;
@@ -346,18 +248,19 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
   late final Animation<double> _loadingFade;
 
   bool _finishDispatched = false;
+  late final bool _isTestEnvironment;
 
   @override
   void initState() {
     super.initState();
 
-    final isTestEnvironment = WidgetsBinding.instance.runtimeType
+    _isTestEnvironment = WidgetsBinding.instance.runtimeType
         .toString()
         .contains('Test');
 
     _introController = AnimationController(
       vsync: this,
-      duration: isTestEnvironment ? Duration.zero : widget.minDuration,
+      duration: _isTestEnvironment ? Duration.zero : widget.minDuration,
     );
 
     _ambientController = AnimationController(
@@ -365,47 +268,52 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
       duration: const Duration(seconds: 5),
     );
 
+    _loadingController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1350),
+    );
+
     _logoFade = CurvedAnimation(
       parent: _introController,
-      curve: const Interval(0.12, 0.65, curve: Curves.easeOut),
+      curve: const Interval(0.10, 0.62, curve: Curves.easeOut),
     );
 
     _logoScale = Tween<double>(begin: 0.90, end: 1.0).animate(
       CurvedAnimation(
         parent: _introController,
-        curve: const Interval(0.12, 0.65, curve: Curves.easeOutCubic),
+        curve: const Interval(0.10, 0.62, curve: Curves.easeOutCubic),
       ),
     );
 
     _titleFade = CurvedAnimation(
       parent: _introController,
-      curve: const Interval(0.35, 0.78, curve: Curves.easeOut),
+      curve: const Interval(0.32, 0.76, curve: Curves.easeOut),
     );
 
     _titleSlide = Tween<Offset>(begin: const Offset(0, 0.16), end: Offset.zero)
         .animate(
           CurvedAnimation(
             parent: _introController,
-            curve: const Interval(0.35, 0.78, curve: Curves.easeOutCubic),
+            curve: const Interval(0.32, 0.76, curve: Curves.easeOutCubic),
           ),
         );
 
     _taglineFade = CurvedAnimation(
       parent: _introController,
-      curve: const Interval(0.55, 0.95, curve: Curves.easeOut),
+      curve: const Interval(0.52, 0.94, curve: Curves.easeOut),
     );
 
     _taglineSlide =
         Tween<Offset>(begin: const Offset(0, 0.16), end: Offset.zero).animate(
           CurvedAnimation(
             parent: _introController,
-            curve: const Interval(0.55, 0.95, curve: Curves.easeOutCubic),
+            curve: const Interval(0.52, 0.94, curve: Curves.easeOutCubic),
           ),
         );
 
     _loadingFade = CurvedAnimation(
       parent: _introController,
-      curve: const Interval(0.65, 1.0, curve: Curves.easeIn),
+      curve: const Interval(0.62, 1.0, curve: Curves.easeIn),
     );
 
     _introController.addStatusListener((status) {
@@ -414,13 +322,15 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
       }
     });
 
-    if (isTestEnvironment) {
+    if (_isTestEnvironment) {
       _introController.value = 1.0;
       _ambientController.value = 0.5;
+      _loadingController.value = 0.5;
       _triggerFinish();
     } else {
       _introController.forward();
       _ambientController.repeat(reverse: true);
+      _loadingController.repeat(reverse: true);
     }
   }
 
@@ -436,6 +346,8 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
     if (MediaQuery.disableAnimationsOf(context)) {
       _ambientController.stop();
       _ambientController.value = 0.5;
+      _loadingController.stop();
+      _loadingController.value = 0.5;
     }
   }
 
@@ -443,14 +355,17 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
   void dispose() {
     _introController.dispose();
     _ambientController.dispose();
+    _loadingController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final navColor =
-        colors.isDark ? AppColors.midnightNavy : const Color(0xFF082E6E);
+    final navColor = colors.isDark
+        ? AppColors.midnightNavy
+        : colors.headerCanopyBottom;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -460,178 +375,362 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
       ),
       child: Scaffold(
         backgroundColor: navColor,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            // 1. Lapisan Latar Belakang Vice City Sunset / Daylight
-            Positioned.fill(
-              child: ExcludeSemantics(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: EnchantedGlasshouseBackgroundPainter(
-                      sunbeamAnimation: _ambientController,
-                      particleAnimation: _ambientController,
-                      isDark: colors.isDark,
-                    ),
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final size = Size(constraints.maxWidth, constraints.maxHeight);
+            final isLandscape = size.width > size.height;
+            final compact = size.height < 650 || size.width < 340;
+
+            final logoSize = isLandscape
+                ? (size.height * (compact ? 0.30 : 0.32)).clamp(76.0, 132.0)
+                : (math.min(size.width, size.height) *
+                          (compact ? 0.25 : 0.31))
+                      .clamp(84.0, 144.0);
+            final wordmarkHeight = isLandscape
+                ? (logoSize * 0.42).clamp(32.0, 52.0)
+                : (logoSize * 0.38).clamp(34.0, 54.0);
+            final bgAsset = isLandscape
+                ? colors.coastalBgAsset
+                : colors.verticalBgAsset;
+
+            final logoWidget = FadeTransition(
+              opacity: _logoFade,
+              child: ScaleTransition(
+                scale: _logoScale,
+                child: GlasshouseCombinationLogo(
+                  size: logoSize,
+                  showGlow: true,
+                ),
+              ),
+            );
+
+            final wordmarkWidget = FadeTransition(
+              opacity: _titleFade,
+              child: SlideTransition(
+                position: _titleSlide,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Image.asset(
+                    'assets/new_asset/custom_text/logo_wordmark_glossy_neon.png',
+                    height: wordmarkHeight,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                    semanticLabel: "Wall o' Pay",
                   ),
                 ),
               ),
-            ),
+            );
 
-            // 2. Konten Tengah & Bawah
-            SafeArea(
-              child: Column(
-                children: [
-                  const Spacer(flex: 4),
+            final taglineStyle = GoogleFonts.dmSans(
+              fontSize: compact ? 13 : 14,
+              fontWeight: FontWeight.w500,
+              letterSpacing: compact ? 0.2 : 0.35,
+              color: colors.isDark
+                  ? AppColors.softWhite.withValues(alpha: 0.92)
+                  : Colors.white.withValues(alpha: 0.96),
+              shadows: [
+                Shadow(
+                  color: navColor.withValues(alpha: 0.72),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            );
 
-                  // --- BAGIAN TENGAH: Logo Utama & Nama Aplikasi ---
-                  FadeTransition(
-                    opacity: _logoFade,
-                    child: ScaleTransition(
-                      scale: _logoScale,
-                      child: const GlasshouseCombinationLogo(
-                        size: 136,
-                        showGlow: true,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  FadeTransition(
-                    opacity: _titleFade,
-                    child: SlideTransition(
-                      position: _titleSlide,
-                      child: Image.asset(
-                        'assets/new_asset/custom_text/logo_wordmark_glossy_neon.png',
-                        height: 48,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
-                        semanticLabel: "Wall o' Pay",
-                      ),
-                    ),
-                  ),
+            final taglineWidget = Text(
+              context.tr('Grow Your Financial Habits.'),
+              textAlign: isLandscape ? TextAlign.start : TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: taglineStyle,
+            );
 
-                  const Spacer(flex: 5),
+            final loadingWidget = FadeTransition(
+              opacity: _loadingFade,
+              child: _SlidingLoadingIndicator(
+                controller: _loadingController,
+                isDark: colors.isDark,
+                width: compact ? 96 : 116,
+              ),
+            );
 
-                  // --- BAGIAN BAWAH: Tagline & Indikator Loading Minimalis ---
-                  FadeTransition(
-                    opacity: _taglineFade,
-                    child: SlideTransition(
-                      position: _taglineSlide,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                // 1. Lapisan Artwork Vice City (Portrait / Landscape) + Scrim & Atmosfer
+                Positioned.fill(
+                  child: ExcludeSemantics(
+                    child: RepaintBoundary(
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          Text(
-                            context.tr('Grow Your Financial Habits.'),
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400, // DM Sans Regular
-                              letterSpacing: 0.25,
-                              color: colors.isDark
-                                  ? AppColors.mutedBlueGray
-                                  : Colors.white.withValues(alpha: 0.85),
+                          Image.asset(
+                            bgAsset,
+                            fit: BoxFit.cover,
+                            alignment: isLandscape
+                                ? Alignment.center
+                                : const Alignment(0, 0.25),
+                            filterQuality: FilterQuality.medium,
+                            gaplessPlayback: true,
+                            errorBuilder: (_, _, _) => DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: colors.isDark
+                                      ? const [
+                                          Color(0xFF28124D),
+                                          AppColors.deepNavy,
+                                          AppColors.midnightNavy,
+                                        ]
+                                      : [
+                                          colors.accentHeroStart,
+                                          colors.headerCanopyTop,
+                                          colors.headerCanopyBottom,
+                                        ],
+                                ),
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 18),
-                          FadeTransition(
-                            opacity: _loadingFade,
-                            child: const _MinimalLoadingIndicator(),
+                          // Glass wash + contrast scrim vertikal agar logo, tagline, dan loading bar tajam
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: colors.isDark
+                                    ? [
+                                        AppColors.midnightNavy.withValues(
+                                          alpha: 0.44,
+                                        ),
+                                        AppColors.deepNavy.withValues(
+                                          alpha: 0.26,
+                                        ),
+                                        AppColors.midnightNavy.withValues(
+                                          alpha: 0.74,
+                                        ),
+                                      ]
+                                    : [
+                                        colors.headerCanopyTop.withValues(
+                                          alpha: 0.40,
+                                        ),
+                                        colors.headerCanopyTop.withValues(
+                                          alpha: 0.20,
+                                        ),
+                                        colors.headerCanopyBottom.withValues(
+                                          alpha: 0.76,
+                                        ),
+                                      ],
+                                stops: const [0.0, 0.46, 1.0],
+                              ),
+                            ),
+                          ),
+                          // Soft vignette tepi layar
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                center: const Alignment(0, -0.1),
+                                radius: 1.08,
+                                colors: [
+                                  Colors.transparent,
+                                  navColor.withValues(
+                                    alpha: colors.isDark ? 0.38 : 0.26,
+                                  ),
+                                ],
+                                stops: const [0.48, 1.0],
+                              ),
+                            ),
+                          ),
+                          // Partikel cahaya & berkas sinar lembut
+                          CustomPaint(
+                            painter: _SplashAtmospherePainter(
+                              ambientAnimation: _ambientController,
+                              isDark: colors.isDark,
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 38),
-                ],
-              ),
-            ),
-          ],
+                ),
+
+                // 2. Konten Utama Responsif (Portrait vs Landscape)
+                SafeArea(
+                  child: isLandscape
+                      ? _LandscapeSplashContent(
+                          logo: logoWidget,
+                          wordmark: wordmarkWidget,
+                          tagline: FadeTransition(
+                            opacity: _taglineFade,
+                            child: SlideTransition(
+                              position: _taglineSlide,
+                              child: taglineWidget,
+                            ),
+                          ),
+                          loading: loadingWidget,
+                          compact: compact,
+                        )
+                      : _PortraitSplashContent(
+                          logo: logoWidget,
+                          wordmark: wordmarkWidget,
+                          tagline: FadeTransition(
+                            opacity: _taglineFade,
+                            child: SlideTransition(
+                              position: _taglineSlide,
+                              child: taglineWidget,
+                            ),
+                          ),
+                          loading: loadingWidget,
+                          compact: compact,
+                        ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 }
 
-/// Indikator loading minimalis berpendar halus bertema Glasshouse Dew Mint.
-class _MinimalLoadingIndicator extends StatefulWidget {
-  const _MinimalLoadingIndicator();
+class _PortraitSplashContent extends StatelessWidget {
+  const _PortraitSplashContent({
+    required this.logo,
+    required this.wordmark,
+    required this.tagline,
+    required this.loading,
+    required this.compact,
+  });
+
+  final Widget logo;
+  final Widget wordmark;
+  final Widget tagline;
+  final Widget loading;
+  final bool compact;
 
   @override
-  State<_MinimalLoadingIndicator> createState() =>
-      _MinimalLoadingIndicatorState();
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: compact ? 20 : 28),
+      child: Column(
+        children: [
+          Spacer(flex: compact ? 3 : 4),
+          logo,
+          SizedBox(height: compact ? 14 : 20),
+          wordmark,
+          Spacer(flex: compact ? 3 : 5),
+          tagline,
+          SizedBox(height: compact ? 12 : 16),
+          loading,
+          SizedBox(height: compact ? 20 : 34),
+        ],
+      ),
+    );
+  }
 }
 
-class _MinimalLoadingIndicatorState extends State<_MinimalLoadingIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulseController;
+class _LandscapeSplashContent extends StatelessWidget {
+  const _LandscapeSplashContent({
+    required this.logo,
+    required this.wordmark,
+    required this.tagline,
+    required this.loading,
+    required this.compact,
+  });
+
+  final Widget logo;
+  final Widget wordmark;
+  final Widget tagline;
+  final Widget loading;
+  final bool compact;
 
   @override
-  void initState() {
-    super.initState();
-    final isTest = WidgetsBinding.instance.runtimeType.toString().contains(
-      'Test',
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 24 : 40,
+        vertical: compact ? 12 : 20,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(flex: 4, child: logo),
+              SizedBox(width: compact ? 24 : 36),
+              Flexible(
+                flex: 5,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    wordmark,
+                    SizedBox(height: compact ? 8 : 12),
+                    tagline,
+                    SizedBox(height: compact ? 14 : 20),
+                    loading,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
-
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    );
-
-    if (!isTest) {
-      _pulseController.repeat(reverse: true);
-    } else {
-      _pulseController.value = 0.5;
-    }
   }
+}
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _pulseController.stop();
-      _pulseController.value = 0.5;
-    }
-  }
+/// Indikator loading pill bergeser halus dengan kontras tinggi di atas scrim air.
+class _SlidingLoadingIndicator extends StatelessWidget {
+  const _SlidingLoadingIndicator({
+    required this.controller,
+    required this.isDark,
+    this.width = 116,
+  });
 
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
+  final AnimationController controller;
+  final bool isDark;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _pulseController,
+      animation: controller,
       builder: (context, _) {
-        final glowProgress = _pulseController.value;
-        return Container(
-          width: 48,
-          height: 3,
-          decoration: BoxDecoration(
-            color: AppColors.borderOutline.withValues(alpha: 0.40),
-            borderRadius: BorderRadius.circular(2),
-          ),
-          alignment: Alignment.center,
-          child: Container(
-            width: 20 + 24 * glowProgress,
-            height: 3,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.sunsetMagenta.withValues(alpha: 0.70),
-                  AppColors.goldenYellow.withValues(alpha: 0.95),
-                  AppColors.neonCyan.withValues(alpha: 0.70),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(2),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.sunsetMagenta.withValues(
-                    alpha: 0.35 * glowProgress,
+        final t = Curves.easeInOutSine.transform(controller.value);
+        return SizedBox(
+          width: width,
+          height: 4,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(color: Colors.white.withValues(alpha: 0.22)),
+                Align(
+                  alignment: Alignment(-1.0 + 2.0 * t, 0),
+                  child: FractionallySizedBox(
+                    widthFactor: 0.38,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(
+                          colors: isDark
+                              ? const [
+                                  AppColors.sunsetMagenta,
+                                  AppColors.goldenYellow,
+                                  AppColors.neonCyan,
+                                ]
+                              : [
+                                  Colors.white.withValues(alpha: 0.85),
+                                  AppColors.goldenYellow,
+                                  Colors.white,
+                                ],
+                        ),
+                      ),
+                    ),
                   ),
-                  blurRadius: 6,
-                  spreadRadius: 0.5,
                 ),
               ],
             ),

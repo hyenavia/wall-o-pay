@@ -260,115 +260,113 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   Widget build(BuildContext context) {
     final colors = context.themeColors;
     final last = _step == _lastStep;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            colors.coastalBgAsset,
-            fit: BoxFit.cover,
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: colors.isDark
-                    ? [
-                        AppColors.midnightNavy.withValues(alpha: 0.90),
-                        AppColors.midnightNavy.withValues(alpha: 0.96),
-                      ]
-                    : [
-                        colors.bg.withValues(alpha: 0.86),
-                        colors.bg.withValues(alpha: 0.96),
-                      ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const BrandMark(size: 40),
-                      const Spacer(),
+      body: AmbientGlassCanvas(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const BrandMark(size: 40),
+                    const Spacer(),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.accentSecondary,
+                      ),
+                      onPressed: _saving ? null : widget.onDone,
+                      child: Text(context.tr('Skip')),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                AppProgressBar(value: (_step + 1) / (_lastStep + 1)),
+                const SizedBox(height: 20),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: StaggeredFadeSlide(
+                      delay: Duration.zero,
+                      child: AppCard(
+                        padding: const EdgeInsets.all(20),
+                        child: AnimatedSwitcher(
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 240),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child: KeyedSubtree(
+                            key: ValueKey(_step),
+                            child: _body(context),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    if (_step > 0)
                       TextButton(
                         style: TextButton.styleFrom(
                           foregroundColor: colors.accentSecondary,
                         ),
-                        onPressed: _saving ? null : widget.onDone,
-                        child: Text(context.tr('Skip')),
+                        onPressed: _saving ? null : () => setState(() => _step--),
+                        child: Text(context.tr('Back')),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  AppProgressBar(value: (_step + 1) / (_lastStep + 1)),
-                  const SizedBox(height: 28),
-                  Expanded(child: SingleChildScrollView(child: _body(context))),
-                  Row(
-                    children: [
-                      if (_step > 0)
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            foregroundColor: colors.accentSecondary,
-                          ),
-                          onPressed: _saving ? null : () => setState(() => _step--),
-                          child: Text(context.tr('Back')),
-                        ),
-                      const Spacer(),
-                      FilledButton(
-                        onPressed: _saving
-                            ? null
-                            : () {
-                                if (last) {
-                                  _finish();
-                                } else {
-                                  setState(() => _step++);
-                                }
-                              },
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(140, 52),
-                          backgroundColor: colors.primary,
-                          foregroundColor: colors.onPrimary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: BorderSide(
-                              color: colors.isDark
-                                  ? AppColors.goldenYellow.withValues(alpha: 0.45)
-                                  : colors.primary,
-                            ),
+                    const Spacer(),
+                    FilledButton(
+                      onPressed: _saving
+                          ? null
+                          : () {
+                              if (last) {
+                                _finish();
+                              } else {
+                                setState(() => _step++);
+                              }
+                            },
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(140, 52),
+                        backgroundColor: colors.primary,
+                        foregroundColor: colors.onPrimary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: BorderSide(
+                            color: colors.isDark
+                                ? AppColors.goldenYellow.withValues(alpha: 0.45)
+                                : colors.primary,
                           ),
                         ),
-                        child: _saving
-                            ? SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: colors.onPrimary,
-                                ),
-                              )
-                            : Text(
-                                context.tr(last ? 'Finish' : 'Next'),
-                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                      ),
+                      child: _saving
+                          ? SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: colors.onPrimary,
                               ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    context.tr('Step {n} of {total}', {'n': _step + 1, 'total': _lastStep + 1}),
-                    style: TextStyle(fontSize: 12, color: colors.textMuted),
-                  ),
-                ],
-              ),
+                            )
+                          : Text(
+                              context.tr(last ? 'Finish' : 'Next'),
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                            ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  context.tr('Step {n} of {total}', {'n': _step + 1, 'total': _lastStep + 1}),
+                  style: TextStyle(fontSize: 12, color: colors.textMuted),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

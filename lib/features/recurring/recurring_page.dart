@@ -32,7 +32,8 @@ class RecurringPage extends ConsumerWidget {
     final colors = context.themeColors;
     final rulesAsync = ref.watch(recurringRulesProvider);
     final pendingList =
-        ref.watch(pendingTransactionsProvider).value ?? const <PendingTransaction>[];
+        ref.watch(pendingTransactionsProvider).value ??
+        const <PendingTransaction>[];
     final cats = ref.watch(categoryMapProvider);
     final wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final walletMap = {for (final w in wallets) w.id: w};
@@ -42,183 +43,215 @@ class RecurringPage extends ConsumerWidget {
         context,
         title: Text(context.tr('Recurring & Subscriptions')),
       ),
-      body: rulesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Text(context.tr('Error: {error}', {'error': e})),
-        ),
-        data: (rules) {
-          if (rules.isEmpty && pendingList.isEmpty) {
-            return Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: EmptyStateCard(
-                  illustrationAsset: 'assets/new_asset/poses/pose_02.png',
-                  icon: Icons.repeat_rounded,
-                  title: context.tr('No recurring schedules yet.'),
-                  subtitle: context.tr(
-                    'Set up regular income, bills, or subscription schedules. They will prompt you for confirmation on their due date before recording.',
-                  ),
-                  actionLabel: context.tr('Add Schedule'),
-                  onAction: () => _showAddOrEditDialog(context),
-                ),
-              ),
-            );
-          }
-
-          final activeCount = rules.where((r) => r.isActive).length;
-          final monthlyExpenseEst = rules
-              .where((r) => r.isActive && r.type == TxType.expense)
-              .fold<int>(0, (sum, r) {
-            final factor = switch (r.frequency) {
-              RecurFrequency.daily => 30,
-              RecurFrequency.weekly => 4,
-              RecurFrequency.monthly => 1,
-            };
-            return sum + (r.amount * factor);
-          });
-
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
-            children: [
-              if (pendingList.isNotEmpty) ...[
-                _PendingSectionHeader(count: pendingList.length),
-                const SizedBox(height: 8),
-                for (final p in pendingList) ...[
-                  _PendingCard(
-                    pending: p,
-                    category: cats[p.categoryId],
-                    wallet: p.walletId != null ? walletMap[p.walletId] : null,
-                    toWallet:
-                        p.toWalletId != null ? walletMap[p.toWalletId] : null,
-                    onConfirm: () => _confirmPending(context, ref, p),
-                    onEdit: () => _showEditPendingSheet(context, ref, p),
-                    onSkip: () => _skipPending(context, ref, p),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 8),
-              ],
-              if (rules.isNotEmpty) ...[
-                HeroCard(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.tr('Active Schedules'),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.white70,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              activeCount == 1
-                                  ? context.tr('1 active schedule')
-                                  : context.tr('{count} active schedules', {
-                                      'count': activeCount,
-                                    }),
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
+      body: AmbientGlassCanvas(
+        child: rulesAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) =>
+              Center(child: Text(context.tr('Error: {error}', {'error': e}))),
+          data: (rules) {
+            if (rules.isEmpty && pendingList.isEmpty) {
+              return Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
+                  child: StaggeredFadeSlide(
+                    delay: Duration.zero,
+                    child: EmptyStateCard(
+                      illustrationAsset: 'assets/new_asset/poses/pose_02.png',
+                      icon: Icons.repeat_rounded,
+                      title: context.tr('No recurring schedules yet.'),
+                      subtitle: context.tr(
+                        'Set up regular income, bills, or subscription schedules. They will prompt you for confirmation on their due date before recording.',
                       ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                      actionLabel: context.tr('Add Schedule'),
+                      onAction: () => _showAddOrEditDialog(context),
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            final activeCount = rules.where((r) => r.isActive).length;
+            final monthlyExpenseEst = rules
+                .where((r) => r.isActive && r.type == TxType.expense)
+                .fold<int>(0, (sum, r) {
+                  final factor = switch (r.frequency) {
+                    RecurFrequency.daily => 30,
+                    RecurFrequency.weekly => 4,
+                    RecurFrequency.monthly => 1,
+                  };
+                  return sum + (r.amount * factor);
+                });
+
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
+              children: [
+                if (pendingList.isNotEmpty) ...[
+                  StaggeredFadeSlide(
+                    delay: Duration.zero,
+                    child: _PendingSectionHeader(count: pendingList.length),
+                  ),
+                  const SizedBox(height: 8),
+                  for (var i = 0; i < pendingList.length; i++) ...[
+                    StaggeredFadeSlide(
+                      delay: Duration(milliseconds: 50 + (i.clamp(0, 4) * 50)),
+                      child: _PendingCard(
+                        pending: pendingList[i],
+                        category: cats[pendingList[i].categoryId],
+                        wallet: pendingList[i].walletId != null
+                            ? walletMap[pendingList[i].walletId]
+                            : null,
+                        toWallet: pendingList[i].toWalletId != null
+                            ? walletMap[pendingList[i].toWalletId]
+                            : null,
+                        onConfirm: () =>
+                            _confirmPending(context, ref, pendingList[i]),
+                        onEdit: () =>
+                            _showEditPendingSheet(context, ref, pendingList[i]),
+                        onSkip: () =>
+                            _skipPending(context, ref, pendingList[i]),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  const SizedBox(height: 8),
+                ],
+                if (rules.isNotEmpty) ...[
+                  StaggeredFadeSlide(
+                    delay: Duration(
+                      milliseconds: pendingList.isEmpty ? 0 : 120,
+                    ),
+                    child: HeroCard(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
                         children: [
-                          Text(
-                            context.tr('Est. monthly bills'),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Colors.white70,
-                              fontWeight: FontWeight.w600,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.tr('Active Schedules'),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.white70,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  activeCount == 1
+                                      ? context.tr('1 active schedule')
+                                      : context.tr('{count} active schedules', {
+                                          'count': activeCount,
+                                        }),
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            rupiah(monthlyExpenseEst),
-                            style: context.moneyStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: colors.isDark
-                                  ? AppColors.dewMint
-                                  : AppColors.goldenYellow,
-                            ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                context.tr('Est. monthly bills'),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.white70,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              AnimatedMoneyCounter(
+                                amount: monthlyExpenseEst,
+                                duration: const Duration(milliseconds: 680),
+                                style: context.moneyStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.isDark
+                                      ? AppColors.dewMint
+                                      : AppColors.goldenYellow,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-              ],
-              for (final r in rules) ...[
-                _RuleCard(
-                  rule: r,
-                  category: cats[r.categoryId],
-                  wallet: r.walletId != null ? walletMap[r.walletId] : null,
-                  toWallet:
-                      r.toWalletId != null ? walletMap[r.toWalletId] : null,
-                  freqText: switch (r.frequency) {
-                    RecurFrequency.daily => context.tr('Daily'),
-                    RecurFrequency.weekly => context.tr('Every {day}', {
-                        'day': _weekdayName(context, r.dayOfWeek ?? 1),
-                      }),
-                    RecurFrequency.monthly => context.tr(
-                        'Every month on the {day}th',
-                        {'day': r.dayOfMonth ?? 1},
-                      ),
-                  },
-                  onTap: () => _showAddOrEditDialog(context, existing: r),
-                  onToggle: (active) async {
-                    await ref
-                        .read(databaseProvider)
-                        .toggleRecurringRule(r.id, active);
-                  },
-                  onAction: (action) async {
-                    final db = ref.read(databaseProvider);
-                    switch (action) {
-                      case 'edit':
-                        _showAddOrEditDialog(context, existing: r);
-                      case 'record_now':
-                        await _recordRuleNow(context, ref, r);
-                      case 'skip_next':
-                        final next =
-                            await RecurringService.skipNextDueDate(db, r);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                context.tr('Skipped. Next due on {date}.', {
-                                  'date': shortDate(next),
-                                }),
-                              ),
-                            ),
-                          );
+                  const SizedBox(height: 12),
+                ],
+                for (var i = 0; i < rules.length; i++) ...[
+                  StaggeredFadeSlide(
+                    delay: Duration(milliseconds: 80 + (i.clamp(0, 4) * 50)),
+                    child: _RuleCard(
+                      rule: rules[i],
+                      category: cats[rules[i].categoryId],
+                      wallet: rules[i].walletId != null
+                          ? walletMap[rules[i].walletId]
+                          : null,
+                      toWallet: rules[i].toWalletId != null
+                          ? walletMap[rules[i].toWalletId]
+                          : null,
+                      freqText: switch (rules[i].frequency) {
+                        RecurFrequency.daily => context.tr('Daily'),
+                        RecurFrequency.weekly => context.tr('Every {day}', {
+                          'day': _weekdayName(context, rules[i].dayOfWeek ?? 1),
+                        }),
+                        RecurFrequency.monthly => context.tr(
+                          'Every month on the {day}th',
+                          {'day': rules[i].dayOfMonth ?? 1},
+                        ),
+                      },
+                      onTap: () =>
+                          _showAddOrEditDialog(context, existing: rules[i]),
+                      onToggle: (active) async {
+                        await ref
+                            .read(databaseProvider)
+                            .toggleRecurringRule(rules[i].id, active);
+                      },
+                      onAction: (action) async {
+                        final db = ref.read(databaseProvider);
+                        switch (action) {
+                          case 'edit':
+                            _showAddOrEditDialog(context, existing: rules[i]);
+                          case 'record_now':
+                            await _recordRuleNow(context, ref, rules[i]);
+                          case 'skip_next':
+                            final next = await RecurringService.skipNextDueDate(
+                              db,
+                              rules[i],
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    context.tr('Skipped. Next due on {date}.', {
+                                      'date': shortDate(next),
+                                    }),
+                                  ),
+                                ),
+                              );
+                            }
+                          case 'delete':
+                            await db.deleteRecurringRule(rules[i].id);
+                            showUndoSnackBar(
+                              message: trG('Recurring schedule deleted'),
+                              onUndo: () =>
+                                  db.restoreRecurringRule(rules[i].id),
+                            );
                         }
-                      case 'delete':
-                        await db.deleteRecurringRule(r.id);
-                        showUndoSnackBar(
-                          message: trG('Recurring schedule deleted'),
-                          onUndo: () => db.restoreRecurringRule(r.id),
-                        );
-                    }
-                  },
-                ),
-                const SizedBox(height: 10),
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: colors.isDark ? colors.heroBackground : colors.primary,
@@ -268,7 +301,9 @@ class RecurringPage extends ConsumerWidget {
           firstDayOfWeek: appPrefs.firstDayOfWeek,
           firstDayOfMonth: appPrefs.firstDayOfMonth,
           rolloverEnabled: fPrefs.rollover,
-          totalBudgetPool: ref.read(budgetRuleProvider).getTotalBudget(txPeriod.key),
+          totalBudgetPool: ref
+              .read(budgetRuleProvider)
+              .getTotalBudget(txPeriod.key),
         );
       }
     }
@@ -321,7 +356,9 @@ class RecurringPage extends ConsumerWidget {
           firstDayOfWeek: appPrefs.firstDayOfWeek,
           firstDayOfMonth: appPrefs.firstDayOfMonth,
           rolloverEnabled: fPrefs.rollover,
-          totalBudgetPool: ref.read(budgetRuleProvider).getTotalBudget(txPeriod.key),
+          totalBudgetPool: ref
+              .read(budgetRuleProvider)
+              .getTotalBudget(txPeriod.key),
         );
       }
     }
@@ -346,17 +383,20 @@ class RecurringPage extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _PendingEditSheet(
-        pending: p,
-        onConfirm: (amount, walletId, toWalletId, note) => _confirmPending(
-          context,
-          ref,
-          p,
-          amountOverride: amount,
-          walletIdOverride: walletId,
-          toWalletIdOverride: toWalletId,
-          noteOverride: note,
+      backgroundColor: Colors.transparent,
+      builder: (_) => GlassSheetContainer(
+        showDragHandle: true,
+        child: _PendingEditSheet(
+          pending: p,
+          onConfirm: (amount, walletId, toWalletId, note) => _confirmPending(
+            context,
+            ref,
+            p,
+            amountOverride: amount,
+            walletIdOverride: walletId,
+            toWalletIdOverride: toWalletId,
+            noteOverride: note,
+          ),
         ),
       ),
     );
@@ -379,8 +419,11 @@ class RecurringPage extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _RecurringFormSheet(existing: existing),
+      backgroundColor: Colors.transparent,
+      builder: (_) => GlassSheetContainer(
+        showDragHandle: true,
+        child: _RecurringFormSheet(existing: existing),
+      ),
     );
   }
 }
@@ -458,7 +501,9 @@ class _PendingCard extends StatelessWidget {
                 icon: isTransfer
                     ? Icons.swap_horiz_rounded
                     : iconFor(category?.icon ?? 'more'),
-                color: category != null ? Color(category!.colorValue) : colors.transfer,
+                color: category != null
+                    ? Color(category!.colorValue)
+                    : colors.transfer,
                 size: 40,
                 categoryKey: category?.id,
               ),
@@ -479,11 +524,10 @@ class _PendingCard extends StatelessWidget {
                     Text(
                       walletSummary.isNotEmpty
                           ? '${context.tr('Due {date}', {'date': shortDate(pending.dueDate)})} • $walletSummary'
-                          : context.tr('Due {date}', {'date': shortDate(pending.dueDate)}),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.textMuted,
-                      ),
+                          : context.tr('Due {date}', {
+                              'date': shortDate(pending.dueDate),
+                            }),
+                      style: TextStyle(fontSize: 12, color: colors.textMuted),
                     ),
                   ],
                 ),
@@ -512,7 +556,9 @@ class _PendingCard extends StatelessWidget {
                           : colors.inputBorder,
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   child: Text(context.tr('Skip')),
                 ),
@@ -527,8 +573,13 @@ class _PendingCard extends StatelessWidget {
                         ? AppColors.dewMint.withValues(alpha: 0.25)
                         : colors.inputBorder,
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 child: Text(context.tr('Edit')),
               ),
@@ -546,7 +597,9 @@ class _PendingCard extends StatelessWidget {
                     backgroundColor: colors.primary,
                     foregroundColor: colors.onPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 ),
               ),
@@ -584,7 +637,9 @@ class _RuleCard extends StatelessWidget {
     final colors = context.themeColors;
     final isTransfer = rule.type == TxType.transfer;
     final isIncome = rule.type == TxType.income;
-    final catColor = category != null ? Color(category!.colorValue) : colors.primary;
+    final catColor = category != null
+        ? Color(category!.colorValue)
+        : colors.primary;
     final amountColor = isTransfer
         ? colors.transfer
         : (isIncome ? colors.income : colors.expense);
@@ -610,7 +665,7 @@ class _RuleCard extends StatelessWidget {
                 isTransfer
                     ? PhosphorIconsDuotone.arrowsLeftRight
                     : (phosphorForKey(category?.icon ?? 'more') ??
-                        PhosphorIconsDuotone.squaresFour),
+                          PhosphorIconsDuotone.squaresFour),
                 size: 20,
                 color: catColor,
               ),
@@ -630,7 +685,9 @@ class _RuleCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
                           color: colors.textPrimary,
-                          decoration: rule.isActive ? null : TextDecoration.lineThrough,
+                          decoration: rule.isActive
+                              ? null
+                              : TextDecoration.lineThrough,
                         ),
                       ),
                     ),
@@ -646,7 +703,9 @@ class _RuleCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  walletLabel.isNotEmpty ? '$freqText • $walletLabel' : freqText,
+                  walletLabel.isNotEmpty
+                      ? '$freqText • $walletLabel'
+                      : freqText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -670,10 +729,7 @@ class _RuleCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          Switch(
-            value: rule.isActive,
-            onChanged: onToggle,
-          ),
+          Switch(value: rule.isActive, onChanged: onToggle),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert, size: 20),
             onSelected: onAction,
@@ -692,7 +748,11 @@ class _RuleCard extends StatelessWidget {
                 value: 'record_now',
                 child: Row(
                   children: [
-                    Icon(Icons.play_arrow_rounded, size: 18, color: colors.income),
+                    Icon(
+                      Icons.play_arrow_rounded,
+                      size: 18,
+                      color: colors.income,
+                    ),
                     const SizedBox(width: 8),
                     Text(context.tr('Record now')),
                   ],
@@ -712,7 +772,11 @@ class _RuleCard extends StatelessWidget {
                 value: 'delete',
                 child: Row(
                   children: [
-                    Icon(Icons.delete_outline, color: context.themeColors.expense, size: 18),
+                    Icon(
+                      Icons.delete_outline,
+                      color: context.themeColors.expense,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       context.tr('Delete'),
@@ -730,10 +794,7 @@ class _RuleCard extends StatelessWidget {
 }
 
 class _PendingEditSheet extends ConsumerStatefulWidget {
-  const _PendingEditSheet({
-    required this.pending,
-    required this.onConfirm,
-  });
+  const _PendingEditSheet({required this.pending, required this.onConfirm});
 
   final PendingTransaction pending;
   final Future<void> Function(
@@ -741,17 +802,20 @@ class _PendingEditSheet extends ConsumerStatefulWidget {
     String? walletId,
     String? toWalletId,
     String note,
-  ) onConfirm;
+  )
+  onConfirm;
 
   @override
   ConsumerState<_PendingEditSheet> createState() => _PendingEditSheetState();
 }
 
 class _PendingEditSheetState extends ConsumerState<_PendingEditSheet> {
-  late final TextEditingController _amountCtl =
-      TextEditingController(text: formatThousands(widget.pending.amount));
-  late final TextEditingController _noteCtl =
-      TextEditingController(text: widget.pending.note);
+  late final TextEditingController _amountCtl = TextEditingController(
+    text: formatThousands(widget.pending.amount),
+  );
+  late final TextEditingController _noteCtl = TextEditingController(
+    text: widget.pending.note,
+  );
   late String? _walletId = widget.pending.walletId;
   late String? _toWalletId = widget.pending.toWalletId;
 
@@ -784,26 +848,39 @@ class _PendingEditSheetState extends ConsumerState<_PendingEditSheet> {
           children: [
             Text(
               widget.pending.title,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _amountCtl,
               keyboardType: TextInputType.number,
               inputFormatters: amountFormatters(),
-              decoration: appInput(context, label: context.tr('Amount'), prefixText: currencyInputPrefix),
+              decoration: appInput(
+                context,
+                label: context.tr('Amount'),
+                prefixText: currencyInputPrefix,
+              ),
             ),
             const SizedBox(height: 12),
             if (wallets.isNotEmpty) ...[
               DropdownButtonFormField<String>(
-                initialValue: wallets.any((w) => w.id == _walletId) ? _walletId : wallets.first.id,
+                initialValue: wallets.any((w) => w.id == _walletId)
+                    ? _walletId
+                    : wallets.first.id,
                 decoration: appInput(
                   context,
-                  label: context.tr(isTransfer ? 'From wallet' : 'Wallet / Account'),
+                  label: context.tr(
+                    isTransfer ? 'From wallet' : 'Wallet / Account',
+                  ),
                 ),
                 items: [
                   for (final w in wallets)
-                    DropdownMenuItem(value: w.id, child: Text(context.tr(w.name))),
+                    DropdownMenuItem(
+                      value: w.id,
+                      child: Text(context.tr(w.name)),
+                    ),
                 ],
                 onChanged: (val) => setState(() => _walletId = val),
               ),
@@ -817,7 +894,10 @@ class _PendingEditSheetState extends ConsumerState<_PendingEditSheet> {
                 decoration: appInput(context, label: context.tr('To wallet')),
                 items: [
                   for (final w in wallets)
-                    DropdownMenuItem(value: w.id, child: Text(context.tr(w.name))),
+                    DropdownMenuItem(
+                      value: w.id,
+                      child: Text(context.tr(w.name)),
+                    ),
                 ],
                 onChanged: (val) => setState(() => _toWalletId = val),
               ),
@@ -825,7 +905,10 @@ class _PendingEditSheetState extends ConsumerState<_PendingEditSheet> {
             ],
             TextField(
               controller: _noteCtl,
-              decoration: appInput(context, label: context.tr('Note (optional)')),
+              decoration: appInput(
+                context,
+                label: context.tr('Note (optional)'),
+              ),
             ),
             const SizedBox(height: 18),
             FilledButton(
@@ -842,18 +925,36 @@ class _PendingEditSheetState extends ConsumerState<_PendingEditSheet> {
                 final amount = parseAmount(_amountCtl.text);
                 if (amount <= 0) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.tr('Amount must be greater than 0.'))),
+                    SnackBar(
+                      content: Text(
+                        context.tr('Amount must be greater than 0.'),
+                      ),
+                    ),
                   );
                   return;
                 }
-                if (isTransfer && (_walletId == null || _toWalletId == null || _walletId == _toWalletId)) {
+                if (isTransfer &&
+                    (_walletId == null ||
+                        _toWalletId == null ||
+                        _walletId == _toWalletId)) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.tr('Source and destination wallets must be different.'))),
+                    SnackBar(
+                      content: Text(
+                        context.tr(
+                          'Source and destination wallets must be different.',
+                        ),
+                      ),
+                    ),
                   );
                   return;
                 }
                 Navigator.pop(context);
-                await widget.onConfirm(amount, _walletId, _toWalletId, _noteCtl.text.trim());
+                await widget.onConfirm(
+                  amount,
+                  _walletId,
+                  _toWalletId,
+                  _noteCtl.text.trim(),
+                );
               },
               child: Text(context.tr('Confirm & Record')),
             ),
@@ -870,20 +971,26 @@ class _RecurringFormSheet extends ConsumerStatefulWidget {
   final RecurringRule? existing;
 
   @override
-  ConsumerState<_RecurringFormSheet> createState() => _RecurringFormSheetState();
+  ConsumerState<_RecurringFormSheet> createState() =>
+      _RecurringFormSheetState();
 }
 
 class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
-  late final TextEditingController _titleCtl =
-      TextEditingController(text: widget.existing?.title ?? '');
-  late final TextEditingController _amountCtl = TextEditingController(
-    text: widget.existing != null ? formatThousands(widget.existing!.amount) : '',
+  late final TextEditingController _titleCtl = TextEditingController(
+    text: widget.existing?.title ?? '',
   );
-  late final TextEditingController _noteCtl =
-      TextEditingController(text: widget.existing?.note ?? '');
+  late final TextEditingController _amountCtl = TextEditingController(
+    text: widget.existing != null
+        ? formatThousands(widget.existing!.amount)
+        : '',
+  );
+  late final TextEditingController _noteCtl = TextEditingController(
+    text: widget.existing?.note ?? '',
+  );
 
   late TxType _type = widget.existing?.type ?? TxType.expense;
-  late RecurFrequency _freq = widget.existing?.frequency ?? RecurFrequency.weekly;
+  late RecurFrequency _freq =
+      widget.existing?.frequency ?? RecurFrequency.weekly;
   late int _dayOfWeek = widget.existing?.dayOfWeek ?? DateTime.wednesday;
   late int _dayOfMonth = widget.existing?.dayOfMonth ?? 1;
   late String? _categoryId = widget.existing?.categoryId;
@@ -915,7 +1022,9 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
       _walletId = wallets.first.id;
     }
     if (_type == TxType.transfer && _toWalletId == null && wallets.length > 1) {
-      _toWalletId = wallets.firstWhere((w) => w.id != _walletId, orElse: () => wallets.last).id;
+      _toWalletId = wallets
+          .firstWhere((w) => w.id != _walletId, orElse: () => wallets.last)
+          .id;
     }
 
     return Padding(
@@ -930,8 +1039,12 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              context.tr(isEdit ? 'Edit Recurring Schedule' : 'New Recurring Schedule'),
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              context.tr(
+                isEdit ? 'Edit Recurring Schedule' : 'New Recurring Schedule',
+              ),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 14),
             SizedBox(
@@ -939,15 +1052,26 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
               child: SegmentedButton<TxType>(
                 showSelectedIcon: false,
                 segments: [
-                  ButtonSegment(value: TxType.expense, label: Text(context.tr('Expense'))),
-                  ButtonSegment(value: TxType.income, label: Text(context.tr('Income'))),
-                  ButtonSegment(value: TxType.transfer, label: Text(context.tr('Transfer'))),
+                  ButtonSegment(
+                    value: TxType.expense,
+                    label: Text(context.tr('Expense')),
+                  ),
+                  ButtonSegment(
+                    value: TxType.income,
+                    label: Text(context.tr('Income')),
+                  ),
+                  ButtonSegment(
+                    value: TxType.transfer,
+                    label: Text(context.tr('Transfer')),
+                  ),
                 ],
                 selected: {_type},
                 onSelectionChanged: (s) {
                   setState(() {
                     _type = s.first;
-                    _categoryId = _type == TxType.transfer ? 'cat-tra-transfer' : null;
+                    _categoryId = _type == TxType.transfer
+                        ? 'cat-tra-transfer'
+                        : null;
                   });
                 },
               ),
@@ -955,14 +1079,21 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _titleCtl,
-              decoration: appInput(context, label: context.tr('Title (e.g. Kiriman Ortu, Kost, Netflix)')),
+              decoration: appInput(
+                context,
+                label: context.tr('Title (e.g. Kiriman Ortu, Kost, Netflix)'),
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _amountCtl,
               keyboardType: TextInputType.number,
               inputFormatters: amountFormatters(),
-              decoration: appInput(context, label: context.tr('Amount'), prefixText: currencyInputPrefix),
+              decoration: appInput(
+                context,
+                label: context.tr('Amount'),
+                prefixText: currencyInputPrefix,
+              ),
             ),
             const SizedBox(height: 14),
             Text(context.tr('Frequency'), style: theme.textTheme.labelMedium),
@@ -972,9 +1103,18 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
               child: SegmentedButton<RecurFrequency>(
                 showSelectedIcon: false,
                 segments: [
-                  ButtonSegment(value: RecurFrequency.weekly, label: Text(context.tr('Weekly'))),
-                  ButtonSegment(value: RecurFrequency.monthly, label: Text(context.tr('Monthly'))),
-                  ButtonSegment(value: RecurFrequency.daily, label: Text(context.tr('Daily'))),
+                  ButtonSegment(
+                    value: RecurFrequency.weekly,
+                    label: Text(context.tr('Weekly')),
+                  ),
+                  ButtonSegment(
+                    value: RecurFrequency.monthly,
+                    label: Text(context.tr('Monthly')),
+                  ),
+                  ButtonSegment(
+                    value: RecurFrequency.daily,
+                    label: Text(context.tr('Daily')),
+                  ),
                 ],
                 selected: {_freq},
                 onSelectionChanged: (s) => setState(() => _freq = s.first),
@@ -985,19 +1125,43 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(context.tr('Day of week'), style: theme.textTheme.bodyMedium),
+                  Text(
+                    context.tr('Day of week'),
+                    style: theme.textTheme.bodyMedium,
+                  ),
                   DropdownButton<int>(
                     value: _dayOfWeek,
                     underline: const SizedBox(),
                     borderRadius: BorderRadius.circular(12),
                     items: [
-                      DropdownMenuItem(value: DateTime.monday, child: Text(context.tr('Monday'))),
-                      DropdownMenuItem(value: DateTime.tuesday, child: Text(context.tr('Tuesday'))),
-                      DropdownMenuItem(value: DateTime.wednesday, child: Text(context.tr('Wednesday'))),
-                      DropdownMenuItem(value: DateTime.thursday, child: Text(context.tr('Thursday'))),
-                      DropdownMenuItem(value: DateTime.friday, child: Text(context.tr('Friday'))),
-                      DropdownMenuItem(value: DateTime.saturday, child: Text(context.tr('Saturday'))),
-                      DropdownMenuItem(value: DateTime.sunday, child: Text(context.tr('Sunday'))),
+                      DropdownMenuItem(
+                        value: DateTime.monday,
+                        child: Text(context.tr('Monday')),
+                      ),
+                      DropdownMenuItem(
+                        value: DateTime.tuesday,
+                        child: Text(context.tr('Tuesday')),
+                      ),
+                      DropdownMenuItem(
+                        value: DateTime.wednesday,
+                        child: Text(context.tr('Wednesday')),
+                      ),
+                      DropdownMenuItem(
+                        value: DateTime.thursday,
+                        child: Text(context.tr('Thursday')),
+                      ),
+                      DropdownMenuItem(
+                        value: DateTime.friday,
+                        child: Text(context.tr('Friday')),
+                      ),
+                      DropdownMenuItem(
+                        value: DateTime.saturday,
+                        child: Text(context.tr('Saturday')),
+                      ),
+                      DropdownMenuItem(
+                        value: DateTime.sunday,
+                        child: Text(context.tr('Sunday')),
+                      ),
                     ],
                     onChanged: (val) {
                       if (val != null) setState(() => _dayOfWeek = val);
@@ -1009,14 +1173,20 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(context.tr('Day of month'), style: theme.textTheme.bodyMedium),
+                  Text(
+                    context.tr('Day of month'),
+                    style: theme.textTheme.bodyMedium,
+                  ),
                   DropdownButton<int>(
                     value: _dayOfMonth,
                     underline: const SizedBox(),
                     borderRadius: BorderRadius.circular(12),
                     items: [
                       for (int d = 1; d <= 31; d++)
-                        DropdownMenuItem(value: d, child: Text(context.tr('Day {n}', {'n': d}))),
+                        DropdownMenuItem(
+                          value: d,
+                          child: Text(context.tr('Day {n}', {'n': d})),
+                        ),
                     ],
                     onChanged: (val) {
                       if (val != null) setState(() => _dayOfMonth = val);
@@ -1028,16 +1198,23 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
             const SizedBox(height: 12),
             if (wallets.isNotEmpty) ...[
               Text(
-                context.tr(_type == TxType.transfer ? 'From wallet' : 'Wallet / Account'),
+                context.tr(
+                  _type == TxType.transfer ? 'From wallet' : 'Wallet / Account',
+                ),
                 style: theme.textTheme.labelMedium,
               ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
-                initialValue: wallets.any((w) => w.id == _walletId) ? _walletId : wallets.first.id,
+                initialValue: wallets.any((w) => w.id == _walletId)
+                    ? _walletId
+                    : wallets.first.id,
                 decoration: appInput(context),
                 items: [
                   for (final w in wallets)
-                    DropdownMenuItem(value: w.id, child: Text(context.tr(w.name))),
+                    DropdownMenuItem(
+                      value: w.id,
+                      child: Text(context.tr(w.name)),
+                    ),
                 ],
                 onChanged: (val) => setState(() => _walletId = val),
               ),
@@ -1053,7 +1230,10 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
                 decoration: appInput(context),
                 items: [
                   for (final w in wallets)
-                    DropdownMenuItem(value: w.id, child: Text(context.tr(w.name))),
+                    DropdownMenuItem(
+                      value: w.id,
+                      child: Text(context.tr(w.name)),
+                    ),
                 ],
                 onChanged: (val) => setState(() => _toWalletId = val),
               ),
@@ -1063,11 +1243,16 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
               Text(context.tr('Category'), style: theme.textTheme.labelMedium),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
-                initialValue: cats.any((c) => c.id == _categoryId) ? _categoryId : cats.first.id,
+                initialValue: cats.any((c) => c.id == _categoryId)
+                    ? _categoryId
+                    : cats.first.id,
                 decoration: appInput(context),
                 items: [
                   for (final c in cats)
-                    DropdownMenuItem(value: c.id, child: Text(context.tr(c.name))),
+                    DropdownMenuItem(
+                      value: c.id,
+                      child: Text(context.tr(c.name)),
+                    ),
                 ],
                 onChanged: (val) => setState(() => _categoryId = val),
               ),
@@ -1075,7 +1260,10 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
             ],
             TextField(
               controller: _noteCtl,
-              decoration: appInput(context, label: context.tr('Note (optional)')),
+              decoration: appInput(
+                context,
+                label: context.tr('Note (optional)'),
+              ),
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -1093,20 +1281,29 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
                 onPressed: () async {
                   final title = _titleCtl.text.trim();
                   final amount = parseAmount(_amountCtl.text);
-                  final effectiveCat =
-                      _type == TxType.transfer ? 'cat-tra-transfer' : _categoryId;
+                  final effectiveCat = _type == TxType.transfer
+                      ? 'cat-tra-transfer'
+                      : _categoryId;
                   if (title.isEmpty || amount <= 0 || effectiveCat == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(context.tr('Please fill in title and amount.'))),
+                      SnackBar(
+                        content: Text(
+                          context.tr('Please fill in title and amount.'),
+                        ),
+                      ),
                     );
                     return;
                   }
                   if (_type == TxType.transfer &&
-                      (_walletId == null || _toWalletId == null || _walletId == _toWalletId)) {
+                      (_walletId == null ||
+                          _toWalletId == null ||
+                          _walletId == _toWalletId)) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          context.tr('Source and destination wallets must be different.'),
+                          context.tr(
+                            'Source and destination wallets must be different.',
+                          ),
                         ),
                       ),
                     );
@@ -1118,9 +1315,12 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
 
                   if (isEdit) {
                     final old = widget.existing!;
-                    final scheduleChanged = old.frequency != _freq ||
-                        (_freq == RecurFrequency.weekly && old.dayOfWeek != _dayOfWeek) ||
-                        (_freq == RecurFrequency.monthly && old.dayOfMonth != _dayOfMonth);
+                    final scheduleChanged =
+                        old.frequency != _freq ||
+                        (_freq == RecurFrequency.weekly &&
+                            old.dayOfWeek != _dayOfWeek) ||
+                        (_freq == RecurFrequency.monthly &&
+                            old.dayOfMonth != _dayOfMonth);
                     final nextDue = scheduleChanged
                         ? RecurringService.calculateNextDueDate(
                             _freq,
@@ -1140,8 +1340,12 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
                       toWalletId: _type == TxType.transfer ? _toWalletId : null,
                       clearToWalletId: _type != TxType.transfer,
                       frequency: _freq,
-                      dayOfWeek: _freq == RecurFrequency.weekly ? _dayOfWeek : null,
-                      dayOfMonth: _freq == RecurFrequency.monthly ? _dayOfMonth : null,
+                      dayOfWeek: _freq == RecurFrequency.weekly
+                          ? _dayOfWeek
+                          : null,
+                      dayOfMonth: _freq == RecurFrequency.monthly
+                          ? _dayOfMonth
+                          : null,
                       nextDueDate: nextDue,
                       note: _noteCtl.text.trim(),
                     );
@@ -1160,8 +1364,12 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
                       walletId: _walletId,
                       toWalletId: _type == TxType.transfer ? _toWalletId : null,
                       frequency: _freq,
-                      dayOfWeek: _freq == RecurFrequency.weekly ? _dayOfWeek : null,
-                      dayOfMonth: _freq == RecurFrequency.monthly ? _dayOfMonth : null,
+                      dayOfWeek: _freq == RecurFrequency.weekly
+                          ? _dayOfWeek
+                          : null,
+                      dayOfMonth: _freq == RecurFrequency.monthly
+                          ? _dayOfMonth
+                          : null,
                       startDate: now,
                       nextDueDate: nextDue,
                       note: _noteCtl.text.trim(),

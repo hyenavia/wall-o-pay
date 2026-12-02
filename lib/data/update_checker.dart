@@ -4,6 +4,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/l10n.dart';
 import '../core/theme.dart';
+import '../core/widgets.dart';
 import 'lock.dart';
 
 /// Data informasi rilis pembaruan aplikasi yang diperoleh dari GitHub Releases.
@@ -50,7 +52,7 @@ final availableUpdateProvider =
 
 class UpdateCheckerService {
   /// Versi fallback jika native method channel gagal membaca PackageManager.
-  static const fallbackVersion = '3.7.0';
+  static const fallbackVersion = '3.10.1';
   static String _resolvedVersion = fallbackVersion;
 
   /// Versi aplikasi saat ini. Dinamis dibaca dari native PackageManager Android atau fallback.
@@ -317,128 +319,176 @@ class UpdateCheckerService {
     showDialog<void>(
       context: context,
       barrierDismissible: true,
+      barrierColor: Colors.black.withValues(alpha: 0.48),
       builder: (ctx) {
         final theme = Theme.of(ctx);
         final colors = ctx.themeColors;
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.rocket_launch_rounded,
-                  color: colors.primary,
-                  size: 26,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      ctx.tr('Update Available!'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
+        final radius = BorderRadius.circular(28);
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: ClipRRect(
+              borderRadius: radius,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                child: CustomPaint(
+                  foregroundPainter: GlassRimBorderPainter(
+                    radius: 28,
+                    isDark: colors.isDark,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+                    decoration: BoxDecoration(
+                      borderRadius: radius,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: colors.isDark
+                            ? const [Color(0xC228134A), Color(0xD9100626)]
+                            : const [Color(0xEBFAF8FE), Color(0xD9EFE8FA)],
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'v${info.currentVersion} ➔ v${info.latestVersion}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.6,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: colors.isDark ? 0.45 : 0.14,
+                          ),
+                          blurRadius: 28,
+                          offset: const Offset(0, 14),
                         ),
-                        fontWeight: FontWeight.w600,
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                ctx.tr(
-                  'A new version of Wall o\' Pay is ready with the latest improvements:',
-                ),
-                style: const TextStyle(fontSize: 13, height: 1.4),
-              ),
-              const SizedBox(height: 12),
-              if (info.releaseNotes.isNotEmpty)
-                Container(
-                  constraints: const BoxConstraints(maxHeight: 180),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(
-                      alpha: 0.4,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: theme.colorScheme.outlineVariant.withValues(
-                        alpha: 0.5,
-                      ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colors.primary.withValues(alpha: 0.14),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: colors.primary.withValues(alpha: 0.30),
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.rocket_launch_rounded,
+                                color: colors.primary,
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    ctx.tr('Update Available!'),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 18,
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'v${info.currentVersion} ➔ v${info.latestVersion}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colors.textMuted,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          ctx.tr(
+                            'A new version of Wall o\' Pay is ready with the latest improvements:',
+                          ),
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.4,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        if (info.releaseNotes.isNotEmpty)
+                          Container(
+                            width: double.infinity,
+                            constraints: const BoxConstraints(maxHeight: 180),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: colors.isDark
+                                  ? Colors.white.withValues(alpha: 0.06)
+                                  : colors.surfaceContainer.withValues(alpha: 0.7),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: colors.glassBorder.withValues(alpha: 0.6),
+                              ),
+                            ),
+                            child: SingleChildScrollView(
+                              child: Text(
+                                info.releaseNotes,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  height: 1.4,
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.88,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 8),
+                        Text(
+                          ctx.tr('Tap below to download and install the new APK.'),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontStyle: FontStyle.italic,
+                            color: colors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () => Navigator.of(ctx).pop(),
+                              child: Text(ctx.tr('Later')),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton.icon(
+                              icon: const Icon(Icons.download_rounded, size: 18),
+                              label: Text(ctx.tr('Update Now')),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: colors.primary,
+                                foregroundColor: colors.onPrimary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              onPressed: () {
+                                Navigator.of(ctx).pop();
+                                openUrl(info.downloadUrl);
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  child: SingleChildScrollView(
-                    child: Text(
-                      info.releaseNotes,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.4,
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.85,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 8),
-              Text(
-                ctx.tr('Tap below to download and install the new APK.'),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
                 ),
               ),
-            ],
+            ),
           ),
-          actionsAlignment: MainAxisAlignment.end,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(ctx.tr('Later')),
-            ),
-            FilledButton.icon(
-              icon: const Icon(Icons.download_rounded, size: 18),
-              label: Text(ctx.tr('Update Now')),
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.primary,
-                foregroundColor: colors.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                openUrl(info.downloadUrl);
-              },
-            ),
-          ],
         );
       },
     ).then((_) {

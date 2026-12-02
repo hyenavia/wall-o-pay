@@ -74,7 +74,7 @@ class MorePage extends ConsumerWidget {
         trailing: Icon(
           Icons.chevron_right,
           size: 20,
-          color: colors.isDark ? AppColors.dewMint : colors.textMuted,
+          color: colors.textMuted,
         ),
         onTap: onTap,
       );
@@ -192,29 +192,39 @@ class MorePage extends ConsumerWidget {
         context,
         title: Text(context.tr('More Features')),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 48),
-        children: [
-          SectionHeader(title: context.tr('Money & Wallets')),
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(children: withDividers(moneyTiles)),
-          ),
-          if (planningTiles.isNotEmpty) ...[
+      body: AmbientGlassCanvas(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 48),
+          children: [
+            SectionHeader(title: context.tr('Money & Wallets')),
+            StaggeredFadeSlide(
+              child: AppCard(
+                padding: EdgeInsets.zero,
+                child: Column(children: withDividers(moneyTiles)),
+              ),
+            ),
+            if (planningTiles.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              SectionHeader(title: context.tr('Planning & Goals')),
+              StaggeredFadeSlide(
+                delay: const Duration(milliseconds: 70),
+                child: AppCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(children: withDividers(planningTiles)),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
-            SectionHeader(title: context.tr('Planning & Goals')),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: Column(children: withDividers(planningTiles)),
+            SectionHeader(title: context.tr('Tools & Settings')),
+            StaggeredFadeSlide(
+              delay: const Duration(milliseconds: 140),
+              child: AppCard(
+                padding: EdgeInsets.zero,
+                child: Column(children: withDividers(toolTiles)),
+              ),
             ),
           ],
-          const SizedBox(height: 16),
-          SectionHeader(title: context.tr('Tools & Settings')),
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(children: withDividers(toolTiles)),
-          ),
-        ],
+        ),
       ),
     );
   }

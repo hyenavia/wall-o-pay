@@ -13,7 +13,6 @@ import 'package:phosphor_glyphs/phosphor_glyphs.dart';
 import '../../core/format.dart';
 import '../../core/icons.dart';
 import '../../core/theme.dart';
-import '../../core/botanical_decorations.dart';
 import '../../core/l10n.dart';
 import '../../core/period.dart';
 import '../../core/widgets.dart';
@@ -77,79 +76,24 @@ class HomePage extends ConsumerWidget {
         );
 
     return Scaffold(
-      backgroundColor: colors.headerCanopyTop,
+      backgroundColor: colors.bg,
       body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
-        child: Stack(
-          children: [
-            // Atmospheric Vice City Sunset / Daylight Vertical Canopy Backdrop
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 240,
-              child: ExcludeSemantics(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset(
-                      colors.verticalBgAsset,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                    ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: colors.isDark
-                              ? [
-                                  colors.headerCanopyTop.withValues(alpha: 0.15),
-                                  colors.headerCanopyBottom.withValues(alpha: 0.55),
-                                ]
-                              : [
-                                  colors.headerCanopyTop.withValues(alpha: 0.52),
-                                  colors.headerCanopyBottom.withValues(alpha: 0.68),
-                                ],
-                        ),
-                      ),
-                    ),
-                  ],
+        value: colors.isDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: AmbientGlassCanvas(
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                _HomeHeader(
+                  name: name,
+                  onProfile: openProfile,
+                  onMore: openMore,
+                  onSettings: openSettings,
                 ),
-              ),
-            ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 140,
-              child: ExcludeSemantics(
-                child: IgnorePointer(
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      isComplex: true,
-                      painter: BotanicalCanopyPainter(
-                        opacity: 0.12,
-                        isDark: colors.isDark,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            SafeArea(
-              bottom: false,
-              child: Column(
-                children: [
-                  _HomeHeader(
-                    name: name,
-                    onProfile: openProfile,
-                    onMore: openMore,
-                    onSettings: openSettings,
-                  ),
-                  Expanded(
-                    child: _Sheet(
-                      child: txAsync.when(
+                Expanded(
+                  child: txAsync.when(
                     loading: () => Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -243,7 +187,7 @@ class HomePage extends ConsumerWidget {
                           ]);
                         },
                         child: ListView(
-                          padding: const EdgeInsets.fromLTRB(20, 18, 20, 96),
+                          padding: const EdgeInsets.fromLTRB(20, 6, 20, 96),
                           children: [
                             if (updateInfo != null) ...[
                               _UpdateBannerCard(
@@ -253,22 +197,34 @@ class HomePage extends ConsumerWidget {
                               ),
                               const SizedBox(height: 12),
                             ],
-                            const Padding(
-                              padding: EdgeInsets.only(bottom: 10),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
                               child: Row(
                                 children: [
-                                  Expanded(child: PeriodSwitcher(compact: true)),
-                                  PeriodTypeToggle(compact: true),
+                                  Flexible(
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: colors.glassSurface,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: colors.glassBorder),
+                                      ),
+                                      child: const PeriodSwitcher(compact: true),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const PeriodTypeToggle(compact: true),
                                 ],
                               ),
                             ),
-                            _BalanceCard(
-                              totalBalance: totalBalance,
-                              periodFlow: balance,
-                              periodLabel: context.tr(isWeekly ? 'Weekly Flow' : 'Monthly Flow'),
-                              income: income,
-                              expense: expense,
-                              savedPct: savedPct,
+                            StaggeredFadeSlide(
+                              child: _BalanceCard(
+                                totalBalance: totalBalance,
+                                periodFlow: balance,
+                                periodLabel: context.tr(isWeekly ? 'Weekly Flow' : 'Monthly Flow'),
+                                income: income,
+                                expense: expense,
+                                savedPct: savedPct,
+                              ),
                             ),
                             if (pendingList.isNotEmpty) ...[
                               const SizedBox(height: 12),
@@ -356,27 +312,30 @@ class HomePage extends ConsumerWidget {
                               ),
                             ],
                             const SizedBox(height: 14),
-                            DailyFinancialPulseCard(
-                              dailyAllowance: dailyAllowance,
-                              todayExpense: todayExpense,
-                              daysLeft: daysLeft,
-                              balance: balance,
-                              totalBudget: totalBudget,
-                              budgetSpent: budgetSpent,
-                              txCount: txs.length,
-                              budgetTitle: budgetTitle,
-                              onSetBudget: modules.budget
-                                  ? () => ref.read(tabIndexProvider.notifier).set(2)
-                                  : () {},
-                              onTapUpcomingBills: modules.recurring
-                                  ? () => Navigator.push(
-                                        context,
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => const RecurringPage(),
-                                        ),
-                                      )
-                                  : null,
-                              pulse: pulse,
+                            StaggeredFadeSlide(
+                              delay: const Duration(milliseconds: 80),
+                              child: DailyFinancialPulseCard(
+                                dailyAllowance: dailyAllowance,
+                                todayExpense: todayExpense,
+                                daysLeft: daysLeft,
+                                balance: balance,
+                                totalBudget: totalBudget,
+                                budgetSpent: budgetSpent,
+                                txCount: txs.length,
+                                budgetTitle: budgetTitle,
+                                onSetBudget: modules.budget
+                                    ? () => ref.read(tabIndexProvider.notifier).set(2)
+                                    : () {},
+                                onTapUpcomingBills: modules.recurring
+                                    ? () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute<void>(
+                                            builder: (_) => const RecurringPage(),
+                                          ),
+                                        )
+                                    : null,
+                                pulse: pulse,
+                              ),
                             ),
                             const SizedBox(height: 16),
                             SectionHeader(
@@ -385,26 +344,32 @@ class HomePage extends ConsumerWidget {
                               onAction: () => ref.read(tabIndexProvider.notifier).set(1),
                             ),
                             if (txs.isEmpty)
-                              EmptyStateCard(
-                                title: context.tr('Start recording your first transaction!'),
-                                subtitle: context.tr(
-                                  'Every small transaction brings you closer to your financial goals.',
+                              StaggeredFadeSlide(
+                                delay: const Duration(milliseconds: 180),
+                                child: EmptyStateCard(
+                                  title: context.tr('Start recording your first transaction!'),
+                                  subtitle: context.tr(
+                                    'Every small transaction brings you closer to your financial goals.',
+                                  ),
+                                  actionLabel: context.tr('Add transaction'),
+                                  onAction: () => showTransactionForm(context),
                                 ),
-                                actionLabel: context.tr('Add transaction'),
-                                onAction: () => showTransactionForm(context),
                               )
                             else
-                              TransactionGroupCard(
-                                children: [
-                                  for (final t in txs.take(4))
-                                    TransactionTile(
-                                      entry: t,
-                                      category: cats[t.categoryId],
-                                      trailingNote: shortDate(t.date),
-                                      onTap: () => showTransactionForm(context, entry: t),
-                                      onLongPress: () => showDuplicateTransactionForm(context, t),
-                                    ),
-                                ],
+                              StaggeredFadeSlide(
+                                delay: const Duration(milliseconds: 180),
+                                child: TransactionGroupCard(
+                                  children: [
+                                    for (final t in txs.take(4))
+                                      TransactionTile(
+                                        entry: t,
+                                        category: cats[t.categoryId],
+                                        trailingNote: shortDate(t.date),
+                                        onTap: () => showTransactionForm(context, entry: t),
+                                        onLongPress: () => showDuplicateTransactionForm(context, t),
+                                      ),
+                                  ],
+                                ),
                               ),
                             if (isGuest)
                               GuestBackupNudgeBanner(
@@ -416,18 +381,16 @@ class HomePage extends ConsumerWidget {
                     },
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-          ],
         ),
       ),
     );
   }
 }
 
-/// Header hijau di Beranda: foto, sapaan, status sinkronisasi, menu lainnya, dan pengaturan.
+/// Header Beranda terintegrasi di atas AmbientGlassCanvas: foto, sapaan, status sinkronisasi, menu lainnya, dan pengaturan.
 class _HomeHeader extends ConsumerWidget {
   const _HomeHeader({
     required this.name,
@@ -448,11 +411,11 @@ class _HomeHeader extends ConsumerWidget {
     final sync = ref.watch(syncStateProvider);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 14, 12, 22),
+      padding: const EdgeInsets.fromLTRB(20, 12, 16, 10),
       child: Row(
         children: [
           UserAvatar(size: 44, withGlassFrame: true, onTap: onProfile),
-          const SizedBox(width: 20),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -468,9 +431,7 @@ class _HomeHeader extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.isDark
-                              ? AppColors.freshSage
-                              : Colors.white.withValues(alpha: 0.85),
+                          color: colors.textMuted,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -482,7 +443,7 @@ class _HomeHeader extends ConsumerWidget {
                         height: 10,
                         child: CircularProgressIndicator(
                           strokeWidth: 1.8,
-                          color: colors.isDark ? AppColors.dewMint : Colors.white,
+                          color: colors.primary,
                         ),
                       ),
                     ],
@@ -497,8 +458,8 @@ class _HomeHeader extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
                   ),
                 ),
               ],
@@ -513,11 +474,9 @@ class _HomeHeader extends ConsumerWidget {
               height: 38,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: colors.isDark ? 0.12 : 0.18),
+                color: colors.glassSurface,
                 border: Border.all(
-                  color: colors.isDark
-                      ? AppColors.dewMint.withValues(alpha: 0.22)
-                      : Colors.white.withValues(alpha: 0.28),
+                  color: colors.glassBorder,
                   width: 1.0,
                 ),
               ),
@@ -525,7 +484,7 @@ class _HomeHeader extends ConsumerWidget {
               child: AppDuotoneIcon(
                 PhosphorIconsDuotone.squaresFour,
                 size: 20,
-                color: colors.isDark ? AppColors.dewMint : Colors.white,
+                color: colors.textPrimary,
               ),
             ),
             onPressed: onMore,
@@ -540,11 +499,9 @@ class _HomeHeader extends ConsumerWidget {
               height: 38,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: colors.isDark ? 0.12 : 0.18),
+                color: colors.glassSurface,
                 border: Border.all(
-                  color: colors.isDark
-                      ? AppColors.dewMint.withValues(alpha: 0.22)
-                      : Colors.white.withValues(alpha: 0.28),
+                  color: colors.glassBorder,
                   width: 1.0,
                 ),
               ),
@@ -552,118 +509,10 @@ class _HomeHeader extends ConsumerWidget {
               child: AppDuotoneIcon(
                 PhosphorIconsDuotone.gearSix,
                 size: 20,
-                color: colors.isDark ? AppColors.dewMint : Colors.white,
+                color: colors.textPrimary,
               ),
             ),
             onPressed: onSettings,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Lembar background berujung melengkung di bawah header hijau bergaya Enchanted Glasshouse.
-class _Sheet extends StatelessWidget {
-  const _Sheet({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.themeColors;
-    return Container(
-      clipBehavior: Clip.hardEdge,
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border(
-          top: BorderSide(
-            color: colors.borderOutline.withValues(alpha: colors.isDark ? 0.85 : 1.0),
-            width: 1.2,
-          ),
-        ),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: colors.isDark
-              ? const [
-                  Color(0xFF1C0B3B), // Twilight Purple canopy
-                  Color(0xFF14092B), // Deep Twilight Purple
-                  Color(0xFF0E0521), // Deep Midnight Plum
-                ]
-              : [
-                  colors.bg,
-                  const Color(0xFFF3EEFA),
-                  colors.bg,
-                ],
-          stops: const [0.0, 0.40, 1.0],
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Suasana Sunset / Daylight Vertikal Vice City
-          Positioned.fill(
-            child: Image.asset(
-              colors.verticalBgAsset,
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: colors.isDark
-                      ? [
-                          const Color(0xFF0E1738).withValues(alpha: 0.78),
-                          const Color(0xFF070D2B).withValues(alpha: 0.85),
-                          const Color(0xFF070D2B).withValues(alpha: 0.92),
-                        ]
-                      : [
-                          colors.bg.withValues(alpha: 0.86),
-                          colors.bg.withValues(alpha: 0.94),
-                          colors.bg.withValues(alpha: 0.97),
-                        ],
-                  stops: const [0.0, 0.40, 1.0],
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  isComplex: true,
-                  painter: BotanicalBackgroundPainter(isDark: colors.isDark),
-                ),
-              ),
-            ),
-          ),
-          child,
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 18,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      (colors.isDark ? colors.cardSurface : colors.bg)
-                          .withValues(alpha: 0.85),
-                      (colors.isDark ? colors.cardSurface : colors.bg)
-                          .withValues(alpha: 0.0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
           ),
         ],
       ),
@@ -770,13 +619,14 @@ class _BalanceCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           blurred(
             AnimatedMoneyCounter(
               amount: totalBalance,
               style: context.moneyStyle(
-                fontSize: 28,
+                fontSize: 34,
                 fontWeight: FontWeight.w800,
+                letterSpacing: -0.8,
                 color: Colors.white,
               ),
             ),
@@ -784,13 +634,18 @@ class _BalanceCard extends ConsumerWidget {
           const SizedBox(height: 10),
           Builder(
             builder: (ctx) {
-              final c = ctx.themeColors;
-              final flowColor = isSurplus ? c.onHeroIncome : c.onHeroExpense;
+              final flowColor = isSurplus
+                  ? const Color(0xFF6EE7B7)
+                  : const Color(0xFFFECDD3);
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.black.withValues(alpha: 0.26),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    width: 1,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -824,8 +679,12 @@ class _BalanceCard extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: Colors.black.withValues(alpha: 0.20),
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.14),
+                width: 1,
+              ),
             ),
             child: Row(
               children: [
@@ -833,7 +692,7 @@ class _BalanceCard extends ConsumerWidget {
                   child: _FlowTile(
                     icon: Icons.arrow_downward,
                     label: context.tr('Income'),
-                    value: rupiah(income),
+                    amount: income,
                     blurred: hidden,
                   ),
                 ),
@@ -843,7 +702,7 @@ class _BalanceCard extends ConsumerWidget {
                   child: _FlowTile(
                     icon: Icons.arrow_upward,
                     label: context.tr('Expense'),
-                    value: rupiah(expense),
+                    amount: expense,
                     blurred: hidden,
                   ),
                 ),
@@ -865,7 +724,6 @@ class _AccountsQuickBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.themeColors;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -879,9 +737,7 @@ class _AccountsQuickBar extends StatelessWidget {
             color: Colors.black.withValues(alpha: 0.22),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: colors.isDark
-                  ? AppColors.dewMint.withValues(alpha: 0.18)
-                  : Colors.white.withValues(alpha: 0.22),
+              color: Colors.white.withValues(alpha: 0.16),
               width: 1,
             ),
           ),
@@ -907,9 +763,7 @@ class _AccountsQuickBar extends StatelessWidget {
                     context.tr('Add accounts & wallets'),
                     style: TextStyle(
                       fontSize: 12,
-                      color: colors.isDark
-                          ? AppColors.freshSage
-                          : Colors.white.withValues(alpha: 0.88),
+                      color: Colors.white.withValues(alpha: 0.88),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -933,9 +787,7 @@ class _AccountsQuickBar extends StatelessWidget {
               Icon(
                 Icons.chevron_right_rounded,
                 size: 16,
-                color: colors.isDark
-                    ? AppColors.dewMint
-                    : Colors.white.withValues(alpha: 0.88),
+                color: Colors.white.withValues(alpha: 0.88),
               ),
             ],
           ),
@@ -1018,21 +870,20 @@ class _AccountsQuickBar extends StatelessWidget {
 }
 
 class _FlowTile extends StatelessWidget {
-  const _FlowTile({required this.icon, required this.label, required this.value, this.blurred = false});
+  const _FlowTile({required this.icon, required this.label, required this.amount, this.blurred = false});
 
   final IconData icon;
   final String label;
-  final String value;
+  final int amount;
   final bool blurred;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.themeColors;
-    final valueWidget = Text(
-      value,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+    final valueWidget = AnimatedMoneyCounter(
+      amount: amount,
+      duration: const Duration(milliseconds: 700),
       style: context.moneyStyle(
         fontSize: 14,
         fontWeight: FontWeight.w700,

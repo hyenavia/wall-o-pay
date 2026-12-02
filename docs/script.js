@@ -1,20 +1,11 @@
 /**
- * Wall o' Pay — Landing Page Interactive Logic
- * Concept adapted from Lunera | Signature Vice City Sunset Theme
- *
- * Features:
- * - Bilingual Support (EN default | ID) with instant 0ms switch & localStorage persistence
- * - Interactive Multi-Currency Preview (IDR primary | USD global) across Mockups, Widgets & Calibrator
- * - Dynamic Greeting & Live Time in Phone Mockup
- * - Interactive Cashflow Command Engine Switcher (Pulse, Pools, Rapid, Debt)
- * - Interactive Daily Budget Pulse Calibrator (Real-Time Income Slider)
- * - GitHub Releases API Version Sync with Direct APK Asset Resolution
- * - Active ScrollSpy & Header Elevation
- * - Accessible Mobile Navigation Drawer
+ * Wall o' Pay: Landing page interactive logic
+ * Bilingual (EN default / ID), multi-currency preview (IDR / USD),
+ * mode switcher, budget calibrator, and GitHub Releases APK resolution.
  */
 
 const REPO_NAME = "hyenavia/wall-o-pay";
-const APP_VERSION = "3.7.0";
+const APP_VERSION = "3.10.1";
 
 let activeLang = "en";
 let activeCurrency = "IDR";
@@ -30,59 +21,60 @@ const I18N = {
     navWidgets: "Widgets",
     navArchitecture: "Architecture",
     navFaq: "FAQ",
+    navMenuLabel: "Menu",
     downloadApkShort: "Download APK",
-    heroKicker: `Version ${APP_VERSION} · 100% Offline-First Finance`,
-    heroTitle: 'Grow Better<br><em class="hero-title-accent">Financial Habits.</em>',
+    heroKicker: `Version ${APP_VERSION} · Offline-first Android finance`,
+    heroTitle: 'Grow better<br><em class="hero-title-accent">financial habits</em>',
     heroLead:
-      "A personal finance fortress engineered for steady growth. Instant 0ms local SQLite writes, autonomous 50/30/20 budget pools, and multi-currency support (IDR & 6 global currencies)—safeguarded by biometric Keystore security.",
-    heroExploreBtn: "Explore Architecture",
+      "An offline-first personal finance app for Android. Record transactions locally with Drift SQLite, manage 50/30/20 budget pools, and switch between IDR and 6 global currencies, protected by Android Keystore biometrics.",
+    heroExploreBtn: "Inspect architecture",
     abiNote:
       'Default APK targets Android 64-bit (<code>arm64-v8a</code>). Using a 32-bit device or emulator? <a href="https://github.com/hyenavia/wall-o-pay/releases/latest" target="_blank" rel="noopener">Choose another ABI on GitHub Releases</a>.',
-    proofZeroTelemetry: "Zero Telemetry",
-    proofSqlite: "0ms Drift SQLite",
-    proofGlobal: "IDR & Global Currencies",
-    proofOpenSource: "Free & Open Source",
-    cap1Title: "0ms Drift SQLite Engine",
-    cap1Desc: "Pure offline-first architecture with instant sub-millisecond local queries.",
-    cap2Title: "Hardware Keystore Shield",
-    cap2Desc: "2,048-iteration salted HMAC-SHA256 & biometric unlock in Android sandbox.",
-    cap3Title: "50/30/20 Smart Pools",
-    cap3Desc: "Autonomous distribution into Needs, Wants, and Savings with monthly rollover.",
-    cap4Title: "Sovereign Data Vault",
-    cap4Desc: "Zero ads, zero trackers, and free unmetered PDF, CSV & JSON statement exports.",
-    trackEyebrow: "✦ Interactive Engine ✦",
-    trackTitle: "Command Your Flow, <em>In Real-Time</em>",
+    proofZeroTelemetry: "Zero telemetry",
+    proofSqlite: "Local Drift SQLite",
+    proofGlobal: "IDR & global currencies",
+    proofOpenSource: "MIT open source",
+    cap1Title: "Local Drift SQLite engine",
+    cap1Desc: "Offline-first storage with instant local reads and writes without waiting for a server.",
+    cap2Title: "Hardware Keystore lock",
+    cap2Desc: "2,048-iteration salted HMAC-SHA256 PIN hashing and native biometric unlock.",
+    cap3Title: "50/30/20 budget pools",
+    cap3Desc: "Automatic allocation into Needs, Wants, and Savings with monthly rollover.",
+    cap4Title: "Portable local exports",
+    cap4Desc: "No ads, no trackers, and free PDF, CSV, and JSON statement exports.",
+    trackEyebrow: "Interactive preview",
+    trackTitle: "Command your cashflow <em>in real time</em>",
     trackLead:
-      "Tap any mode below or switch currency to see how Wall o' Pay calculates and protects your financial horizon without leaving the page.",
-    trackEngineKicker: "Adaptive Cashflow Engine",
+      "Select a mode or switch currency below to preview how Wall o' Pay calculates your daily safe quota and monthly pools.",
+    trackEngineKicker: "Interactive preview mode",
     modePulseName: "Daily Pulse Radar",
-    modePulseDetail: "Safe spending speed",
-    modePoolsName: "50/30/20 Pools",
-    modePoolsDetail: "Autonomous rollover",
-    modeRapidName: "Rapid 5s Logging",
-    modeRapidDetail: "Inline arithmetic math",
-    modeDebtName: "Debt & Split Bills",
-    modeDebtDetail: "Due date payoff alerts",
-    trackFeat1Title: "Dynamic Spending Pulse",
+    modePulseDetail: "Safe spending pace",
+    modePoolsName: "50/30/20 pools",
+    modePoolsDetail: "Monthly rollover",
+    modeRapidName: "Rapid 5s logging",
+    modeRapidDetail: "Inline arithmetic",
+    modeDebtName: "Debt & split bills",
+    modeDebtDetail: "Due date alerts",
+    trackFeat1Title: "Dynamic spending pulse",
     trackFeat1Desc:
-      "Dynamically calibrates your daily limit based on remaining month days and fixed obligations.",
-    trackFeat2Title: "Built in Indonesia, Ready Everywhere",
+      "Adjusts your daily spending limit automatically based on remaining cycle days and fixed bills.",
+    trackFeat2Title: "Built in Indonesia, ready globally",
     trackFeat2Desc:
-      "Starts in Rupiah (IDR) and Indonesian or English, with instant switching to USD, EUR, GBP, SGD, MYR, and JPY.",
-    widgetsEyebrow: "✦ Glanceable Offline Care ✦",
-    widgetsTitle: "Glanceable Numbers, <em>Right on Your Screen</em>",
+      "Defaults to Rupiah (IDR) and Indonesian or English, with offline switching to USD, EUR, GBP, SGD, MYR, and JPY.",
+    widgetsEyebrow: "Android home screen widgets",
+    widgetsTitle: "Glanceable numbers, <em>right on your screen</em>",
     widgetsLead:
-      "Command your cashflow without unlocking the full app. Native Android Home Screen widgets powered by Wall o' Pay's instant local Drift SQLite database.",
-    w1Brand: "DAILY PULSE RADAR",
+      "Check your cashflow without opening the full app. Native Android home screen widgets backed by your local Drift SQLite database.",
+    w1Brand: "Daily pulse radar",
     w1Status: "Safe",
     w1DialSub: "SAFE TODAY",
-    w1Foot: "Remaining November Quota",
-    w2Brand: "QUICK 5s LOG",
-    w2Status: "0ms Local",
-    w2Item1: "☕ Dining & Coffee",
-    w2Item2: "🛒 Supermarket Needs",
-    w2Foot: "Tap icon on home screen to log in 5s",
-    w3Brand: "50/30/20 ALLOCATION",
+    w1Foot: "Remaining November quota",
+    w2Brand: "Quick 5s log",
+    w2Status: "Local",
+    w2Item1: "Dining & coffee",
+    w2Item2: "Supermarket needs",
+    w2Foot: "Tap home screen widget to log in 5s",
+    w3Brand: "50/30/20 allocation",
     w3Status: "Balanced",
     w3Needs: "Needs (50%)",
     w3NeedsPct: "62% spent",
@@ -90,67 +82,73 @@ const I18N = {
     w3WantsPct: "40% spent",
     w3Savings: "Savings (20%)",
     w3SavingsPct: "85% saved",
-    archEyebrow: "✦ Architectural Integrity ✦",
-    archTitle: "Engineered for <em>Zero Compromise</em>",
+    archEyebrow: "Architecture & calibrator",
+    archTitle: "Engineered for <em>offline control</em>",
     archLead:
-      "Test drive our live budget calibrator below, or explore the cryptographic fortress shielding your financial privacy.",
-    calBadge: "Live Calibrator",
-    calTitle: "Calibrate Your Daily Safe Velocity",
+      "Test the live budget calibrator below, or inspect how local storage and Android Keystore protect your financial records.",
+    calBadge: "Live calibrator",
+    calTitle: "Calibrate your daily safe pace",
     calDailyLabel: "Daily Safe Pulse",
     calNeedsLabel: "Needs (50%)",
     calSavingsLabel: "Savings (20%)",
-    bentoKeyTitle: "Hardware Biometric Keystore",
+    bentoKeyTitle: "Hardware biometric Keystore",
     bentoKeyDesc:
-      "PIN never stored in plaintext. Key-stretched with 2,048-iteration salted HMAC-SHA256 inside Android Keystore hardware.",
-    bentoSqlTitle: "Zero Cloud Latency",
+      "PIN is never stored in plaintext. It is hashed with 2,048-iteration salted HMAC-SHA256 inside Android Keystore.",
+    bentoSqlTitle: "Zero cloud dependency",
     bentoSqlDesc:
-      "Drift SQLite compiles straight into native C SQLite bindings. Reads and writes take less than 0.2ms.",
-    bentoExportTitle: "Free Export & Global Multi-Currency",
+      "Drift SQLite compiles straight to native C SQLite bindings so reads and writes run locally on device.",
+    bentoExportTitle: "Free export & multi-currency",
     bentoExportDesc:
-      "Built with Indonesian Rupiah (IDR) as primary and ready for global users with USD, EUR, GBP, SGD, MYR, and JPY display—plus unlimited PDF, CSV, and JSON backups with zero paywalls.",
-    badgePdf: "PDF Reports",
-    badgeCsv: "CSV Spreadsheets",
-    badgeJson: "JSON Backup",
-    faqEyebrow: "✦ The Wall o' Pay Lore ✦",
-    faqTitle: "Clear Answers.<br><em>Zero Surprises.</em>",
+      "Built with Indonesian Rupiah (IDR) as primary and ready for USD, EUR, GBP, SGD, MYR, and JPY display, plus free PDF, CSV, and JSON backups with no paywalls.",
+    badgePdf: "PDF reports",
+    badgeCsv: "CSV spreadsheets",
+    badgeJson: "JSON backup",
+    themesEyebrow: "Two coastal atmospheres",
+    themesTitle: "Choose your <em>coast</em>",
+    themesLead:
+      "One layout, two palettes. Keep the nocturnal Vice City Sunset default or switch to crisp Vice City Daylight anytime.",
+    themeSunsetSub: "Nocturnal twilight plum, sunset magenta, and ocean cyan",
+    themeDaylightSub: "Soft lavender plum, crimson magenta, and ocean sapphire contrast",
+    faqEyebrow: "About Wall o' Pay",
+    faqTitle: "Clear answers,<br><em>zero surprises</em>",
     faqQuote:
-      "“A protective financial fortress where every payment you make and save is nurtured to grow into a brighter tomorrow.”",
+      "“A private financial space where every payment you record and every savings reserve stays under your own control.”",
     faqSub:
-      "Wall o' Pay is open-source, offline-first, and completely free of predatory trackers or forced cloud subscriptions.",
+      "Wall o' Pay is open-source, offline-first, and free of ad trackers or forced cloud subscriptions.",
     faqQ1: "Is Wall o' Pay completely free and ad-free?",
     faqA1:
-      "Yes. Wall o' Pay is 100% open-source under the MIT License—there are no ads, no trackers, no subscriptions, and zero paywalls on PDF, CSV, or JSON exports.",
+      "Yes. Wall o' Pay is 100% open-source under the MIT License. There are no ads, no trackers, no subscriptions, and zero paywalls on PDF, CSV, or JSON exports.",
     faqQ2: "Does it work completely without an internet connection?",
     faqA2:
-      "Yes. Wall o' Pay uses an offline-first Drift SQLite engine, so logging transactions, checking your Daily Financial Pulse, and reviewing analytics work instantaneously with 0ms latency even in airplane mode.",
+      "Yes. Wall o' Pay uses an offline-first Drift SQLite engine, so logging transactions, checking your Daily Financial Pulse, and reviewing analytics work locally even in airplane mode.",
     faqQ3: "Can I use currencies other than Indonesian Rupiah (IDR)?",
     faqA3:
-      "Yes. While IDR (Rp) is the primary default, you can switch anytime in Settings or Onboarding to USD ($), EUR (€), GBP (£), SGD (S$), MYR (RM), or JPY (¥) with matching number separators and quick-amount presets—all 100% offline.",
+      "Yes. While IDR (Rp) is the primary default, you can switch anytime in Settings or Onboarding to USD ($), EUR (€), GBP (£), SGD (S$), MYR (RM), or JPY (¥) with matching number separators and quick-amount presets, all 100% offline.",
     faqQ4: "How are my PIN and biometric credentials protected?",
     faqA4:
-      "Your PIN is never saved in plaintext—it is protected with 2,048-iteration salted HMAC-SHA256 hashing within the Android Keystore hardware module, alongside native biometric fingerprint and face unlock.",
+      "Your PIN is never saved in plaintext. It is protected with 2,048-iteration salted HMAC-SHA256 hashing within the Android Keystore hardware module, alongside native biometric fingerprint and face unlock.",
     faqQ5: "Why is it distributed as a direct APK via GitHub Releases?",
     faqA5:
-      "Direct distribution via GitHub Releases allows anyone to inspect the source code, verify builds, and install updates immediately without corporate app store delays.",
-    artEyebrow: "✦ Vice City Sunset Aesthetic ✦",
-    artTitle: 'Signature Atmosphere.<br><em class="hero-title-accent">Built For Focus &amp; Financial Peace.</em>',
+      "Direct distribution via GitHub Releases allows anyone to inspect the source code, verify builds, and install updates immediately without app store review delays.",
+    artEyebrow: "Vice City Sunset palette",
+    artTitle: 'Signature atmosphere,<br><em class="hero-title-accent">built for daily focus</em>',
     artLead:
-      "A neon-infused sanctuary engineered with 1980s synthwave nostalgia and cutting-edge offline computing.",
-    ctaEyebrow: "✦ Sovereign Financial Sanctuary ✦",
-    ctaTitle: 'Start Growing Your<br><em class="hero-title-accent">Financial Future.</em>',
+      "Warm twilight plum surfaces paired with high-contrast figures for calm evening budget reviews.",
+    ctaEyebrow: "Offline personal finance",
+    ctaTitle: 'Start building your<br><em class="hero-title-accent">financial habit</em>',
     ctaLead:
-      "Make every financial decision count with Wall o' Pay. 100% private, offline-first, and beautifully engineered for daily peace of mind.",
-    viewReleaseNotes: "View Release Notes",
+      "Keep every transaction and budget pool on your device with Wall o' Pay. Private, offline-first, and open source.",
+    viewReleaseNotes: "View release notes",
     footerTagline:
-      "Your money, under your control. A modern, offline-first personal finance application crafted in Indonesia with global multi-currency support.",
+      "Your money, under your control. An offline-first personal finance application crafted in Indonesia with global multi-currency support.",
     footerNavTitle: "Navigation",
-    footerInteractive: "Interactive Engine",
-    footerWidgets: "Android Widgets",
-    footerCommunityTitle: "Open Source & Community",
-    footerGithub: "GitHub Repository",
+    footerInteractive: "Interactive preview",
+    footerWidgets: "Android widgets",
+    footerCommunityTitle: "Open source & community",
+    footerGithub: "GitHub repository",
     footerChangelog: "Changelog",
     footerLicense: "MIT License",
-    footerFeedback: "Feedback Form"
+    footerFeedback: "Feedback form"
   },
   id: {
     skipLink: "Lewati ke konten utama",
@@ -160,59 +158,60 @@ const I18N = {
     navWidgets: "Widget",
     navArchitecture: "Arsitektur",
     navFaq: "FAQ",
+    navMenuLabel: "Menu",
     downloadApkShort: "Unduh APK",
-    heroKicker: `Versi ${APP_VERSION} · Keuangan 100% Offline-First`,
-    heroTitle: 'Bangun Kebiasaan<br><em class="hero-title-accent">Finansial Sehat.</em>',
+    heroKicker: `Versi ${APP_VERSION} · Keuangan Android offline-first`,
+    heroTitle: 'Bangun kebiasaan<br><em class="hero-title-accent">finansial sehat</em>',
     heroLead:
-      "Benteng keuangan pribadi untuk pertumbuhan stabil. Tulis SQLite lokal 0ms, pos anggaran 50/30/20 otomatis, dan dukungan multi-mata uang (IDR & 6 mata uang global)—dilindungi keamanan biometrik Keystore.",
-    heroExploreBtn: "Jelajahi Arsitektur",
+      "Aplikasi keuangan pribadi offline-first untuk Android. Catat transaksi secara lokal dengan Drift SQLite, atur pos anggaran 50/30/20, dan gunakan IDR atau 6 mata uang global dengan kunci biometrik Android Keystore.",
+    heroExploreBtn: "Lihat arsitektur",
     abiNote:
       'APK bawaan menargetkan Android 64-bit (<code>arm64-v8a</code>). Memakai perangkat 32-bit atau emulator? <a href="https://github.com/hyenavia/wall-o-pay/releases/latest" target="_blank" rel="noopener">Pilih ABI lain di GitHub Releases</a>.',
-    proofZeroTelemetry: "Tanpa Telemetri",
-    proofSqlite: "0ms Drift SQLite",
-    proofGlobal: "IDR & Mata Uang Global",
-    proofOpenSource: "Gratis & Open Source",
-    cap1Title: "Mesin Drift SQLite 0ms",
-    cap1Desc: "Arsitektur offline-first murni dengan kueri lokal sekejap di bawah 1 milidetik.",
-    cap2Title: "Perisai Hardware Keystore",
-    cap2Desc: "Hash HMAC-SHA256 2.048 iterasi & kunci biometrik aman di sandbox Android.",
-    cap3Title: "Pos Pintar 50/30/20",
-    cap3Desc: "Pembagian otomatis ke Kebutuhan, Keinginan, dan Tabungan dengan rollover.",
-    cap4Title: "Brankas Data Berdaulat",
-    cap4Desc: "Bebas iklan, bebas pelacak, dan ekspor laporan PDF, CSV & JSON tanpa batas.",
-    trackEyebrow: "✦ Mesin Interaktif ✦",
-    trackTitle: "Kendalikan Arus Kas, <em>Secara Nyata</em>",
+    proofZeroTelemetry: "Tanpa telemetri",
+    proofSqlite: "Drift SQLite lokal",
+    proofGlobal: "IDR & mata uang global",
+    proofOpenSource: "Open source MIT",
+    cap1Title: "Mesin Drift SQLite lokal",
+    cap1Desc: "Penyimpanan offline-first dengan baca dan tulis data lokal tanpa menunggu server.",
+    cap2Title: "Kunci Hardware Keystore",
+    cap2Desc: "Hash PIN salted HMAC-SHA256 2.048 iterasi dan buka kunci biometrik native.",
+    cap3Title: "Pos anggaran 50/30/20",
+    cap3Desc: "Pembagian otomatis ke Kebutuhan, Keinginan, dan Tabungan dengan rollover bulanan.",
+    cap4Title: "Ekspor data lokal bebas",
+    cap4Desc: "Tanpa iklan, tanpa pelacak, serta ekspor laporan PDF, CSV, dan JSON gratis.",
+    trackEyebrow: "Pratinjau interaktif",
+    trackTitle: "Kendalikan arus kas <em>secara langsung</em>",
     trackLead:
-      "Ketuk mode di bawah atau ganti mata uang untuk melihat bagaimana Wall o' Pay menghitung dan menjaga batas aman harian Anda.",
-    trackEngineKicker: "Mesin Arus Kas Adaptif",
+      "Pilih mode atau ganti mata uang di bawah untuk melihat bagaimana Wall o' Pay menghitung kuota harian dan pos bulanan Anda.",
+    trackEngineKicker: "Mode pratinjau interaktif",
     modePulseName: "Radar Nadi Harian",
     modePulseDetail: "Laju belanja aman",
     modePoolsName: "Pos 50/30/20",
-    modePoolsDetail: "Rollover otomatis",
-    modeRapidName: "Catat Cepat 5 Detik",
+    modePoolsDetail: "Rollover bulanan",
+    modeRapidName: "Catat cepat 5 detik",
     modeRapidDetail: "Kalkulator langsung",
-    modeDebtName: "Utang & Patungan",
+    modeDebtName: "Utang & patungan",
     modeDebtDetail: "Pengingat jatuh tempo",
-    trackFeat1Title: "Nadi Belanja Dinamis",
+    trackFeat1Title: "Nadi belanja dinamis",
     trackFeat1Desc:
-      "Menyesuaikan kuota harian otomatis berdasarkan sisa hari periode dan tagihan rutin.",
-    trackFeat2Title: "Karya Indonesia, Siap Global",
+      "Menyesuaikan batas belanja harian secara otomatis berdasarkan sisa hari periode dan tagihan rutin.",
+    trackFeat2Title: "Karya Indonesia, siap global",
     trackFeat2Desc:
-      "Hadir dengan Rupiah (IDR) dan Bahasa Indonesia/Inggris, serta mendukung USD, EUR, GBP, SGD, MYR, dan JPY.",
-    widgetsEyebrow: "✦ Informasi Sekilas Offline ✦",
-    widgetsTitle: "Angka Penting, <em>Langsung di Layar Utama</em>",
+      "Hadir dengan Rupiah (IDR) dan Bahasa Indonesia/Inggris, serta mendukung USD, EUR, GBP, SGD, MYR, dan JPY secara offline.",
+    widgetsEyebrow: "Widget layar utama Android",
+    widgetsTitle: "Angka penting, <em>langsung di layar utama</em>",
     widgetsLead:
-      "Pantau arus kas tanpa membuka penuh aplikasi. Widget layar utama Android bertenaga database lokal Drift SQLite.",
-    w1Brand: "RADAR NADI HARIAN",
+      "Pantau arus kas tanpa membuka penuh aplikasi lewat widget Android yang membaca database lokal Drift SQLite.",
+    w1Brand: "Radar nadi harian",
     w1Status: "Aman",
     w1DialSub: "AMAN HARI INI",
-    w1Foot: "Sisa Kuota November",
-    w2Brand: "CATAT CEPAT 5 DETIK",
-    w2Status: "0ms Lokal",
-    w2Item1: "☕ Kopi & Makan",
-    w2Item2: "🛒 Belanja Kebutuhan",
-    w2Foot: "Ketuk ikon di layar utama untuk catat 5 detik",
-    w3Brand: "ALOKASI 50/30/20",
+    w1Foot: "Sisa kuota November",
+    w2Brand: "Catat cepat 5 detik",
+    w2Status: "Lokal",
+    w2Item1: "Kopi & makan",
+    w2Item2: "Belanja kebutuhan",
+    w2Foot: "Ketuk widget di layar utama untuk catat 5 detik",
+    w3Brand: "Alokasi 50/30/20",
     w3Status: "Seimbang",
     w3Needs: "Kebutuhan (50%)",
     w3NeedsPct: "62% terpakai",
@@ -220,67 +219,73 @@ const I18N = {
     w3WantsPct: "40% terpakai",
     w3Savings: "Tabungan (20%)",
     w3SavingsPct: "85% tersimpan",
-    archEyebrow: "✦ Integritas Arsitektur ✦",
-    archTitle: "Dirancang Tanpa <em>Kompromi</em>",
+    archEyebrow: "Arsitektur & kalibrator",
+    archTitle: "Dirancang untuk <em>kendali offline</em>",
     archLead:
-      "Uji kalibrator anggaran di bawah ini, atau lihat benteng kriptografi yang melindungi privasi keuangan Anda.",
-    calBadge: "Kalibrator Langsung",
-    calTitle: "Kalibrasi Batas Aman Harian Anda",
+      "Coba kalibrator anggaran di bawah ini, atau lihat bagaimana penyimpanan lokal dan Android Keystore menjaga data keuangan Anda.",
+    calBadge: "Kalibrator langsung",
+    calTitle: "Kalibrasi laju belanja harian Anda",
     calDailyLabel: "Nadi Aman Harian",
     calNeedsLabel: "Kebutuhan (50%)",
     calSavingsLabel: "Tabungan (20%)",
-    bentoKeyTitle: "Biometric Hardware Keystore",
+    bentoKeyTitle: "Biometric hardware Keystore",
     bentoKeyDesc:
-      "PIN tidak pernah disimpan sebagai teks polos. Di-hash 2.048 iterasi salted HMAC-SHA256 di modul Android Keystore.",
-    bentoSqlTitle: "Nol Latensi Cloud",
+      "PIN tidak pernah disimpan sebagai teks polos, melainkan di-hash dengan salted HMAC-SHA256 2.048 iterasi di Android Keystore.",
+    bentoSqlTitle: "Tanpa ketergantungan cloud",
     bentoSqlDesc:
-      "Drift SQLite dikompilasi langsung ke binding C SQLite native. Baca dan tulis data kurang dari 0,2ms.",
-    bentoExportTitle: "Ekspor Gratis & Multi-Mata Uang Global",
+      "Drift SQLite dikompilasi langsung ke binding C SQLite native sehingga baca dan tulis berjalan lokal di perangkat.",
+    bentoExportTitle: "Ekspor gratis & multi-mata uang",
     bentoExportDesc:
-      "Dibuat di Indonesia dengan IDR sebagai utama dan siap dipakai secara global (USD, EUR, GBP, SGD, MYR, JPY)—lengkap dengan ekspor PDF, CSV, dan JSON gratis.",
+      "Dibuat di Indonesia dengan IDR sebagai utama dan siap dipakai dengan tampilan USD, EUR, GBP, SGD, MYR, serta JPY, lengkap dengan cadangan PDF, CSV, dan JSON gratis.",
     badgePdf: "Laporan PDF",
     badgeCsv: "Spreadsheet CSV",
     badgeJson: "Cadangan JSON",
-    faqEyebrow: "✦ Kisah Wall o' Pay ✦",
-    faqTitle: "Jawaban Jelas.<br><em>Tanpa Kejutan.</em>",
+    themesEyebrow: "Dua atmosfer pesisir",
+    themesTitle: "Pilih suasana <em>pantai Anda</em>",
+    themesLead:
+      "Satu tata letak, dua palet warna. Pertahankan tema malam Vice City Sunset atau beralih ke Vice City Daylight kapan saja.",
+    themeSunsetSub: "Plum malam pekat, magenta senja, dan cyan pesisir",
+    themeDaylightSub: "Lavender plum lembut, magenta kirmizi, dan kontras safir siang hari",
+    faqEyebrow: "Tentang Wall o' Pay",
+    faqTitle: "Jawaban jelas,<br><em>tanpa kejutan</em>",
     faqQuote:
-      "“Benteng keuangan yang melindungi setiap pengeluaran dan tabungan Anda agar tumbuh menuju masa depan yang lebih cerah.”",
+      "“Ruang keuangan pribadi tempat setiap transaksi yang Anda catat dan dana tabungan tetap berada di bawah kendali Anda.”",
     faqSub:
-      "Wall o' Pay bersifat open-source, offline-first, dan sepenuhnya bebas dari pelacak maupun langganan paksa.",
+      "Wall o' Pay bersifat open-source, offline-first, dan bebas dari pelacak iklan maupun langganan cloud paksa.",
     faqQ1: "Apakah Wall o' Pay benar-benar gratis dan bebas iklan?",
     faqA1:
-      "Ya. Wall o' Pay 100% open-source berlisensi MIT—tanpa iklan, tanpa pelacak, tanpa langganan, dan ekspor PDF, CSV, maupun JSON gratis selamanya.",
+      "Ya. Wall o' Pay 100% open-source berlisensi MIT. Tanpa iklan, tanpa pelacak, tanpa langganan, dan ekspor PDF, CSV, maupun JSON gratis selamanya.",
     faqQ2: "Apakah aplikasi tetap berjalan penuh tanpa koneksi internet?",
     faqA2:
-      "Ya. Mesin Drift SQLite offline-first membuat pencatatan transaksi, Radar Nadi Harian, dan analitik bekerja instan 0ms bahkan dalam mode pesawat.",
+      "Ya. Mesin Drift SQLite offline-first membuat pencatatan transaksi, Radar Nadi Harian, dan analitik bekerja lokal bahkan dalam mode pesawat.",
     faqQ3: "Apakah bisa memakai mata uang selain Rupiah (IDR)?",
     faqA3:
       "Ya. Meski IDR (Rp) menjadi default utama, Anda bisa beralih kapan saja di Pengaturan atau Onboarding ke USD ($), EUR (€), GBP (£), SGD (S$), MYR (RM), atau JPY (¥) secara offline.",
     faqQ4: "Bagaimana PIN dan biometrik saya diamankan?",
     faqA4:
-      "PIN tidak pernah disimpan polos—melainkan di-hash dengan salted HMAC-SHA256 2.048 iterasi di Android Keystore bersama kunci sidik jari dan wajah.",
+      "PIN tidak pernah disimpan polos, melainkan di-hash dengan salted HMAC-SHA256 2.048 iterasi di Android Keystore bersama kunci sidik jari dan wajah.",
     faqQ5: "Mengapa dirilis sebagai APK langsung di GitHub Releases?",
     faqA5:
-      "Distribusi langsung melalui GitHub Releases memudahkan siapa pun meninjau kode sumber, memverifikasi build, dan mengunduh pembaruan secara instan.",
-    artEyebrow: "✦ Estetika Vice City Sunset ✦",
-    artTitle: 'Atmosfer Khas.<br><em class="hero-title-accent">Untuk Fokus &amp; Ketenangan Finansial.</em>',
+      "Distribusi langsung melalui GitHub Releases memudahkan siapa pun meninjau kode sumber, memverifikasi build, dan mengunduh pembaruan secara langsung tanpa jeda peninjauan toko aplikasi.",
+    artEyebrow: "Palet Vice City Sunset",
+    artTitle: 'Atmosfer khas,<br><em class="hero-title-accent">dirancang untuk fokus</em>',
     artLead:
-      "Ruang visual bernuansa synthwave 1980-an yang dipadukan dengan komputasi offline modern.",
-    ctaEyebrow: "✦ Benteng Finansial Pribadi ✦",
-    ctaTitle: 'Mulai Bangun<br><em class="hero-title-accent">Masa Depan Finansial.</em>',
+      "Permukaan plum senja yang hangat dipadukan dengan angka kontras tinggi untuk tinjauan anggaran harian yang tenang.",
+    ctaEyebrow: "Keuangan pribadi offline",
+    ctaTitle: 'Mulai bangun<br><em class="hero-title-accent">kebiasaan finansial</em>',
     ctaLead:
-      "Jadikan setiap keputusan finansial lebih terarah bersama Wall o' Pay. 100% privat, offline-first, dan dirancang untuk ketenangan harian.",
-    viewReleaseNotes: "Lihat Catatan Rilis",
+      "Simpan setiap transaksi dan pos anggaran di perangkat Anda bersama Wall o' Pay. Privat, offline-first, dan open source.",
+    viewReleaseNotes: "Lihat catatan rilis",
     footerTagline:
       "Uang Anda, kendali Anda. Aplikasi keuangan pribadi offline-first yang dibuat di Indonesia dengan dukungan multi-mata uang global.",
     footerNavTitle: "Navigasi",
-    footerInteractive: "Mesin Interaktif",
+    footerInteractive: "Pratinjau interaktif",
     footerWidgets: "Widget Android",
-    footerCommunityTitle: "Open Source & Komunitas",
+    footerCommunityTitle: "Open source & komunitas",
     footerGithub: "Repositori GitHub",
-    footerChangelog: "Catatan Perubahan",
+    footerChangelog: "Catatan perubahan",
     footerLicense: "Lisensi MIT",
-    footerFeedback: "Formulir Masukan"
+    footerFeedback: "Formulir masukan"
   }
 };
 
@@ -294,18 +299,18 @@ const MODE_DATA = {
         badgeText: "Safe Speed",
         badgeClass: "badge-safe",
         meterScale: 0.38,
-        meterGradient: "linear-gradient(90deg, var(--emerald), var(--neon-cyan))",
+        meterGradient: "var(--oled-emerald)",
         stats: [
           { label: "Remaining", val: "Rp 4.35M", pos: false },
           { label: "Cycle", val: "18 Days", pos: false },
           { label: "Buffer", val: "+14.2%", pos: true }
         ],
         txTitle: "Primary Salary (Cashflow In)",
-        txSub: "Direct Deposit • Today",
+        txSub: "Direct Deposit · Today",
         txAmount: "+Rp 8.500.000",
         txIsPositive: true,
         tx2Title: "Morning Espresso & Oat",
-        tx2Sub: "Wants Pool • 08:24",
+        tx2Sub: "Wants Pool · 08:24",
         tx2Amount: "-Rp 34.000",
         tx2IsPositive: false,
         dockTab: "home",
@@ -327,25 +332,25 @@ const MODE_DATA = {
         cardLabel: "Monthly Pool Allocation",
         amount: "Rp 8.500.000",
         amountSub: "Needs (50%) · Wants (30%) · Savings (20%)",
-        badgeText: "Autonomous",
+        badgeText: "50/30/20",
         badgeClass: "badge-pools",
         meterScale: 0.5,
-        meterGradient: "linear-gradient(90deg, var(--sunset-magenta) 50%, var(--neon-cyan) 80%, var(--emerald) 100%)",
+        meterGradient: "var(--oled-cyan)",
         stats: [
           { label: "Needs", val: "Rp 4.25M", pos: false },
           { label: "Wants", val: "Rp 2.55M", pos: false },
           { label: "Saved", val: "Rp 1.70M", pos: true }
         ],
         txTitle: "Emergency Reserve Deposit",
-        txSub: "Savings Pool (20%) • Automatic",
+        txSub: "Savings Pool (20%) · Automatic",
         txAmount: "+Rp 1.700.000",
         txIsPositive: true,
         tx2Title: "Monthly Fiber & Utilities",
-        tx2Sub: "Needs Pool (50%) • Auto-Logged",
+        tx2Sub: "Needs Pool (50%) · Auto-Logged",
         tx2Amount: "-Rp 420.000",
         tx2IsPositive: false,
         dockTab: "budget",
-        card2Label: "Needs Pool Exhaustion",
+        card2Label: "Needs Pool Usage",
         card2Value: "62% Spent",
         card2Sub: "Groceries & utilities on track",
         chartLine: "M0,54 Q55,44 105,34 T175,28 T220,20",
@@ -360,37 +365,37 @@ const MODE_DATA = {
         mascotAvatar: "images/chibi/chibi_03.png"
       },
       rapid: {
-        cardLabel: "Instant SQLite Transaction",
+        cardLabel: "Local SQLite Transaction",
         amount: "-Rp 28.000",
         amountSub: "Built-in Math: 18000 + 10000",
-        badgeText: "0ms Written",
+        badgeText: "Saved Local",
         badgeClass: "badge-fast",
         meterScale: 0.18,
-        meterGradient: "linear-gradient(90deg, var(--sunset-orange), var(--sunset-magenta))",
+        meterGradient: "var(--oled-orange)",
         stats: [
-          { label: "Write", val: "0.12 ms", pos: true },
+          { label: "Storage", val: "SQLite", pos: true },
           { label: "Vault", val: "Receipt", pos: false },
-          { label: "Sync", val: "Offline", pos: false }
+          { label: "Mode", val: "Offline", pos: false }
         ],
         txTitle: "Coffee & Pastry",
-        txSub: "Food & Dining • Photo Receipt Vault",
+        txSub: "Food & Dining · Photo Receipt Vault",
         txAmount: "-Rp 28.000",
         txIsPositive: false,
         tx2Title: "Commuter Rail Top-Up",
-        tx2Sub: "Transport • Inline Calc",
+        tx2Sub: "Transport · Inline Calc",
         tx2Amount: "-Rp 50.000",
         tx2IsPositive: false,
         dockTab: "tx",
-        card2Label: "Local Database Write Time",
-        card2Value: "0.12 ms",
-        card2Sub: "Zero cloud wait • Encrypted",
+        card2Label: "Local Storage Engine",
+        card2Value: "Drift SQLite",
+        card2Sub: "Written on device · No server wait",
         chartLine: "M0,48 Q45,52 95,40 T165,30 T220,18",
         chartArea: "M0,48 Q45,52 95,40 T165,30 T220,18 L220,72 L0,72 Z",
         chartDotX: 110,
         chartDotY: 38,
         breakdown: [
-          { label: "SQLite Commit", val: "0.12ms", scale: 0.92 },
-          { label: "AES Keystore", val: "Active", scale: 1.0 },
+          { label: "SQLite Commit", val: "Local", scale: 0.92 },
+          { label: "Keystore Lock", val: "Active", scale: 1.0 },
           { label: "Cloud Queue", val: "0 Pending", scale: 0.12 }
         ],
         mascotAvatar: "images/chibi/chibi_04.png"
@@ -402,24 +407,24 @@ const MODE_DATA = {
         badgeText: "Due Alert",
         badgeClass: "badge-due",
         meterScale: 0.75,
-        meterGradient: "linear-gradient(90deg, var(--neon-cyan), var(--amber))",
+        meterGradient: "var(--oled-magenta)",
         stats: [
           { label: "Settled", val: "3 / 4", pos: true },
           { label: "Next Due", val: "4 Days", pos: false },
           { label: "Owed", val: "Rp 350K", pos: true }
         ],
         txTitle: "Dinner Party Split (Sarah)",
-        txSub: "Custom Split Bill • Pending Due",
+        txSub: "Custom Split Bill · Pending Due",
         txAmount: "+Rp 350.000",
         txIsPositive: true,
         tx2Title: "Studio Gear Installment",
-        tx2Sub: "Auto-Payoff • Settled",
+        tx2Sub: "Auto-Payoff · Settled",
         tx2Amount: "-Rp 450.000",
         tx2IsPositive: false,
         dockTab: "goals",
         card2Label: "Payoff Countdown",
         card2Value: "4 Days Left",
-        card2Sub: "Lock-screen due reminder set",
+        card2Sub: "Local due reminder set",
         chartLine: "M0,62 Q50,52 100,38 T170,22 T220,12",
         chartArea: "M0,62 Q50,52 100,38 T170,22 T220,12 L220,72 L0,72 Z",
         chartDotX: 195,
@@ -440,18 +445,18 @@ const MODE_DATA = {
         badgeText: "Laju Aman",
         badgeClass: "badge-safe",
         meterScale: 0.38,
-        meterGradient: "linear-gradient(90deg, var(--emerald), var(--neon-cyan))",
+        meterGradient: "var(--oled-emerald)",
         stats: [
           { label: "Tersisa", val: "Rp 4,35jt", pos: false },
           { label: "Siklus", val: "18 Hari", pos: false },
           { label: "Buffer", val: "+14,2%", pos: true }
         ],
         txTitle: "Gaji Utama (Arus Masuk)",
-        txSub: "Transfer Masuk • Hari Ini",
+        txSub: "Transfer Masuk · Hari Ini",
         txAmount: "+Rp 8.500.000",
         txIsPositive: true,
         tx2Title: "Kopi Susu Pagi",
-        tx2Sub: "Pos Keinginan • 08:24",
+        tx2Sub: "Pos Keinginan · 08:24",
         tx2Amount: "-Rp 34.000",
         tx2IsPositive: false,
         dockTab: "home",
@@ -473,21 +478,21 @@ const MODE_DATA = {
         cardLabel: "Alokasi Pos Bulanan",
         amount: "Rp 8.500.000",
         amountSub: "Kebutuhan (50%) · Keinginan (30%) · Tabungan (20%)",
-        badgeText: "Otomatis",
+        badgeText: "50/30/20",
         badgeClass: "badge-pools",
         meterScale: 0.5,
-        meterGradient: "linear-gradient(90deg, var(--sunset-magenta) 50%, var(--neon-cyan) 80%, var(--emerald) 100%)",
+        meterGradient: "var(--oled-cyan)",
         stats: [
           { label: "Kebutuhan", val: "Rp 4,25jt", pos: false },
           { label: "Keinginan", val: "Rp 2,55jt", pos: false },
           { label: "Tabungan", val: "Rp 1,70jt", pos: true }
         ],
         txTitle: "Setoran Dana Darurat",
-        txSub: "Pos Tabungan (20%) • Otomatis",
+        txSub: "Pos Tabungan (20%) · Otomatis",
         txAmount: "+Rp 1.700.000",
         txIsPositive: true,
         tx2Title: "Internet & Utilitas Bulanan",
-        tx2Sub: "Pos Kebutuhan (50%) • Otomatis",
+        tx2Sub: "Pos Kebutuhan (50%) · Otomatis",
         tx2Amount: "-Rp 420.000",
         tx2IsPositive: false,
         dockTab: "budget",
@@ -506,37 +511,37 @@ const MODE_DATA = {
         mascotAvatar: "images/chibi/chibi_03.png"
       },
       rapid: {
-        cardLabel: "Transaksi SQLite Instan",
+        cardLabel: "Transaksi SQLite Lokal",
         amount: "-Rp 28.000",
         amountSub: "Hitung Langsung: 18000 + 10000",
-        badgeText: "0ms Tersimpan",
+        badgeText: "Tersimpan",
         badgeClass: "badge-fast",
         meterScale: 0.18,
-        meterGradient: "linear-gradient(90deg, var(--sunset-orange), var(--sunset-magenta))",
+        meterGradient: "var(--oled-orange)",
         stats: [
-          { label: "Tulis", val: "0.12 ms", pos: true },
-          { label: "Brankas", val: "Struk", pos: false },
+          { label: "Simpan", val: "SQLite", pos: true },
+          { label: "Struk", val: "Lokal", pos: false },
           { label: "Mode", val: "Offline", pos: false }
         ],
         txTitle: "Kopi & Roti Pagi",
-        txSub: "Makan & Minum • Foto Struk",
+        txSub: "Makan & Minum · Foto Struk",
         txAmount: "-Rp 28.000",
         txIsPositive: false,
         tx2Title: "Isi Ulang KRL Commuter",
-        tx2Sub: "Transportasi • Kalkulator",
+        tx2Sub: "Transportasi · Kalkulator",
         tx2Amount: "-Rp 50.000",
         tx2IsPositive: false,
         dockTab: "tx",
-        card2Label: "Kecepatan Tulis Lokal",
-        card2Value: "0.12 ms",
-        card2Sub: "Tanpa tunggu cloud • Terenkripsi",
+        card2Label: "Mesin Penyimpanan Lokal",
+        card2Value: "Drift SQLite",
+        card2Sub: "Tersimpan di perangkat · Tanpa tunggu server",
         chartLine: "M0,48 Q45,52 95,40 T165,30 T220,18",
         chartArea: "M0,48 Q45,52 95,40 T165,30 T220,18 L220,72 L0,72 Z",
         chartDotX: 110,
         chartDotY: 38,
         breakdown: [
-          { label: "Commit SQLite", val: "0.12ms", scale: 0.92 },
-          { label: "AES Keystore", val: "Aktif", scale: 1.0 },
+          { label: "Commit SQLite", val: "Lokal", scale: 0.92 },
+          { label: "Kunci Keystore", val: "Aktif", scale: 1.0 },
           { label: "Antrean Cloud", val: "0 Pending", scale: 0.12 }
         ],
         mascotAvatar: "images/chibi/chibi_04.png"
@@ -548,18 +553,18 @@ const MODE_DATA = {
         badgeText: "Pengingat",
         badgeClass: "badge-due",
         meterScale: 0.75,
-        meterGradient: "linear-gradient(90deg, var(--neon-cyan), var(--amber))",
+        meterGradient: "var(--oled-magenta)",
         stats: [
           { label: "Lunas", val: "3 / 4", pos: true },
           { label: "Tempo", val: "4 Hari", pos: false },
           { label: "Piutang", val: "Rp 350rb", pos: true }
         ],
         txTitle: "Patungan Makan Malam (Sarah)",
-        txSub: "Split Bill Kustom • Menunggu",
+        txSub: "Split Bill Kustom · Menunggu",
         txAmount: "+Rp 350.000",
         txIsPositive: true,
         tx2Title: "Cicilan Perangkat Kerja",
-        tx2Sub: "Bayar Otomatis • Lunas",
+        tx2Sub: "Bayar Otomatis · Lunas",
         tx2Amount: "-Rp 450.000",
         tx2IsPositive: false,
         dockTab: "goals",
@@ -588,18 +593,18 @@ const MODE_DATA = {
         badgeText: "Safe Speed",
         badgeClass: "badge-safe",
         meterScale: 0.38,
-        meterGradient: "linear-gradient(90deg, var(--emerald), var(--neon-cyan))",
+        meterGradient: "var(--oled-emerald)",
         stats: [
           { label: "Remaining", val: "$1,250", pos: false },
           { label: "Cycle", val: "18 Days", pos: false },
           { label: "Buffer", val: "+14.2%", pos: true }
         ],
         txTitle: "Primary Salary (Cashflow In)",
-        txSub: "Direct Deposit • Today",
+        txSub: "Direct Deposit · Today",
         txAmount: "+$2,500",
         txIsPositive: true,
         tx2Title: "Morning Espresso & Oat",
-        tx2Sub: "Wants Pool • 08:24",
+        tx2Sub: "Wants Pool · 08:24",
         tx2Amount: "-$6",
         tx2IsPositive: false,
         dockTab: "home",
@@ -621,25 +626,25 @@ const MODE_DATA = {
         cardLabel: "Monthly Pool Allocation",
         amount: "$2,500",
         amountSub: "Needs (50%) · Wants (30%) · Savings (20%)",
-        badgeText: "Autonomous",
+        badgeText: "50/30/20",
         badgeClass: "badge-pools",
         meterScale: 0.5,
-        meterGradient: "linear-gradient(90deg, var(--sunset-magenta) 50%, var(--neon-cyan) 80%, var(--emerald) 100%)",
+        meterGradient: "var(--oled-cyan)",
         stats: [
           { label: "Needs", val: "$1,250", pos: false },
           { label: "Wants", val: "$750", pos: false },
           { label: "Saved", val: "$500", pos: true }
         ],
         txTitle: "Emergency Reserve Deposit",
-        txSub: "Savings Pool (20%) • Automatic",
+        txSub: "Savings Pool (20%) · Automatic",
         txAmount: "+$500",
         txIsPositive: true,
         tx2Title: "Monthly Fiber & Utilities",
-        tx2Sub: "Needs Pool (50%) • Auto-Logged",
+        tx2Sub: "Needs Pool (50%) · Auto-Logged",
         tx2Amount: "-$115",
         tx2IsPositive: false,
         dockTab: "budget",
-        card2Label: "Needs Pool Exhaustion",
+        card2Label: "Needs Pool Usage",
         card2Value: "62% Spent",
         card2Sub: "Groceries & utilities on track",
         chartLine: "M0,54 Q55,44 105,34 T175,28 T220,20",
@@ -654,37 +659,37 @@ const MODE_DATA = {
         mascotAvatar: "images/chibi/chibi_03.png"
       },
       rapid: {
-        cardLabel: "Instant SQLite Transaction",
+        cardLabel: "Local SQLite Transaction",
         amount: "-$12",
         amountSub: "Built-in Math: 7 + 5",
-        badgeText: "0ms Written",
+        badgeText: "Saved Local",
         badgeClass: "badge-fast",
         meterScale: 0.18,
-        meterGradient: "linear-gradient(90deg, var(--sunset-orange), var(--sunset-magenta))",
+        meterGradient: "var(--oled-orange)",
         stats: [
-          { label: "Write", val: "0.12 ms", pos: true },
+          { label: "Storage", val: "SQLite", pos: true },
           { label: "Vault", val: "Receipt", pos: false },
-          { label: "Sync", val: "Offline", pos: false }
+          { label: "Mode", val: "Offline", pos: false }
         ],
         txTitle: "Coffee & Pastry",
-        txSub: "Food & Dining • Photo Receipt Vault",
+        txSub: "Food & Dining · Photo Receipt Vault",
         txAmount: "-$12",
         txIsPositive: false,
         tx2Title: "Metro Transit Pass",
-        tx2Sub: "Transport • Inline Calc",
+        tx2Sub: "Transport · Inline Calc",
         tx2Amount: "-$25",
         tx2IsPositive: false,
         dockTab: "tx",
-        card2Label: "Local Database Write Time",
-        card2Value: "0.12 ms",
-        card2Sub: "Zero cloud wait • Encrypted",
+        card2Label: "Local Storage Engine",
+        card2Value: "Drift SQLite",
+        card2Sub: "Written on device · No server wait",
         chartLine: "M0,48 Q45,52 95,40 T165,30 T220,18",
         chartArea: "M0,48 Q45,52 95,40 T165,30 T220,18 L220,72 L0,72 Z",
         chartDotX: 110,
         chartDotY: 38,
         breakdown: [
-          { label: "SQLite Commit", val: "0.12ms", scale: 0.92 },
-          { label: "AES Keystore", val: "Active", scale: 1.0 },
+          { label: "SQLite Commit", val: "Local", scale: 0.92 },
+          { label: "Keystore Lock", val: "Active", scale: 1.0 },
           { label: "Cloud Queue", val: "0 Pending", scale: 0.12 }
         ],
         mascotAvatar: "images/chibi/chibi_04.png"
@@ -696,24 +701,24 @@ const MODE_DATA = {
         badgeText: "Due Alert",
         badgeClass: "badge-due",
         meterScale: 0.75,
-        meterGradient: "linear-gradient(90deg, var(--neon-cyan), var(--amber))",
+        meterGradient: "var(--oled-magenta)",
         stats: [
           { label: "Settled", val: "3 / 4", pos: true },
           { label: "Next Due", val: "4 Days", pos: false },
           { label: "Owed", val: "$85", pos: true }
         ],
         txTitle: "Dinner Party Split (Sarah)",
-        txSub: "Custom Split Bill • Pending Due",
+        txSub: "Custom Split Bill · Pending Due",
         txAmount: "+$85",
         txIsPositive: true,
         tx2Title: "Studio Gear Installment",
-        tx2Sub: "Auto-Payoff • Settled",
+        tx2Sub: "Auto-Payoff · Settled",
         tx2Amount: "-$120",
         tx2IsPositive: false,
         dockTab: "goals",
         card2Label: "Payoff Countdown",
         card2Value: "4 Days Left",
-        card2Sub: "Lock-screen due reminder set",
+        card2Sub: "Local due reminder set",
         chartLine: "M0,62 Q50,52 100,38 T170,22 T220,12",
         chartArea: "M0,62 Q50,52 100,38 T170,22 T220,12 L220,72 L0,72 Z",
         chartDotX: 195,
@@ -734,18 +739,18 @@ const MODE_DATA = {
         badgeText: "Laju Aman",
         badgeClass: "badge-safe",
         meterScale: 0.38,
-        meterGradient: "linear-gradient(90deg, var(--emerald), var(--neon-cyan))",
+        meterGradient: "var(--oled-emerald)",
         stats: [
           { label: "Tersisa", val: "$1,250", pos: false },
           { label: "Siklus", val: "18 Hari", pos: false },
           { label: "Buffer", val: "+14,2%", pos: true }
         ],
         txTitle: "Gaji Utama (Arus Masuk)",
-        txSub: "Transfer Masuk • Hari Ini",
+        txSub: "Transfer Masuk · Hari Ini",
         txAmount: "+$2,500",
         txIsPositive: true,
         tx2Title: "Kopi Susu Pagi",
-        tx2Sub: "Pos Keinginan • 08:24",
+        tx2Sub: "Pos Keinginan · 08:24",
         tx2Amount: "-$6",
         tx2IsPositive: false,
         dockTab: "home",
@@ -767,21 +772,21 @@ const MODE_DATA = {
         cardLabel: "Alokasi Pos Bulanan",
         amount: "$2,500",
         amountSub: "Kebutuhan (50%) · Keinginan (30%) · Tabungan (20%)",
-        badgeText: "Otomatis",
+        badgeText: "50/30/20",
         badgeClass: "badge-pools",
         meterScale: 0.5,
-        meterGradient: "linear-gradient(90deg, var(--sunset-magenta) 50%, var(--neon-cyan) 80%, var(--emerald) 100%)",
+        meterGradient: "var(--oled-cyan)",
         stats: [
           { label: "Kebutuhan", val: "$1,250", pos: false },
           { label: "Keinginan", val: "$750", pos: false },
           { label: "Tabungan", val: "$500", pos: true }
         ],
         txTitle: "Setoran Dana Darurat",
-        txSub: "Pos Tabungan (20%) • Otomatis",
+        txSub: "Pos Tabungan (20%) · Otomatis",
         txAmount: "+$500",
         txIsPositive: true,
         tx2Title: "Internet & Utilitas Bulanan",
-        tx2Sub: "Pos Kebutuhan (50%) • Otomatis",
+        tx2Sub: "Pos Kebutuhan (50%) · Otomatis",
         tx2Amount: "-$115",
         tx2IsPositive: false,
         dockTab: "budget",
@@ -800,37 +805,37 @@ const MODE_DATA = {
         mascotAvatar: "images/chibi/chibi_03.png"
       },
       rapid: {
-        cardLabel: "Transaksi SQLite Instan",
+        cardLabel: "Transaksi SQLite Lokal",
         amount: "-$12",
         amountSub: "Hitung Langsung: 7 + 5",
-        badgeText: "0ms Tersimpan",
+        badgeText: "Tersimpan",
         badgeClass: "badge-fast",
         meterScale: 0.18,
-        meterGradient: "linear-gradient(90deg, var(--sunset-orange), var(--sunset-magenta))",
+        meterGradient: "var(--oled-orange)",
         stats: [
-          { label: "Tulis", val: "0.12 ms", pos: true },
-          { label: "Brankas", val: "Struk", pos: false },
+          { label: "Simpan", val: "SQLite", pos: true },
+          { label: "Struk", val: "Lokal", pos: false },
           { label: "Mode", val: "Offline", pos: false }
         ],
         txTitle: "Kopi & Roti Pagi",
-        txSub: "Makan & Minum • Foto Struk",
+        txSub: "Makan & Minum · Foto Struk",
         txAmount: "-$12",
         txIsPositive: false,
         tx2Title: "Tiket Transportasi",
-        tx2Sub: "Transportasi • Kalkulator",
+        tx2Sub: "Transportasi · Kalkulator",
         tx2Amount: "-$25",
         tx2IsPositive: false,
         dockTab: "tx",
-        card2Label: "Kecepatan Tulis Lokal",
-        card2Value: "0.12 ms",
-        card2Sub: "Tanpa tunggu cloud • Terenkripsi",
+        card2Label: "Mesin Penyimpanan Lokal",
+        card2Value: "Drift SQLite",
+        card2Sub: "Tersimpan di perangkat · Tanpa tunggu server",
         chartLine: "M0,48 Q45,52 95,40 T165,30 T220,18",
         chartArea: "M0,48 Q45,52 95,40 T165,30 T220,18 L220,72 L0,72 Z",
         chartDotX: 110,
         chartDotY: 38,
         breakdown: [
-          { label: "Commit SQLite", val: "0.12ms", scale: 0.92 },
-          { label: "AES Keystore", val: "Aktif", scale: 1.0 },
+          { label: "Commit SQLite", val: "Lokal", scale: 0.92 },
+          { label: "Kunci Keystore", val: "Aktif", scale: 1.0 },
           { label: "Antrean Cloud", val: "0 Pending", scale: 0.12 }
         ],
         mascotAvatar: "images/chibi/chibi_04.png"
@@ -842,18 +847,18 @@ const MODE_DATA = {
         badgeText: "Pengingat",
         badgeClass: "badge-due",
         meterScale: 0.75,
-        meterGradient: "linear-gradient(90deg, var(--neon-cyan), var(--amber))",
+        meterGradient: "var(--oled-magenta)",
         stats: [
           { label: "Lunas", val: "3 / 4", pos: true },
           { label: "Tempo", val: "4 Hari", pos: false },
           { label: "Piutang", val: "$85", pos: true }
         ],
         txTitle: "Patungan Makan Malam (Sarah)",
-        txSub: "Split Bill Kustom • Menunggu",
+        txSub: "Split Bill Kustom · Menunggu",
         txAmount: "+$85",
         txIsPositive: true,
         tx2Title: "Cicilan Perangkat Kerja",
-        tx2Sub: "Bayar Otomatis • Lunas",
+        tx2Sub: "Bayar Otomatis · Lunas",
         tx2Amount: "-$120",
         tx2IsPositive: false,
         dockTab: "goals",
@@ -883,8 +888,8 @@ const CALIBRATOR_DATA = {
       daily: 50000,
       needs: 1500000,
       savings: 600000,
-      hintEn: "Lean & intentional budget. Rp 50.000/day keeps daily expenses completely under control.",
-      hintId: "Anggaran ramping & terukur. Rp 50.000/hari menjaga pengeluaran harian tetap terkendali."
+      hintEn: "Lean monthly budget. Rp 50.000/day keeps daily spending steady through the cycle.",
+      hintId: "Anggaran bulanan ramping. Rp 50.000/hari menjaga pengeluaran harian tetap terkendali."
     },
     {
       tick: "5M",
@@ -892,8 +897,8 @@ const CALIBRATOR_DATA = {
       daily: 85000,
       needs: 2500000,
       savings: 1000000,
-      hintEn: "Balanced entry tier. 50% shields living costs while building Rp 1.000.000 savings reserve every month.",
-      hintId: "Tingkat pemula seimbang. 50% menjaga biaya hidup sambil membangun Rp 1.000.000 tabungan per bulan."
+      hintEn: "Balanced baseline. 50% covers core needs while setting aside Rp 1.000.000 in savings every month.",
+      hintId: "Dasar yang seimbang. 50% menjaga kebutuhan pokok sambil menyisihkan Rp 1.000.000 tabungan per bulan."
     },
     {
       tick: "8.5M",
@@ -901,8 +906,8 @@ const CALIBRATOR_DATA = {
       daily: 145000,
       needs: 4250000,
       savings: 1700000,
-      hintEn: "The signature Wall o' Pay sweet spot! Safe spending speed of Rp 145.000/day ensures zero month-end stress.",
-      hintId: "Titik ideal khas Wall o' Pay! Batas aman Rp 145.000/hari memastikan akhir bulan tanpa stres."
+      hintEn: "Balanced 50/30/20 baseline. A daily limit of Rp 145.000/day keeps spending steady through month-end.",
+      hintId: "Patokan 50/30/20 seimbang. Batas aman Rp 145.000/hari menjaga pengeluaran tetap stabil hingga akhir bulan."
     },
     {
       tick: "12.5M",
@@ -910,8 +915,8 @@ const CALIBRATOR_DATA = {
       daily: 215000,
       needs: 6250000,
       savings: 2500000,
-      hintEn: "Accelerated growth! Over Rp 2.500.000 flows directly into your emergency fortress each month.",
-      hintId: "Pertumbuhan cepat! Lebih dari Rp 2.500.000 langsung mengalir ke dana darurat setiap bulan."
+      hintEn: "Higher savings reserve. Rp 2.500.000 goes into your 20% savings pool each month.",
+      hintId: "Cadangan tabungan lebih besar. Rp 2.500.000 masuk ke pos tabungan 20% setiap bulan."
     },
     {
       tick: "18M",
@@ -919,8 +924,8 @@ const CALIBRATOR_DATA = {
       daily: 310000,
       needs: 9000000,
       savings: 3600000,
-      hintEn: "Sovereign freedom tier. Discretionary spending comfortably buffered without impacting long-term goals.",
-      hintId: "Tingkat kebebasan finansial. Pengeluaran fleksibel tetap aman tanpa mengganggu target jangka panjang."
+      hintEn: "Wide discretionary buffer. Daily wants stay paced without cutting into long-term reserves.",
+      hintId: "Ruang fleksibel lebih lega. Pengeluaran keinginan tetap terjaga tanpa mengganggu cadangan jangka panjang."
     },
     {
       tick: "25M",
@@ -928,8 +933,8 @@ const CALIBRATOR_DATA = {
       daily: 430000,
       needs: 12500000,
       savings: 5000000,
-      hintEn: "Maximum velocity! Rp 5.000.000 monthly passive wealth accumulation with full offline peace of mind.",
-      hintId: "Kecepatan maksimal! Akumulasi Rp 5.000.000 per bulan dengan ketenangan penuh secara offline."
+      hintEn: "High-reserve allocation. Rp 5.000.000 per month is reserved offline inside your savings pool.",
+      hintId: "Alokasi cadangan tinggi. Rp 5.000.000 per bulan disisihkan secara offline di pos tabungan."
     }
   ],
   USD: [
@@ -939,8 +944,8 @@ const CALIBRATOR_DATA = {
       daily: 16,
       needs: 500,
       savings: 200,
-      hintEn: "Lean & intentional budget. $16/day keeps daily expenses completely under control.",
-      hintId: "Anggaran ramping & terukur. $16/hari menjaga pengeluaran harian tetap terkendali."
+      hintEn: "Lean monthly budget. $16/day keeps daily spending steady through the cycle.",
+      hintId: "Anggaran bulanan ramping. $16/hari menjaga pengeluaran harian tetap terkendali."
     },
     {
       tick: "$1.8K",
@@ -948,8 +953,8 @@ const CALIBRATOR_DATA = {
       daily: 30,
       needs: 900,
       savings: 360,
-      hintEn: "Balanced entry tier. 50% shields living costs while saving $360 every month.",
-      hintId: "Tingkat pemula seimbang. 50% menjaga biaya hidup sambil menabung $360 setiap bulan."
+      hintEn: "Balanced baseline. 50% covers core needs while setting aside $360 in savings every month.",
+      hintId: "Dasar yang seimbang. 50% menjaga kebutuhan pokok sambil menyisihkan $360 setiap bulan."
     },
     {
       tick: "$2.5K",
@@ -957,8 +962,8 @@ const CALIBRATOR_DATA = {
       daily: 42,
       needs: 1250,
       savings: 500,
-      hintEn: "Global sweet spot! A safe velocity of $42/day ensures zero month-end stress.",
-      hintId: "Titik ideal global! Laju aman $42/hari memastikan akhir bulan bebas stres."
+      hintEn: "Balanced 50/30/20 baseline. A daily limit of $42/day keeps spending steady through month-end.",
+      hintId: "Patokan 50/30/20 seimbang. Batas aman $42/hari menjaga pengeluaran tetap stabil hingga akhir bulan."
     },
     {
       tick: "$4K",
@@ -966,8 +971,8 @@ const CALIBRATOR_DATA = {
       daily: 66,
       needs: 2000,
       savings: 800,
-      hintEn: "Accelerated growth! $800 flows directly into your emergency reserve every month.",
-      hintId: "Pertumbuhan cepat! $800 langsung mengalir ke dana cadangan darurat setiap bulan."
+      hintEn: "Higher savings reserve. $800 goes into your 20% savings pool each month.",
+      hintId: "Cadangan tabungan lebih besar. $800 masuk ke pos tabungan 20% setiap bulan."
     },
     {
       tick: "$6.5K",
@@ -975,8 +980,8 @@ const CALIBRATOR_DATA = {
       daily: 108,
       needs: 3250,
       savings: 1300,
-      hintEn: "Sovereign freedom tier. Discretionary spending comfortably buffered without touching goals.",
-      hintId: "Tingkat kebebasan finansial. Pengeluaran fleksibel aman tanpa mengganggu target."
+      hintEn: "Wide discretionary buffer. Daily wants stay paced without cutting into long-term reserves.",
+      hintId: "Ruang fleksibel lebih lega. Pengeluaran keinginan tetap terjaga tanpa mengganggu cadangan jangka panjang."
     },
     {
       tick: "$10K",
@@ -984,8 +989,8 @@ const CALIBRATOR_DATA = {
       daily: 165,
       needs: 5000,
       savings: 2000,
-      hintEn: "Maximum velocity! $2,000 monthly wealth accumulation with 100% offline privacy.",
-      hintId: "Kecepatan maksimal! Akumulasi $2,000 per bulan dengan privasi offline penuh."
+      hintEn: "High-reserve allocation. $2,000 per month is reserved offline inside your savings pool.",
+      hintId: "Alokasi cadangan tinggi. $2,000 per bulan disisihkan secara offline di pos tabungan."
     }
   ]
 };
@@ -1137,6 +1142,25 @@ function renderPhoneMockups(animate = false) {
     meterFill.style.background = data.meterGradient;
   }
 
+  const MODE_RING_PCT = { pulse: 62, pools: 50, rapid: 82, debt: 75 };
+  const ringPct = MODE_RING_PCT[activeMode] ?? 62;
+  const ringProgress = document.getElementById("mockup-ring-progress");
+  const ringPctEl = document.getElementById("mockup-ring-pct");
+  if (ringProgress) {
+    const circumference = 157.08;
+    ringProgress.style.strokeDashoffset = (circumference * (1 - ringPct / 100)).toFixed(2);
+    ringProgress.style.stroke = data.meterGradient;
+  }
+  if (ringPctEl) {
+    animateRingPercent(ringPctEl, ringPct, animate);
+  }
+
+  const widgetRing = document.getElementById("widget-dial-ring");
+  if (widgetRing) {
+    const widgetCirc = 251.2;
+    widgetRing.style.strokeDashoffset = (widgetCirc * (1 - ringPct / 100)).toFixed(2);
+  }
+
   data.stats.forEach((st, idx) => {
     const sLabel = document.getElementById(`mockup-stat${idx + 1}-label`);
     const sVal = document.getElementById(`mockup-stat${idx + 1}-val`);
@@ -1237,7 +1261,7 @@ function renderWidgetsCurrency() {
   const log2 = document.getElementById("widget-log-val-2");
 
   if (dialSub) {
-    dialSub.textContent = activeLang === "id" ? "AMAN HARI INI" : "SAFE TODAY";
+    dialSub.textContent = activeLang === "id" ? "Aman hari ini" : "Safe today";
   }
 
   if (activeCurrency === "USD") {
@@ -1248,6 +1272,29 @@ function renderWidgetsCurrency() {
     if (dialVal) dialVal.textContent = activeLang === "id" ? "Rp 145rb" : "Rp 145K";
     if (log1) log1.textContent = "-Rp 28.000";
     if (log2) log2.textContent = "-Rp 185.000";
+  }
+}
+
+const calibratorAnimState = {
+  income: 8500000,
+  daily: 145000,
+  needs: 4250000,
+  savings: 1700000,
+  rafId: null
+};
+
+function renderCalibratorValues(vals, moSuffix, daySuffix, readout, dailyQuotaEl, needsEl, savingsEl) {
+  if (readout) {
+    readout.textContent = `${formatCurrencyAmount(Math.round(vals.income), activeCurrency)} ${moSuffix}`;
+  }
+  if (dailyQuotaEl) {
+    dailyQuotaEl.innerHTML = `${formatCurrencyAmount(Math.round(vals.daily), activeCurrency)} <small>${daySuffix}</small>`;
+  }
+  if (needsEl) {
+    needsEl.textContent = formatCurrencyAmount(Math.round(vals.needs), activeCurrency);
+  }
+  if (savingsEl) {
+    savingsEl.textContent = formatCurrencyAmount(Math.round(vals.savings), activeCurrency);
   }
 }
 
@@ -1270,18 +1317,6 @@ function renderCalibrator(idx, animate = false) {
   const moSuffix = activeLang === "id" ? "/ bln" : "/ mo";
   const daySuffix = activeLang === "id" ? "/ hari aman" : "/ day safe";
 
-  if (readout) {
-    readout.textContent = `${formatCurrencyAmount(tier.income, activeCurrency)} ${moSuffix}`;
-  }
-  if (dailyQuotaEl) {
-    dailyQuotaEl.innerHTML = `${formatCurrencyAmount(tier.daily, activeCurrency)} <small>${daySuffix}</small>`;
-  }
-  if (needsEl) {
-    needsEl.textContent = formatCurrencyAmount(tier.needs, activeCurrency);
-  }
-  if (savingsEl) {
-    savingsEl.textContent = formatCurrencyAmount(tier.savings, activeCurrency);
-  }
   if (hintEl) {
     hintEl.textContent = activeLang === "id" ? tier.hintId : tier.hintEn;
   }
@@ -1292,11 +1327,55 @@ function renderCalibrator(idx, animate = false) {
     t.classList.toggle("active", stepVal === idx);
   });
 
-  if (animate) {
-    triggerMorph(dailyQuotaEl, "calibrator-morph-in");
-    triggerMorph(needsEl, "calibrator-morph-in");
-    triggerMorph(savingsEl, "calibrator-morph-in");
+  if (calibratorAnimState.rafId) {
+    cancelAnimationFrame(calibratorAnimState.rafId);
+    calibratorAnimState.rafId = null;
   }
+
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const currencySwitched = Math.abs(calibratorAnimState.income - tier.income) > tier.income * 25;
+
+  if (!animate || reducedMotion || currencySwitched) {
+    calibratorAnimState.income = tier.income;
+    calibratorAnimState.daily = tier.daily;
+    calibratorAnimState.needs = tier.needs;
+    calibratorAnimState.savings = tier.savings;
+    renderCalibratorValues(tier, moSuffix, daySuffix, readout, dailyQuotaEl, needsEl, savingsEl);
+    return;
+  }
+
+  const start = {
+    income: calibratorAnimState.income,
+    daily: calibratorAnimState.daily,
+    needs: calibratorAnimState.needs,
+    savings: calibratorAnimState.savings
+  };
+  const startTime = performance.now();
+  const duration = 220;
+
+  const step = now => {
+    const t = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const current = {
+      income: start.income + (tier.income - start.income) * eased,
+      daily: start.daily + (tier.daily - start.daily) * eased,
+      needs: start.needs + (tier.needs - start.needs) * eased,
+      savings: start.savings + (tier.savings - start.savings) * eased
+    };
+    calibratorAnimState.income = current.income;
+    calibratorAnimState.daily = current.daily;
+    calibratorAnimState.needs = current.needs;
+    calibratorAnimState.savings = current.savings;
+    renderCalibratorValues(current, moSuffix, daySuffix, readout, dailyQuotaEl, needsEl, savingsEl);
+
+    if (t < 1) {
+      calibratorAnimState.rafId = requestAnimationFrame(step);
+    } else {
+      calibratorAnimState.rafId = null;
+    }
+  };
+
+  calibratorAnimState.rafId = requestAnimationFrame(step);
 }
 
 function applyLanguage(lang, persist = true) {
@@ -1379,24 +1458,68 @@ function setupCurrencySwitcher() {
   });
 }
 
+let ringPctAnimFrame = null;
+let lastRenderedRingPct = 62;
+
+function prefersReducedMotion() {
+  return Boolean(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function animateRingPercent(el, targetPct, animate) {
+  if (!el) return;
+  if (ringPctAnimFrame) {
+    cancelAnimationFrame(ringPctAnimFrame);
+    ringPctAnimFrame = null;
+  }
+  if (!animate || prefersReducedMotion()) {
+    lastRenderedRingPct = targetPct;
+    el.textContent = `${targetPct}%`;
+    return;
+  }
+  const startPct = lastRenderedRingPct;
+  const startTime = performance.now();
+  const duration = 560;
+  const tick = now => {
+    const t = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = Math.round(startPct + (targetPct - startPct) * eased);
+    el.textContent = `${val}%`;
+    if (t < 1) {
+      ringPctAnimFrame = requestAnimationFrame(tick);
+    } else {
+      lastRenderedRingPct = targetPct;
+      ringPctAnimFrame = null;
+    }
+  };
+  ringPctAnimFrame = requestAnimationFrame(tick);
+}
+
+function selectCashflowMode(modeKey, animate = true) {
+  if (!modeKey) return;
+  activeMode = modeKey;
+  document.querySelectorAll(".route-pill").forEach(p => {
+    const isMatch = p.getAttribute("data-mode") === modeKey;
+    p.classList.toggle("active", isMatch);
+    p.setAttribute("aria-selected", isMatch ? "true" : "false");
+  });
+  renderPhoneMockups(animate);
+}
+
 function setupCashflowSwitcher() {
   const pills = document.querySelectorAll(".route-pill");
   if (!pills.length) return;
 
   pills.forEach(pill => {
     pill.addEventListener("click", () => {
-      const modeKey = pill.getAttribute("data-mode");
-      if (!modeKey) return;
-      activeMode = modeKey;
+      selectCashflowMode(pill.getAttribute("data-mode"), true);
+    });
+  });
 
-      pills.forEach(p => {
-        p.classList.remove("active");
-        p.setAttribute("aria-selected", "false");
-      });
-      pill.classList.add("active");
-      pill.setAttribute("aria-selected", "true");
-
-      renderPhoneMockups(true);
+  document.querySelectorAll("#mockup-bottom-dock .dock-item[data-mode-target]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectCashflowMode(btn.getAttribute("data-mode-target"), true);
     });
   });
 }
@@ -1421,29 +1544,66 @@ function setupPulseCalibrator() {
 }
 
 function setupActiveNav() {
-  const sections = document.querySelectorAll("header[id], section[id]");
-  const navLinks = document.querySelectorAll(".nav-list a");
+  const navLinks = Array.from(document.querySelectorAll(".nav-list a.nav-link"));
   const header = document.getElementById("site-header");
+  const navTargets = navLinks
+    .map(link => {
+      const href = link.getAttribute("href") || "";
+      const id = href.startsWith("#") ? href.slice(1) : "";
+      const el = id ? document.getElementById(id) : null;
+      return el ? { id, el, link } : null;
+    })
+    .filter(Boolean);
 
-  const onScroll = () => {
-    if (header) {
-      header.classList.toggle("scrolled", window.scrollY > 20);
-    }
+  if (!navTargets.length) return;
 
-    let current = "home";
-    sections.forEach(section => {
-      const sectionTop = section.offsetTop - 140;
-      if (window.scrollY >= sectionTop) {
-        current = section.getAttribute("id");
+  const setActiveId = activeId => {
+    navTargets.forEach(({ id, link }) => {
+      const isMatch = id === activeId;
+      link.classList.toggle("on", isMatch);
+      if (isMatch) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
       }
-    });
-
-    navLinks.forEach(link => {
-      link.classList.toggle("on", link.getAttribute("href") === `#${current}`);
     });
   };
 
+  const onScroll = () => {
+    const scrollY = window.scrollY;
+    if (header) {
+      header.classList.toggle("scrolled", scrollY > 20);
+    }
+
+    if (scrollY < 80) {
+      setActiveId("home");
+      return;
+    }
+
+    const probeY = scrollY + Math.min(180, window.innerHeight * 0.28);
+    let current = "home";
+    navTargets.forEach(({ id, el }) => {
+      const docTop = el.getBoundingClientRect().top + scrollY;
+      if (probeY >= docTop) {
+        current = id;
+      }
+    });
+
+    const nearBottom =
+      window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+    if (nearBottom) {
+      current = navTargets[navTargets.length - 1].id;
+    }
+
+    setActiveId(current);
+  };
+
+  navTargets.forEach(({ id, link }) => {
+    link.addEventListener("click", () => setActiveId(id));
+  });
+
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
   onScroll();
 }
 
@@ -1483,7 +1643,248 @@ function setupMobileNav() {
   });
 }
 
+function applyTheme(theme, persist = true) {
+  const next = theme === "daylight" ? "daylight" : "sunset";
+  document.documentElement.setAttribute("data-theme", next);
+
+  const metaScheme = document.getElementById("meta-color-scheme");
+  if (metaScheme) {
+    metaScheme.setAttribute("content", next === "daylight" ? "light" : "dark");
+  }
+
+  const metaTheme = document.getElementById("meta-theme-color");
+  if (metaTheme) {
+    metaTheme.setAttribute("content", next === "daylight" ? "#EBE5F4" : "#14092B");
+  }
+
+  const labelEl = document.getElementById("theme-toggle-label");
+  if (labelEl) {
+    labelEl.textContent = next === "daylight" ? "Daylight" : "Sunset";
+  }
+
+  const editionEl = document.getElementById("hero-art-edition");
+  if (editionEl) {
+    editionEl.textContent = next === "daylight" ? "Vice City Daylight" : "Vice City Sunset";
+  }
+
+  document.querySelectorAll(".theme-card[data-theme-choice]").forEach(card => {
+    const isMatch = card.getAttribute("data-theme-choice") === next;
+    card.classList.toggle("active", isMatch);
+    card.setAttribute("aria-pressed", isMatch ? "true" : "false");
+  });
+
+  if (persist) {
+    try {
+      localStorage.setItem("wop_theme", next);
+    } catch (_) {}
+  }
+}
+
+function setupScrollReveals() {
+  const nodes = document.querySelectorAll("[data-reveal]");
+  if (!nodes.length || prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+    return;
+  }
+
+  document.documentElement.classList.add("motion-ready");
+
+  nodes.forEach(node => {
+    const delay = parseInt(node.getAttribute("data-reveal-delay") || "0", 10);
+    if (!Number.isNaN(delay) && delay > 0) {
+      node.style.setProperty("--reveal-delay", `${delay}ms`);
+    }
+  });
+
+  // Bidirectional reveal: cascades cleanly every time the user scrolls up or down into view
+  const revealObserver = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+        } else {
+          entry.target.classList.remove("is-visible");
+        }
+      });
+    },
+    { threshold: 0.06, rootMargin: "0px 0px -12px 0px" }
+  );
+
+  nodes.forEach(node => revealObserver.observe(node));
+
+  // Repeatable sweep for Android Widget allocation meters & radial dial
+  const widgetsSection = document.getElementById("widgets");
+  if (widgetsSection) {
+    const meterFills = widgetsSection.querySelectorAll(".mock-meter-fill[data-target-scale]");
+    const widgetDial = document.getElementById("widget-dial-ring");
+    let widgetTimers = [];
+
+    const resetWidgets = () => {
+      widgetTimers.forEach(id => clearTimeout(id));
+      widgetTimers = [];
+      meterFills.forEach(fill => {
+        fill.style.transform = "scaleX(0)";
+      });
+      if (widgetDial) {
+        widgetDial.style.strokeDashoffset = "251.2";
+      }
+    };
+
+    resetWidgets();
+
+    const widgetObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            widgetTimers.forEach(id => clearTimeout(id));
+            widgetTimers = [];
+            requestAnimationFrame(() => {
+              meterFills.forEach((fill, idx) => {
+                const target = fill.getAttribute("data-target-scale") || "0.5";
+                widgetTimers.push(
+                  setTimeout(() => {
+                    fill.style.transform = `scaleX(${target})`;
+                  }, 120 + idx * 90)
+                );
+              });
+              if (widgetDial) {
+                widgetTimers.push(
+                  setTimeout(() => {
+                    widgetDial.style.strokeDashoffset = "65";
+                  }, 140)
+                );
+              }
+            });
+          } else {
+            resetWidgets();
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    widgetObserver.observe(widgetsSection);
+  }
+
+  // Repeatable sweep for Interactive Phone Mockup meters & radial ring on scroll re-entry
+  const interactiveSection = document.getElementById("interactive");
+  if (interactiveSection) {
+    let interactiveRevealedOnce = false;
+    const phoneObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            if (interactiveRevealedOnce) {
+              renderPhoneMockups(true);
+            }
+            interactiveRevealedOnce = true;
+          } else if (interactiveRevealedOnce) {
+            const ring = document.getElementById("mockup-ring-progress");
+            const meter = document.getElementById("mockup-meter-fill");
+            if (ring) ring.style.strokeDashoffset = "157.08";
+            if (meter) meter.style.transform = "scaleX(0)";
+            document.querySelectorAll("#mockup-breakdown-card .mock-meter-fill").forEach(bar => {
+              bar.style.transform = "scaleX(0)";
+            });
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    phoneObserver.observe(interactiveSection);
+  }
+}
+
+function setupTactilePress() {
+  if (prefersReducedMotion()) return;
+
+  const TACTILE_SELECTOR = [
+    ".scrubber-ticks-row .tick",
+    ".dock-item",
+    ".currency-btn",
+    ".lang-btn",
+    ".theme-toggle-btn",
+    ".btn",
+    ".route-pill",
+    ".phone-tx-tile",
+    ".theme-card",
+    ".feature-item",
+    ".telemetry-item",
+    ".faq-item",
+    ".widget-card",
+    ".bento-card"
+  ].join(", ");
+
+  let activeEl = null;
+  let startX = 0;
+  let startY = 0;
+
+  const release = () => {
+    if (activeEl) {
+      activeEl.classList.remove("is-pressing");
+      activeEl = null;
+    }
+  };
+
+  document.addEventListener("pointerdown", e => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    const rawTarget = e.target;
+    if (!(rawTarget instanceof Element)) return;
+    if (rawTarget.closest("input, textarea, select")) return;
+
+    const el = rawTarget.closest(TACTILE_SELECTOR);
+    if (!el) return;
+    release();
+    activeEl = el;
+    startX = e.clientX;
+    startY = e.clientY;
+    activeEl.classList.add("is-pressing");
+  }, { passive: true });
+
+  document.addEventListener("pointermove", e => {
+    if (!activeEl) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (dx * dx + dy * dy > 100) {
+      release();
+    }
+  }, { passive: true });
+
+  document.addEventListener("pointerup", release, { passive: true });
+  document.addEventListener("pointercancel", release, { passive: true });
+  window.addEventListener("blur", release);
+}
+
+function setupThemeSwitcher() {
+  let savedTheme = "sunset";
+  try {
+    const stored = localStorage.getItem("wop_theme");
+    if (stored === "daylight" || stored === "sunset") savedTheme = stored;
+  } catch (_) {}
+
+  const toggleBtn = document.getElementById("theme-toggle");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") === "daylight" ? "daylight" : "sunset";
+      applyTheme(current === "daylight" ? "sunset" : "daylight", true);
+    });
+  }
+
+  document.querySelectorAll(".theme-card[data-theme-choice]").forEach(card => {
+    card.addEventListener("click", () => {
+      const choice = card.getAttribute("data-theme-choice");
+      if (choice) applyTheme(choice, true);
+    });
+  });
+
+  applyTheme(savedTheme, false);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  if (window.location.protocol === "file:") {
+    document.querySelectorAll("[data-changelog-link]").forEach((a) => {
+      a.setAttribute("href", "changelog/index.html");
+    });
+  }
+  setupThemeSwitcher();
   setupLanguageSwitcher();
   setupCurrencySwitcher();
   fetchLatestReleaseVersion();
@@ -1491,4 +1892,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setupPulseCalibrator();
   setupActiveNav();
   setupMobileNav();
+  setupScrollReveals();
+  setupTactilePress();
 });

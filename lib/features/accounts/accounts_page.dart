@@ -160,7 +160,7 @@ class _AccountCategoryHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final headerAccent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final headerAccent = colors.primary;
     final subtotalWidget = Text(
       subtotalFormatted,
       style: context.moneyStyle(
@@ -213,7 +213,7 @@ class _AccountCategoryHeader extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
             decoration: BoxDecoration(
               color: colors.isDark
-                  ? AppColors.emeraldLeaf.withValues(alpha: 0.35)
+                  ? colors.featuredSurface
                   : colors.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
@@ -282,7 +282,8 @@ class AccountsPage extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(context.tr('Add account')),
       ),
-      body: accountsAsync.when(
+      body: AmbientGlassCanvas(
+        child: accountsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(
             child: Text(context.tr('Could not load data: {error}', {'error': e})),
@@ -323,166 +324,203 @@ class AccountsPage extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
             children: [
-              HeroCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(context.tr('Total Balance'),
-                            style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70)),
-                        const Spacer(),
-                        IconButton(
-                          tooltip: context.tr(hide ? 'Show amounts' : 'Hide amounts'),
-                          visualDensity: VisualDensity.compact,
-                          color: Colors.white70,
-                          icon: Icon(hide ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                          onPressed: () => ref.read(hideBalanceProvider.notifier).toggle(),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    blurred(
-                      Text(
-                        money(total),
-                        style: context.moneyStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      context.tr('Across all your accounts'),
-                      style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
-                    ),
-                    if (hasSavingsAccount) ...[
-                      const SizedBox(height: 12),
+              StaggeredFadeSlide(
+                child: HeroCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Row(
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  context.tr('Cashflow'),
-                                  style: theme.textTheme.labelSmall?.copyWith(color: Colors.white70),
-                                ),
-                                const SizedBox(height: 2),
-                                blurred(
-                                  Text(
-                                    money(cashflowTotal),
-                                    style: context.moneyStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  context.tr('Savings / Emergency'),
-                                  style: theme.textTheme.labelSmall?.copyWith(color: Colors.white70),
-                                ),
-                                const SizedBox(height: 2),
-                                blurred(
-                                  Text(
-                                    money(savingsTotal),
-                                    style: context.moneyStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          Text(context.tr('Total Balance'),
+                              style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70)),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: context.tr(hide ? 'Show amounts' : 'Hide amounts'),
+                            visualDensity: VisualDensity.compact,
+                            color: Colors.white70,
+                            icon: Icon(hide ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                            onPressed: () => ref.read(hideBalanceProvider.notifier).toggle(),
                           ),
                         ],
                       ),
+                      const SizedBox(height: 2),
+                      blurred(
+                        AnimatedMoneyCounter(
+                          amount: total,
+                          duration: const Duration(milliseconds: 680),
+                          style: context.moneyStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        context.tr('Across all your accounts'),
+                        style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+                      ),
+                      if (hasSavingsAccount) ...[
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.tr('Cashflow'),
+                                    style: theme.textTheme.labelSmall?.copyWith(color: Colors.white70),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  blurred(
+                                    Text(
+                                      money(cashflowTotal),
+                                      style: context.moneyStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.tr('Savings / Emergency'),
+                                    style: theme.textTheme.labelSmall?.copyWith(color: Colors.white70),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  blurred(
+                                    Text(
+                                      money(savingsTotal),
+                                      style: context.moneyStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
               if (activeCategories.isEmpty) ...[
                 const SizedBox(height: 24),
-                EmptyStateCard(
-                  illustrationAsset: 'assets/new_asset/poses/pose_01.png',
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: context.tr('No accounts yet'),
-                  subtitle: context.tr('Cash, bank, and e-wallet balances'),
+                StaggeredFadeSlide(
+                  delay: const Duration(milliseconds: 70),
+                  child: EmptyStateCard(
+                    illustrationAsset: 'assets/new_asset/poses/pose_01.png',
+                    icon: Icons.account_balance_wallet_outlined,
+                    title: context.tr('No accounts yet'),
+                    subtitle: context.tr('Cash, bank, and e-wallet balances'),
+                  ),
                 ),
               ],
-              for (final cat in activeCategories) ...[
+              for (int catIdx = 0; catIdx < activeCategories.length; catIdx++) ...[
                 _AccountCategoryHeader(
-                  title: accountKindLabel(context, cat),
-                  icon: accountIcon(cat),
-                  count: grouped[cat]!.length,
+                  title: accountKindLabel(context, activeCategories[catIdx]),
+                  icon: accountIcon(activeCategories[catIdx]),
+                  count: grouped[activeCategories[catIdx]]!.length,
                   subtotalFormatted: money(
-                    grouped[cat]!.fold<int>(0, (sum, a) => sum + (balances[a.id] ?? 0)),
+                    grouped[activeCategories[catIdx]]!.fold<int>(
+                      0,
+                      (sum, a) => sum + (balances[a.id] ?? 0),
+                    ),
                   ),
                   hide: hide,
                 ),
-                for (final a in grouped[cat]!)
+                for (int idx = 0; idx < grouped[activeCategories[catIdx]]!.length; idx++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: AppCard(
-                      onTap: () => showAccountForm(context, wallet: a),
-                      child: Row(
-                        children: [
-                          CategoryBadge(
-                            icon: accountIcon(a.type),
-                            color: Color(a.colorValue),
-                            categoryKey: a.icon.isNotEmpty ? a.icon : a.type,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  context.tr(a.name),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 15,
-                                    color: colors.textPrimary,
-                                  ),
-                                ),
-                                Text(
-                                  a.fundRole == FundRole.savings
-                                      ? '${accountKindLabel(context, a.type)} • ${context.tr('Savings / Emergency')}'
-                                      : accountKindLabel(context, a.type),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: a.fundRole == FundRole.savings
-                                        ? colors.accentSecondary
-                                        : colors.textMuted,
-                                    fontWeight: a.fundRole == FundRole.savings
-                                        ? FontWeight.w600
-                                        : FontWeight.normal,
-                                  ),
-                                ),
-                              ],
+                    child: StaggeredFadeSlide(
+                      delay: Duration(
+                        milliseconds: 70 + (catIdx + idx).clamp(0, 4) * 50,
+                      ),
+                      child: AppCard(
+                        onTap: () => showAccountForm(
+                          context,
+                          wallet: grouped[activeCategories[catIdx]]![idx],
+                        ),
+                        child: Row(
+                          children: [
+                            CategoryBadge(
+                              icon: accountIcon(
+                                grouped[activeCategories[catIdx]]![idx].type,
+                              ),
+                              color: Color(
+                                grouped[activeCategories[catIdx]]![idx].colorValue,
+                              ),
+                              categoryKey: grouped[activeCategories[catIdx]]![idx]
+                                      .icon
+                                      .isNotEmpty
+                                  ? grouped[activeCategories[catIdx]]![idx].icon
+                                  : grouped[activeCategories[catIdx]]![idx].type,
                             ),
-                          ),
-                          blurred(
-                            Text(
-                              money(balances[a.id] ?? 0),
-                              style: context.moneyStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: colors.textPrimary,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.tr(
+                                      grouped[activeCategories[catIdx]]![idx].name,
+                                    ),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                  Text(
+                                    grouped[activeCategories[catIdx]]![idx].fundRole ==
+                                            FundRole.savings
+                                        ? '${accountKindLabel(context, grouped[activeCategories[catIdx]]![idx].type)} • ${context.tr('Savings / Emergency')}'
+                                        : accountKindLabel(
+                                            context,
+                                            grouped[activeCategories[catIdx]]![idx].type,
+                                          ),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: grouped[activeCategories[catIdx]]![idx]
+                                                  .fundRole ==
+                                              FundRole.savings
+                                          ? colors.accentSecondary
+                                          : colors.textMuted,
+                                      fontWeight: grouped[activeCategories[catIdx]]![idx]
+                                                  .fundRole ==
+                                              FundRole.savings
+                                          ? FontWeight.w600
+                                          : FontWeight.normal,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
+                            blurred(
+                              Text(
+                                money(
+                                  balances[grouped[activeCategories[catIdx]]![idx].id] ?? 0,
+                                ),
+                                style: context.moneyStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -545,6 +583,7 @@ class AccountsPage extends ConsumerWidget {
             ],
           );
         },
+        ),
       ),
     );
   }
@@ -556,7 +595,7 @@ class AccountsPage extends ConsumerWidget {
   ) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => GlassDialog(
         title: Text(context.tr('Delete this transfer?')),
         actions: [
           TextButton(
@@ -589,8 +628,11 @@ Future<void> showAccountForm(BuildContext context, {Wallet? wallet}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => AccountForm(wallet: wallet),
+    backgroundColor: Colors.transparent,
+    builder: (_) => GlassSheetContainer(
+      showDragHandle: true,
+      child: AccountForm(wallet: wallet),
+    ),
   );
 }
 
@@ -680,7 +722,7 @@ class _AccountFormState extends ConsumerState<AccountForm> {
   Future<void> _archive() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => GlassDialog(
         title: Text(context.tr('Archive this account?')),
         content: Text(context.tr(
           'Its past transactions are kept, but the account will no longer count toward your total balance.',

@@ -88,21 +88,26 @@ class SettingsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: secondaryAppBar(context, title: Text(context.tr('Settings'))),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 48),
-        children: [
-          _GlasshouseProfileCard(
-            name: name,
-            username: username,
-            email: user?.email,
-            isGuest: user == null,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
+      body: AmbientGlassCanvas(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 48),
+          children: [
+            StaggeredFadeSlide(
+              child: _GlasshouseProfileCard(
+                name: name,
+                username: username,
+                email: user?.email,
+                isGuest: user == null,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
+                ),
+              ),
             ),
-          ),
           SectionHeader(title: context.tr('Preferences')),
-          AppCard(
+          StaggeredFadeSlide(
+            delay: const Duration(milliseconds: 70),
+            child: AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -287,9 +292,12 @@ class SettingsPage extends ConsumerWidget {
               ],
             ),
           ),
+          ),
 
           SectionHeader(title: context.tr('Budget & reminders')),
-          AppCard(
+          StaggeredFadeSlide(
+            delay: const Duration(milliseconds: 140),
+            child: AppCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
@@ -417,6 +425,7 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
           ),
 
           SectionHeader(title: context.tr('Security')),
@@ -970,6 +979,7 @@ class SettingsPage extends ConsumerWidget {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -990,8 +1000,11 @@ class SettingsPage extends ConsumerWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => const _ModulePrefsSheet(),
+      backgroundColor: Colors.transparent,
+      builder: (_) => const GlassSheetContainer(
+        showDragHandle: true,
+        child: _ModulePrefsSheet(),
+      ),
     );
   }
 }

@@ -2,6 +2,9 @@
 /// seperti AppBar melengkung (`pageAppBar`), `AppCard`, `HeroCard`, `PeriodSwitcher`, dan `UserAvatar`.
 library;
 
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,14 +14,13 @@ import '../data/app_database.dart';
 import '../data/prefs.dart';
 import '../data/profile.dart';
 import '../data/providers.dart';
-import 'botanical_decorations.dart';
 import 'format.dart';
 import 'icons.dart';
 import 'l10n.dart';
 import 'period.dart';
 import 'theme.dart';
 
-/// AppBar dengan kanopi atmosferik dan lembar melengkung di bawahnya khusus untuk halaman tab utama (Transactions, Budget, Insights).
+/// AppBar bergaya Glassy Dashboard untuk halaman tab utama (Transactions, Budget, Insights).
 PreferredSizeWidget pageAppBar(
   BuildContext context, {
   required Widget title,
@@ -31,7 +33,9 @@ PreferredSizeWidget pageAppBar(
     title: title,
     actions: actions,
     centerTitle: false,
-    backgroundColor: colors.headerCanopyTop,
+    backgroundColor: colors.isDark
+        ? const Color(0xFF0E051E)
+        : colors.headerCanopyTop,
     foregroundColor: Colors.white,
     surfaceTintColor: Colors.transparent,
     elevation: 0,
@@ -41,89 +45,79 @@ PreferredSizeWidget pageAppBar(
     actionsIconTheme: const IconThemeData(color: Colors.white),
     titleTextStyle: Theme.of(context).textTheme.titleLarge
         ?.copyWith(fontWeight: FontWeight.w800, color: Colors.white),
-    flexibleSpace: Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          colors.verticalBgAsset,
-          fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
-        ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: colors.isDark
-                  ? [
-                      colors.headerCanopyTop.withValues(alpha: 0.15),
-                      colors.headerCanopyBottom.withValues(alpha: 0.55),
-                    ]
-                  : [
-                      colors.headerCanopyTop.withValues(alpha: 0.52),
-                      colors.headerCanopyBottom.withValues(alpha: 0.68),
-                    ],
-            ),
-          ),
-        ),
-        ExcludeSemantics(
-          child: IgnorePointer(
-            child: RepaintBoundary(
-              child: CustomPaint(
-                size: Size.infinite,
-                isComplex: true,
-                painter: BotanicalCanopyPainter(
-                  opacity: 0.12,
-                  isDark: colors.isDark,
+    flexibleSpace: ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ExcludeSemantics(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: Opacity(
+                  opacity: colors.isDark ? 0.50 : 0.42,
+                  child: ImageFiltered(
+                    imageFilter: ImageFilter.blur(
+                      sigmaX: 14,
+                      sigmaY: 14,
+                      tileMode: TileMode.clamp,
+                    ),
+                    child: Image.asset(
+                      colors.verticalBgAsset,
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      gaplessPlayback: true,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
-    bottom: _SheetEdge(childHeight: bottomHeight, child: bottom),
-  );
-}
-
-/// Lengkungan atas lembar background di bawah header.
-class _SheetEdge extends StatelessWidget implements PreferredSizeWidget {
-  const _SheetEdge({this.child, this.childHeight = 0});
-
-  final Widget? child;
-  final double childHeight;
-
-  static const double edge = 24;
-
-  @override
-  Size get preferredSize => Size.fromHeight(childHeight + edge);
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.themeColors;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (child != null) SizedBox(height: childHeight, child: child),
-        Container(
-          height: edge,
-          decoration: BoxDecoration(
-            color: colors.isDark ? colors.cardSurface : colors.bg,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(
-              top: BorderSide(
-                color: colors.borderOutline.withValues(alpha: colors.isDark ? 0.85 : 1.0),
-                width: 1.2,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: colors.isDark
+                    ? const [Color(0xB8130829), Color(0xCC0B0418)]
+                    : [
+                        colors.headerCanopyTop.withValues(alpha: 0.80),
+                        colors.headerCanopyBottom.withValues(alpha: 0.88),
+                      ],
               ),
             ),
           ),
-        ),
-      ],
-    );
-  }
+          if (colors.isDark)
+            const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment(0.85, -0.8),
+                    radius: 1.35,
+                    colors: [Color(0x36FF4D8D), Color(0x00FF4D8D)],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+    bottom: PreferredSize(
+      preferredSize: Size.fromHeight(bottom != null ? bottomHeight + 1 : 1),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (bottom != null) SizedBox(height: bottomHeight, child: bottom),
+          Container(
+            height: 1,
+            color: Colors.white.withValues(alpha: colors.isDark ? 0.18 : 0.28),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
-/// AppBar bersih dan elegan untuk halaman sekunder/detail di luar tab utama.
+/// AppBar bergaya frosted glass untuk halaman sekunder/detail di luar tab utama.
 PreferredSizeWidget secondaryAppBar(
   BuildContext context, {
   required Widget title,
@@ -134,19 +128,71 @@ PreferredSizeWidget secondaryAppBar(
   return AppBar(
     title: title,
     actions: actions,
-    bottom: bottom,
     centerTitle: false,
-    backgroundColor: colors.bg,
+    backgroundColor: Colors.transparent,
     foregroundColor: colors.textPrimary,
     surfaceTintColor: Colors.transparent,
     elevation: 0,
     scrolledUnderElevation: 0,
-    systemOverlayStyle:
-        colors.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+    systemOverlayStyle: colors.isDark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark,
     iconTheme: IconThemeData(color: colors.textPrimary),
     actionsIconTheme: IconThemeData(color: colors.textPrimary),
     titleTextStyle: Theme.of(context).textTheme.titleLarge
         ?.copyWith(fontWeight: FontWeight.w700, color: colors.textPrimary),
+    flexibleSpace: ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ExcludeSemantics(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: Opacity(
+                  opacity: colors.isDark ? 0.44 : 0.36,
+                  child: ImageFiltered(
+                    imageFilter: ImageFilter.blur(
+                      sigmaX: 14,
+                      sigmaY: 14,
+                      tileMode: TileMode.clamp,
+                    ),
+                    child: Image.asset(
+                      colors.verticalBgAsset,
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      gaplessPlayback: true,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: colors.isDark
+                    ? const [Color(0xC2130829), Color(0xD40B0418)]
+                    : const [Color(0xD9F0EAF8), Color(0xE6EBE5F4)],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+    bottom:
+        bottom ??
+        PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            height: 1,
+            color: colors.glassBorder.withValues(
+              alpha: colors.isDark ? 0.65 : 0.85,
+            ),
+          ),
+        ),
   );
 }
 
@@ -169,33 +215,28 @@ InputDecoration appInput(
   return InputDecoration(
     labelText: label,
     labelStyle: TextStyle(
-      color: colors.accentSecondary.withValues(alpha: colors.isDark ? 0.9 : 1.0),
+      color: colors.accentSecondary.withValues(
+        alpha: colors.isDark ? 0.9 : 1.0,
+      ),
       fontWeight: FontWeight.w600,
     ),
     hintText: hint,
     hintStyle: TextStyle(color: scheme.onSurface.withValues(alpha: 0.65)),
     prefixIcon: prefixIcon,
     prefixText: prefixText,
-    prefixStyle: TextStyle(
-      color: colors.isDark ? AppColors.dewMint : colors.primary,
-      fontWeight: FontWeight.w700,
-    ),
+    prefixStyle: TextStyle(color: colors.primary, fontWeight: FontWeight.w700),
     helperText: helper,
     helperStyle: TextStyle(color: scheme.onSurface.withValues(alpha: 0.72)),
     suffixIcon: suffixIcon,
     filled: true,
-    fillColor: colors.isDark
-        ? AppColors.surfaceContainer.withValues(alpha: 0.70)
-        : colors.surfaceContainer,
+    fillColor: colors.isDark ? colors.glassSurface : colors.surfaceContainer,
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-    border: border(
-      colors.isDark ? AppColors.dewMint.withValues(alpha: 0.16) : colors.inputBorder,
-    ),
+    border: border(colors.isDark ? colors.glassBorder : colors.inputBorder),
     enabledBorder: border(
-      colors.isDark ? AppColors.dewMint.withValues(alpha: 0.16) : colors.inputBorder,
+      colors.isDark ? colors.glassBorder : colors.inputBorder,
     ),
     focusedBorder: border(
-      colors.isDark ? AppColors.dewMint.withValues(alpha: 0.55) : colors.primary,
+      colors.isDark ? colors.primary.withValues(alpha: 0.75) : colors.primary,
       1.5,
     ),
   );
@@ -212,74 +253,274 @@ Color budgetColor(double ratio, ColorScheme scheme, [AppThemeColors? colors]) {
   return scheme.primary;
 }
 
-/// Kartu kontainer standar dengan sudut membulat dan garis tepi halus sesuai tema.
-/// Kartu standar dengan latar belakang kaca transparan bergaya Enchanted Glasshouse.
+/// Pembungkus sentuhan taktil 0ms berbasis [Listener] yang memberikan respons tekan instan
+/// pada kartu kaca, chip, maupun tab tanpa mengganggu gesture gulir vertikal maupun callback [InkWell].
+class TactilePressSurface extends StatefulWidget {
+  const TactilePressSurface({
+    super.key,
+    required this.child,
+    this.pressedScale = 0.975,
+  });
+
+  final Widget child;
+  final double pressedScale;
+
+  @override
+  State<TactilePressSurface> createState() => _TactilePressSurfaceState();
+}
+
+class _TactilePressSurfaceState extends State<TactilePressSurface> {
+  bool _pressed = false;
+  Offset? _downPosition;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) {
+      setState(() => _pressed = value);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return widget.child;
+    }
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (event) {
+        _downPosition = event.position;
+        _setPressed(true);
+      },
+      onPointerMove: (event) {
+        final start = _downPosition;
+        if (_pressed &&
+            start != null &&
+            (event.position - start).distance > 10.0) {
+          _setPressed(false);
+        }
+      },
+      onPointerUp: (_) {
+        _downPosition = null;
+        _setPressed(false);
+      },
+      onPointerCancel: (_) {
+        _downPosition = null;
+        _setPressed(false);
+      },
+      child: AnimatedScale(
+        scale: _pressed ? widget.pressedScale : 1.0,
+        duration: Duration(milliseconds: _pressed ? 80 : 180),
+        curve: Curves.easeOutCubic,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Pelukis garis tepi kaca spekular diagonal (rim lighting) khas Glassy Dashboard V24.
+/// Memantulkan sorotan terang di sudut kiri-atas, meredup lembut di tengah, lalu
+/// memberi pantulan sekunder tipis di sudut kanan-bawah.
+class GlassRimBorderPainter extends CustomPainter {
+  const GlassRimBorderPainter({
+    required this.radius,
+    required this.isDark,
+    this.featured = false,
+    this.strokeWidth = 1.15,
+    this.accentColor,
+  });
+
+  final double radius;
+  final bool isDark;
+  final bool featured;
+  final double strokeWidth;
+  final Color? accentColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(strokeWidth / 2),
+      Radius.circular(math.max(0, radius - strokeWidth / 2)),
+    );
+
+    final topColor = isDark
+        ? Colors.white.withValues(alpha: featured ? 0.50 : 0.40)
+        : Colors.white.withValues(alpha: 0.94);
+    final midColor = featured && accentColor != null
+        ? accentColor!.withValues(alpha: isDark ? 0.30 : 0.24)
+        : (isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : const Color(0xFFCFC2E3).withValues(alpha: 0.52));
+    final bottomColor = isDark
+        ? (featured && accentColor != null
+              ? accentColor!.withValues(alpha: 0.42)
+              : Colors.white.withValues(alpha: 0.22))
+        : Colors.white.withValues(alpha: 0.72);
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: const [0.0, 0.48, 1.0],
+        colors: [topColor, midColor, bottomColor],
+      ).createShader(rect);
+
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant GlassRimBorderPainter oldDelegate) =>
+      oldDelegate.radius != radius ||
+      oldDelegate.isDark != isDark ||
+      oldDelegate.featured != featured ||
+      oldDelegate.strokeWidth != strokeWidth ||
+      oldDelegate.accentColor != accentColor;
+}
+
+/// Kartu kaca buram optik (True Frosted Acrylic Glass) bergaya Glassy Dashboard V24
+/// menggunakan [BackdropFilter.grouped] agar berbagi 1 GPU pass dengan [AmbientGlassCanvas],
+/// dilengkapi rim lighting diagonal serta respons tekan taktil 0ms saat disentuh.
+/// Mendukung mode [featured] untuk kartu fokus utama.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.onTap,
+    this.featured = false,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
+  final bool featured;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final borderColor = colors.borderOutline.withValues(alpha: colors.isDark ? 0.8 : 1.0);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(
-        color: borderColor,
-        width: 1.0,
-      ),
-    );
+    const radius = 22.0;
+    final borderRadius = BorderRadius.circular(radius);
 
-    return Container(
+    final gradientColors = featured
+        ? (colors.isDark
+              ? [
+                  colors.featuredSurface.withValues(alpha: 0.74),
+                  colors.featuredSurface.withValues(alpha: 0.48),
+                ]
+              : [
+                  colors.featuredSurface.withValues(alpha: 0.76),
+                  colors.featuredSurface.withValues(alpha: 0.60),
+                ])
+        : (colors.isDark
+              ? const [Color(0x42261144), Color(0x28140829)]
+              : const [Color(0xB3F7F4FC), Color(0x91EBE4F7)]);
+
+    final card = DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: borderColor,
-          width: 1.0,
-        ),
-        color: colors.isDark ? null : colors.cardSurface,
-        gradient: colors.isDark
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  colors.cardSurface.withValues(alpha: 0.95),
-                  colors.surfaceContainer.withValues(alpha: 0.88),
-                ],
-              )
-            : null,
+        borderRadius: borderRadius,
         boxShadow: [
           BoxShadow(
-            color: colors.isDark
-                ? Colors.black.withValues(alpha: 0.25)
-                : const Color(0xFF1A0E33).withValues(alpha: 0.06),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.24 : 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
-      child: Material(
-        color: Colors.transparent,
-        clipBehavior: Clip.antiAlias,
-        shape: shape,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: BackdropFilter.grouped(
+          filter: ImageFilter.blur(
+            sigmaX: 16,
+            sigmaY: 16,
+            tileMode: TileMode.clamp,
+          ),
+          child: CustomPaint(
+            foregroundPainter: GlassRimBorderPainter(
+              radius: radius,
+              isDark: colors.isDark,
+              featured: featured,
+              strokeWidth: featured ? 1.25 : 1.05,
+              accentColor: colors.primary,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: borderRadius,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: gradientColors,
+                ),
+              ),
+              child: Material(
+                color: Colors.transparent,
+                clipBehavior: Clip.antiAlias,
+                borderRadius: borderRadius,
+                child: Stack(
+                  children: [
+                    // Pantulan kilau kaca akrilik diagonal lembut dari sudut kiri-atas
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              stops: const [0.0, 0.36, 1.0],
+                              colors: [
+                                Colors.white.withValues(
+                                  alpha: colors.isDark ? 0.14 : 0.34,
+                                ),
+                                Colors.white.withValues(alpha: 0.0),
+                                Colors.white.withValues(
+                                  alpha: colors.isDark ? 0.04 : 0.10,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Garis kilau spekular tipis di tepi atas kartu
+                    Positioned(
+                      top: 0,
+                      left: 20,
+                      right: 20,
+                      height: 1,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                colors.glassHighlight.withValues(alpha: 0.0),
+                                colors.glassHighlight,
+                                colors.glassHighlight.withValues(alpha: 0.0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: onTap,
+                      child: Padding(padding: padding, child: child),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
+
+    return TactilePressSurface(child: card);
   }
 }
 
-/// Kartu sorotan (HeroCard) untuk saldo, total anggaran, dan sorotan utama bergaya Vice City Sunset & Daylight.
+/// Kartu sorotan kaca kristal berwarna (HeroCard) untuk saldo, total anggaran,
+/// dan sorotan utama bergaya Glassy V24 dengan [BackdropFilter.grouped] & rim lighting.
 class HeroCard extends StatelessWidget {
   const HeroCard({
     super.key,
@@ -293,115 +534,146 @@ class HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(24),
-    );
+    const radius = 26.0;
+    final borderRadius = BorderRadius.circular(radius);
 
-    return Container(
-      width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: ShapeDecoration(
-        shape: shape,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: colors.isDark
-              ? const [
-                  Color(0xFF2B1554), // Midnight Purple (calibrated)
-                  Color(0xFF14092B), // Deep Twilight Purple
-                ]
-              : const [
-                  Color(0xFF0A4DA6), // Ocean Sapphire
-                  Color(0xFF082E6E), // Deep Coastal Blue
-                ],
+    return TactilePressSurface(
+      pressedScale: 0.985,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: borderRadius,
+          boxShadow: [
+            BoxShadow(
+              color: colors.accentHeroStart.withValues(
+                alpha: colors.isDark ? 0.30 : 0.24,
+              ),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
         ),
-        shadows: colors.isDark
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.40),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: AppColors.sunsetMagenta.withValues(alpha: 0.16),
-                  blurRadius: 16,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : [
-                BoxShadow(
-                  color: const Color(0xFF0A4DA6).withValues(alpha: 0.22),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-      ),
-      child: Stack(
-        children: [
-          // Background neon/daylight waves samar di dalam kartu
-          Positioned.fill(
-            child: ExcludeSemantics(
-              child: Opacity(
-                opacity: colors.isDark ? 0.18 : 0.42,
-                child: Image.asset(
-                  colors.heroBgAsset,
-                  fit: BoxFit.cover,
-                ),
-              ),
+        child: ClipRRect(
+          borderRadius: borderRadius,
+          child: BackdropFilter.grouped(
+            filter: ImageFilter.blur(
+              sigmaX: 20,
+              sigmaY: 20,
+              tileMode: TileMode.clamp,
             ),
-          ),
-          if (!colors.isDark)
-            Positioned.fill(
-              child: ExcludeSemantics(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        const Color(0xFF0A4DA6).withValues(alpha: 0.48),
-                        const Color(0xFF082E6E).withValues(alpha: 0.62),
-                      ],
-                    ),
-                  ),
-                ),
+            child: CustomPaint(
+              foregroundPainter: GlassRimBorderPainter(
+                radius: radius,
+                isDark: true,
+                featured: true,
+                strokeWidth: 1.25,
+                accentColor: Colors.white,
               ),
-            ),
-          // Garis tepi kaca spekular
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
+              child: Container(
+                width: double.infinity,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: colors.isDark
-                        ? AppColors.borderOutline.withValues(alpha: 0.9)
-                        : Colors.white.withValues(alpha: 0.28),
-                    width: 1.2,
+                  borderRadius: borderRadius,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      colors.accentHeroStart.withValues(
+                        alpha: colors.isDark ? 0.80 : 0.84,
+                      ),
+                      colors.accentHeroEnd.withValues(
+                        alpha: colors.isDark ? 0.64 : 0.74,
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  isComplex: true,
-                  painter: BotanicalHeroCardPainter(isDark: colors.isDark),
+                child: Stack(
+                  children: [
+                    // Tekstur ilustrasi hero sesuai tema aktif di bawah lapisan kristal
+                    Positioned.fill(
+                      child: ExcludeSemantics(
+                        child: IgnorePointer(
+                          child: Opacity(
+                            opacity: colors.isDark ? 0.14 : 0.18,
+                            child: Image.asset(
+                              colors.heroBgAsset,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.center,
+                              gaplessPlayback: true,
+                              errorBuilder: (_, _, _) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Pantulan kaca diagonal & sorotan akrilik di sudut kanan atas
+                    const Positioned.fill(
+                      child: ExcludeSemantics(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                stops: [0.0, 0.40, 1.0],
+                                colors: [
+                                  Color(0x36FFFFFF),
+                                  Color(0x00FFFFFF),
+                                  Color(0x14FFFFFF),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Positioned.fill(
+                      child: ExcludeSemantics(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                center: Alignment(0.85, -0.75),
+                                radius: 1.15,
+                                colors: [Color(0x2EFFFFFF), Color(0x00FFFFFF)],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Kilau spekular tipis di tepi atas kartu
+                    const Positioned(
+                      top: 0,
+                      left: 24,
+                      right: 24,
+                      height: 1.2,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Color(0x00FFFFFF),
+                                Color(0x88FFFFFF),
+                                Color(0x00FFFFFF),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: padding,
+                      child: DefaultTextStyle.merge(
+                        style: const TextStyle(color: Colors.white),
+                        child: child,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-          Padding(
-            padding: padding,
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(color: Colors.white),
-              child: child,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -429,7 +701,7 @@ class CategoryBadge extends StatelessWidget {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(size * 0.32),
       side: BorderSide(
-        color: colors.borderOutline.withValues(alpha: colors.isDark ? 0.8 : 1.0),
+        color: color.withValues(alpha: colors.isDark ? 0.30 : 0.24),
         width: 1.0,
       ),
     );
@@ -438,43 +710,18 @@ class CategoryBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: ShapeDecoration(
-        color: colors.isDark
-            ? colors.surfaceContainer.withValues(alpha: 0.85)
-            : colors.surfaceContainer,
+        color: color.withValues(alpha: colors.isDark ? 0.15 : 0.12),
         shape: shape,
-        shadows: colors.isDark
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.22),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-                BoxShadow(
-                  color: color.withValues(alpha: 0.20),
-                  blurRadius: 6,
-                  spreadRadius: -1,
-                ),
-              ]
-            : [
-                BoxShadow(
-                  color: const Color(0xFF1A0E33).withValues(alpha: 0.05),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
       ),
       child: Center(
-        child: AppDuotoneIcon(
-          duotoneIcon,
-          size: size * 0.56,
-          color: color,
-        ),
+        child: AppDuotoneIcon(duotoneIcon, size: size * 0.56, color: color),
       ),
     );
   }
 }
 
-/// Indikator bilah progres horizontal dengan ujung membulat.
+/// Indikator bilah progres horizontal dengan ujung membulat dan animasi sapuan halus
+/// yang ikut terputar ulang saat perpindahan tab melalui [TabReplayScope].
 class AppProgressBar extends StatelessWidget {
   const AppProgressBar({
     super.key,
@@ -492,14 +739,30 @@ class AppProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return ClipRRect(
+    final clamped = value.clamp(0.0, 1.0).toDouble();
+    final epoch = TabReplayScope.epochOf(context);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
+    Widget buildBar(double v) => ClipRRect(
       borderRadius: BorderRadius.circular(height),
       child: LinearProgressIndicator(
-        value: value.clamp(0.0, 1.0).toDouble(),
+        value: v,
         minHeight: height,
         color: color ?? scheme.primary,
         backgroundColor: backgroundColor ?? scheme.outlineVariant,
       ),
+    );
+
+    if (disableAnimations) {
+      return buildBar(clamped);
+    }
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey<int>(epoch),
+      tween: Tween<double>(begin: 0.0, end: clamped),
+      duration: const Duration(milliseconds: 680),
+      curve: Curves.easeOutCubic,
+      builder: (context, animatedValue, _) => buildBar(animatedValue),
     );
   }
 }
@@ -533,10 +796,10 @@ class AppChip extends StatelessWidget {
         phosphorForKey(categoryKey) ??
         (icon != null ? phosphorForIcon(icon!) : null);
     final fg = selected
-        ? (colors.isDark ? Colors.white : colors.onPrimary)
+        ? (colors.isDark ? colors.textPrimary : colors.onPrimary)
         : colors.textPrimary;
     final iconColor = selected
-        ? (colors.isDark ? AppColors.dewMint : colors.onPrimary)
+        ? (colors.isDark ? colors.primary : colors.onPrimary)
         : colors.accentSecondary;
 
     Widget? avatarWidget;
@@ -547,58 +810,53 @@ class AppChip extends StatelessWidget {
         color: iconColor,
       );
     } else if (icon != null) {
-      avatarWidget = Icon(
-        icon,
-        size: 18,
-        color: iconColor,
-      );
+      avatarWidget = Icon(icon, size: 18, color: iconColor);
     }
 
-    return ChoiceChip(
-      avatar: avatarWidget,
-      label: subtitle == null
-          ? Text(label)
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label),
-                Text(
-                  subtitle!,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                    color: selected
-                        ? (colors.isDark
-                            ? AppColors.dewMint
-                            : colors.onPrimary.withValues(alpha: 0.9))
-                        : colors.accentSecondary,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+    return TactilePressSurface(
+      pressedScale: 0.95,
+      child: ChoiceChip(
+        avatar: avatarWidget,
+        label: subtitle == null
+            ? Text(label)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label),
+                  Text(
+                    subtitle!,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: selected
+                          ? (colors.isDark
+                                ? colors.primary
+                                : colors.onPrimary.withValues(alpha: 0.9))
+                          : colors.accentSecondary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
-              ],
-            ),
-      selected: selected,
-      onSelected: (_) => onSelected(),
-      showCheckmark: false,
-      selectedColor: colors.isDark ? const Color(0xFF1B4434) : colors.primary,
-      backgroundColor: colors.isDark
-          ? AppColors.surfaceContainer.withValues(alpha: 0.70)
-          : colors.surfaceContainer,
-      side: BorderSide(
-        color: selected
-            ? (colors.isDark
-                ? AppColors.dewMint.withValues(alpha: 0.60)
-                : colors.primary)
-            : (colors.isDark
-                ? AppColors.dewMint.withValues(alpha: 0.16)
-                : colors.inputBorder),
-        width: selected ? 1.2 : 1.0,
-      ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      labelStyle: TextStyle(
-        color: fg,
-        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                ],
+              ),
+        selected: selected,
+        onSelected: (_) => onSelected(),
+        showCheckmark: false,
+        selectedColor: colors.isDark ? colors.featuredSurface : colors.primary,
+        backgroundColor: colors.isDark
+            ? colors.surfaceContainer.withValues(alpha: 0.65)
+            : colors.surfaceContainer,
+        side: BorderSide(
+          color: selected
+              ? colors.primary.withValues(alpha: colors.isDark ? 0.75 : 1.0)
+              : (colors.isDark ? colors.borderOutline : colors.inputBorder),
+          width: selected ? 1.2 : 1.0,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        labelStyle: TextStyle(
+          color: fg,
+          fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+        ),
       ),
     );
   }
@@ -684,12 +942,31 @@ class PeriodSwitcher extends ConsumerWidget {
           icon: const Icon(Icons.chevron_left),
         ),
         Flexible(
-          child: Text(
-            period.label(),
-            overflow: TextOverflow.ellipsis,
-            style: style?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: onDark ? Colors.white : colors.textPrimary,
+          child: AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 220),
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: SlideTransition(
+                position:
+                    Tween<Offset>(
+                      begin: const Offset(0, 0.14),
+                      end: Offset.zero,
+                    ).animate(
+                      CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
+                    ),
+                child: child,
+              ),
+            ),
+            child: Text(
+              period.label(),
+              key: ValueKey(period.label()),
+              overflow: TextOverflow.ellipsis,
+              style: style?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: onDark ? Colors.white : colors.textPrimary,
+              ),
             ),
           ),
         ),
@@ -719,12 +996,7 @@ class PeriodTypeToggle extends ConsumerWidget {
       final isMonthly = type == PeriodType.monthly;
       final shape = RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: colors.isDark
-              ? AppColors.dewMint.withValues(alpha: 0.22)
-              : colors.inputBorder,
-          width: 1.0,
-        ),
+        side: BorderSide(color: colors.glassBorder, width: 1.0),
       );
 
       return InkWell(
@@ -734,13 +1006,8 @@ class PeriodTypeToggle extends ConsumerWidget {
           ref.read(appPrefsProvider.notifier).setPeriodType(next);
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: ShapeDecoration(
-            color: colors.isDark
-                ? AppColors.surfaceContainer.withValues(alpha: 0.85)
-                : colors.surfaceContainer,
-            shape: shape,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: ShapeDecoration(color: colors.glassSurface, shape: shape),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -787,7 +1054,7 @@ class PeriodTypeToggle extends ConsumerWidget {
 }
 
 /// Foto profil lingkaran organik pengguna. Jika belum ada foto, tampil inisial nickname.
-/// Mendukung bingkai kaca botani [withGlassFrame] (Enchanted Glasshouse wreath).
+/// Avatar foto profil bulat bersih (foto pengguna atau huruf inisial).
 class UserAvatar extends ConsumerWidget {
   const UserAvatar({
     super.key,
@@ -806,8 +1073,6 @@ class UserAvatar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final photoImage = ref.watch(profileProvider.select((s) => s.photoImage));
-    final frameId = ref.watch(profileProvider.select((s) => s.frameId));
-    final frameAsset = profileFrameAssetPath(frameId);
     final name = ref.watch(displayNameProvider) ?? '?';
 
     final initialText = Text(
@@ -836,40 +1101,9 @@ class UserAvatar extends ConsumerWidget {
             ),
     );
 
-    final avatarDisplay = frameAsset == null
-        ? avatarCore
-        : SizedBox(
-            width: size,
-            height: size,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                avatarCore,
-                Positioned.fill(
-                  child: ExcludeSemantics(
-                    child: IgnorePointer(
-                      child: Transform.scale(
-                        scale: profileFrameScale(frameId),
-                        child: FractionalTranslation(
-                          translation: profileFrameOffset(frameId),
-                          child: Image.asset(
-                            frameAsset,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.medium,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-
     final core = heroTag != null
-        ? Hero(tag: heroTag!, child: avatarDisplay)
-        : avatarDisplay;
+        ? Hero(tag: heroTag!, child: avatarCore)
+        : avatarCore;
 
     return onTap == null
         ? core
@@ -1029,14 +1263,18 @@ class _AmountDialogState extends State<_AmountDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return GlassDialog(
       title: Text(widget.title),
       content: TextField(
         controller: _controller,
         autofocus: true,
         keyboardType: TextInputType.number,
         inputFormatters: amountFormatters(),
-        decoration: appInput(context, prefixText: currencyInputPrefix, helper: widget.helper),
+        decoration: appInput(
+          context,
+          prefixText: currencyInputPrefix,
+          helper: widget.helper,
+        ),
       ),
       actions: [
         TextButton(
@@ -1114,7 +1352,9 @@ class EmptyStateCard extends StatelessWidget {
               onPressed: onAction,
               style: FilledButton.styleFrom(
                 backgroundColor: colors.isDark ? colors.primary : Colors.white,
-                foregroundColor: colors.isDark ? colors.onPrimary : colors.primary,
+                foregroundColor: colors.isDark
+                    ? colors.onPrimary
+                    : colors.primary,
                 minimumSize: const Size.fromHeight(48),
               ),
               child: Text(actionLabel!),
@@ -1171,8 +1411,7 @@ void showUndoSnackBar({
 
 typedef ViceCityBackgroundSheet = BotanicalBackgroundSheet;
 
-/// Container dengan latar belakang ambient neon waves dan suasana retro-modern
-/// yang identik dengan lembar halaman Beranda (Vice City Sunset).
+/// Alias kompatibilitas yang mendelegasikan latar belakang ke [AmbientGlassCanvas].
 class BotanicalBackgroundSheet extends StatelessWidget {
   const BotanicalBackgroundSheet({super.key, required this.child});
 
@@ -1180,94 +1419,344 @@ class BotanicalBackgroundSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return AmbientGlassCanvas(child: child);
+  }
+}
+
+/// Scope ringan untuk memicu pemutaran ulang animasi masuk kartu, angka, dan cincin progres
+/// saat pengguna berpindah tab utama tanpa mereset state halaman maupun posisi gulir.
+class TabReplayScope extends InheritedWidget {
+  const TabReplayScope({super.key, required this.epoch, required super.child});
+
+  final int epoch;
+
+  static int epochOf(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<TabReplayScope>()
+            ?.epoch ??
+        0;
+  }
+
+  @override
+  bool updateShouldNotify(TabReplayScope oldWidget) => oldWidget.epoch != epoch;
+}
+
+/// Kanvas latar belakang Glassy Dashboard V24 dengan wallpaper tema ter-blur ringan,
+/// lapisan scrim kontras, dan tiga orb cahaya ambient dengan parallax saat daftar digulirkan.
+class AmbientGlassCanvas extends StatefulWidget {
+  const AmbientGlassCanvas({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<AmbientGlassCanvas> createState() => _AmbientGlassCanvasState();
+}
+
+class _AmbientGlassCanvasState extends State<AmbientGlassCanvas>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _entrance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0.0);
+  bool _started = false;
+  int _lastEpoch = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final epoch = TabReplayScope.epochOf(context);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      _entrance.value = 1.0;
+      _started = true;
+      _lastEpoch = epoch;
+    } else if (!_started) {
+      _started = true;
+      _lastEpoch = epoch;
+      _entrance.forward();
+    } else if (epoch != _lastEpoch) {
+      _lastEpoch = epoch;
+      _entrance.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _entrance.dispose();
+    _scrollProgress.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colors = context.themeColors;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: colors.isDark
-              ? const [
-                  Color(0xFF0E1738), // Deep Navy canopy at top
-                  Color(0xFF090F2C), // Subtle Midnight Navy
-                  Color(0xFF070D2B), // Deep Midnight Navy Canvas
-                ]
-              : [
-                  colors.bg,
-                  const Color(0xFFF3EEFA),
-                  colors.bg,
-                ],
-          stops: const [0.0, 0.40, 1.0],
+              ? const [Color(0xFF0A0418), Color(0xFF130829), Color(0xFF090415)]
+              : const [Color(0xFFE7E1F2), Color(0xFFEFEBF8), Color(0xFFE5DFF0)],
         ),
       ),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Suasana Sunset / Daylight Vertikal Vice City
           Positioned.fill(
-            child: Image.asset(
-              colors.verticalBgAsset,
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: colors.isDark
-                      ? [
-                          const Color(0xFF0E1738).withValues(alpha: 0.78),
-                          const Color(0xFF070D2B).withValues(alpha: 0.85),
-                          const Color(0xFF070D2B).withValues(alpha: 0.92),
-                        ]
-                      : [
-                          colors.bg.withValues(alpha: 0.86),
-                          colors.bg.withValues(alpha: 0.94),
-                          colors.bg.withValues(alpha: 0.97),
-                        ],
-                  stops: const [0.0, 0.40, 1.0],
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  isComplex: true,
-                  painter: BotanicalBackgroundPainter(isDark: colors.isDark),
-                ),
-              ),
-            ),
-          ),
-          child,
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 18,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      (colors.isDark ? colors.cardSurface : colors.bg)
-                          .withValues(alpha: 0.85),
-                      (colors.isDark ? colors.cardSurface : colors.bg)
-                          .withValues(alpha: 0.0),
-                    ],
+            child: ExcludeSemantics(
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: Image.asset(
+                    colors.verticalBgAsset,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.center,
+                    gaplessPlayback: true,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),
             ),
           ),
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: colors.isDark
+                          ? const [
+                              Color(0x520A0418),
+                              Color(0x6E120726),
+                              Color(0x8A090415),
+                            ]
+                          : const [
+                              Color(0x5CEBE5F4),
+                              Color(0x73EFEBF8),
+                              Color(0x88E5DFF0),
+                            ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    isComplex: true,
+                    painter: _AmbientOrbPainter(
+                      isDark: colors.isDark,
+                      entrance: _entrance,
+                      scrollProgress: _scrollProgress,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          BackdropGroup(
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (!disableAnimations &&
+                    notification.metrics.axis == Axis.vertical) {
+                  final next = (notification.metrics.pixels / 480.0).clamp(
+                    0.0,
+                    1.0,
+                  );
+                  if ((next - _scrollProgress.value).abs() > 0.004) {
+                    _scrollProgress.value = next;
+                  }
+                }
+                return false;
+              },
+              child: widget.child,
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _AmbientOrbPainter extends CustomPainter {
+  _AmbientOrbPainter({
+    required this.isDark,
+    required this.entrance,
+    required this.scrollProgress,
+  }) : super(repaint: Listenable.merge([entrance, scrollProgress]));
+
+  final bool isDark;
+  final Animation<double> entrance;
+  final ValueNotifier<double> scrollProgress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final maxDim = math.max(size.width, size.height);
+    if (maxDim <= 0) return;
+
+    final entranceShift =
+        (1.0 - Curves.easeOutCubic.transform(entrance.value)) * 26.0;
+    final scrollShift = scrollProgress.value * 26.0;
+
+    void drawOrb(Offset center, double radius, Color color, double alpha) {
+      final rect = Rect.fromCircle(center: center, radius: radius);
+      final paint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            color.withValues(alpha: alpha),
+            color.withValues(alpha: 0.0),
+          ],
+        ).createShader(rect);
+      canvas.drawCircle(center, radius, paint);
+    }
+
+    drawOrb(
+      Offset(
+        size.width * 0.90 - scrollShift * 0.4,
+        size.height * 0.08 - entranceShift - scrollShift * 0.8,
+      ),
+      maxDim * 0.62,
+      AppColors.sunsetMagenta,
+      isDark ? 0.24 : 0.11,
+    );
+    drawOrb(
+      Offset(
+        size.width * 0.10 + entranceShift * 0.5 + scrollShift * 0.6,
+        size.height * 0.42 + scrollShift * 0.5,
+      ),
+      maxDim * 0.55,
+      AppColors.neonCyan,
+      isDark ? 0.14 : 0.08,
+    );
+    drawOrb(
+      Offset(
+        size.width * 0.85 - scrollShift * 0.5,
+        size.height * 0.88 + entranceShift * 0.6 - scrollShift * 0.9,
+      ),
+      maxDim * 0.58,
+      AppColors.neonPurple,
+      isDark ? 0.18 : 0.07,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _AmbientOrbPainter oldDelegate) =>
+      oldDelegate.isDark != isDark ||
+      oldDelegate.entrance != entrance ||
+      oldDelegate.scrollProgress != scrollProgress;
+}
+
+/// Efek kemunculan berurutan (staggered scale + fade + slide) satu-arah berbasis [Interval]
+/// tanpa Timer terpisah dan menghormati [MediaQuery.disableAnimationsOf].
+class StaggeredFadeSlide extends StatefulWidget {
+  const StaggeredFadeSlide({
+    super.key,
+    required this.child,
+    this.delay = Duration.zero,
+    this.duration = const Duration(milliseconds: 440),
+    this.offsetY = 18.0,
+    this.beginScale = 0.94,
+  });
+
+  final Widget child;
+  final Duration delay;
+  final Duration duration;
+  final double offsetY;
+  final double beginScale;
+
+  @override
+  State<StaggeredFadeSlide> createState() => _StaggeredFadeSlideState();
+}
+
+class _StaggeredFadeSlideState extends State<StaggeredFadeSlide>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _fade;
+  late final Animation<double> _motion;
+  bool _started = false;
+  int _lastEpoch = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final totalMs = math.max(
+      1,
+      widget.delay.inMilliseconds + widget.duration.inMilliseconds,
+    );
+    final startFrac = (widget.delay.inMilliseconds / totalMs).clamp(0.0, 0.95);
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: totalMs),
+    );
+    _fade = CurvedAnimation(
+      parent: _controller,
+      curve: Interval(startFrac, 1.0, curve: Curves.easeOutCubic),
+    );
+    _motion = CurvedAnimation(
+      parent: _controller,
+      curve: Interval(
+        startFrac,
+        1.0,
+        curve: const Cubic(0.22, 1.10, 0.36, 1.0),
+      ),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final epoch = TabReplayScope.epochOf(context);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1.0;
+      _started = true;
+      _lastEpoch = epoch;
+    } else if (!_started) {
+      _started = true;
+      _lastEpoch = epoch;
+      _controller.forward();
+    } else if (epoch != _lastEpoch) {
+      _lastEpoch = epoch;
+      _controller.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return widget.child;
+    }
+    return AnimatedBuilder(
+      animation: _controller,
+      child: widget.child,
+      builder: (context, child) {
+        final f = _fade.value.clamp(0.0, 1.0);
+        final m = _motion.value;
+        final scale = widget.beginScale + (1.0 - widget.beginScale) * m;
+        return Opacity(
+          opacity: f,
+          child: Transform.translate(
+            offset: Offset(0, widget.offsetY * (1.0 - m)),
+            child: Transform.scale(
+              scale: scale,
+              alignment: Alignment.center,
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1292,6 +1781,7 @@ class AnimatedMoneyCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final epoch = TabReplayScope.epochOf(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     if (disableAnimations) {
       return Text(
@@ -1303,6 +1793,7 @@ class AnimatedMoneyCounter extends StatelessWidget {
     }
 
     return TweenAnimationBuilder<double>(
+      key: ValueKey<int>(epoch),
       tween: Tween<double>(begin: 0.0, end: amount.toDouble()),
       duration: duration,
       curve: curve,
@@ -1314,6 +1805,450 @@ class AnimatedMoneyCounter extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         );
       },
+    );
+  }
+}
+
+/// Indikator cincin progres melingkar (radial progress ring) bergaya Glassy Dashboard
+/// dengan animasi halus yang menghormati preferensi aksesibilitas [MediaQuery.disableAnimationsOf].
+class RadialProgressRing extends StatelessWidget {
+  const RadialProgressRing({
+    super.key,
+    required this.progress,
+    required this.color,
+    this.trackColor,
+    this.size = 68,
+    this.strokeWidth = 6.5,
+    this.duration = const Duration(milliseconds: 760),
+    this.center,
+    this.centerBuilder,
+  });
+
+  final double progress;
+  final Color color;
+  final Color? trackColor;
+  final double size;
+  final double strokeWidth;
+  final Duration duration;
+  final Widget? center;
+  final Widget Function(double animatedProgress)? centerBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.themeColors;
+    final clamped = progress.clamp(0.0, 1.0).toDouble();
+    final effectiveTrack =
+        trackColor ??
+        colors.borderOutline.withValues(alpha: colors.isDark ? 0.45 : 0.55);
+    final epoch = TabReplayScope.epochOf(context);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
+    Widget paintRing(double val) {
+      final centerChild = centerBuilder != null ? centerBuilder!(val) : center;
+      return SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _RadialRingPainter(
+            progress: val,
+            color: color,
+            trackColor: effectiveTrack,
+            strokeWidth: strokeWidth,
+          ),
+          child: centerChild != null ? Center(child: centerChild) : null,
+        ),
+      );
+    }
+
+    if (disableAnimations) {
+      return paintRing(clamped);
+    }
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey<int>(epoch),
+      tween: Tween<double>(begin: 0.0, end: clamped),
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) => paintRing(value),
+    );
+  }
+}
+
+class _RadialRingPainter extends CustomPainter {
+  const _RadialRingPainter({
+    required this.progress,
+    required this.color,
+    required this.trackColor,
+    required this.strokeWidth,
+  });
+
+  final double progress;
+  final Color color;
+  final Color trackColor;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) - strokeWidth) / 2;
+    if (radius <= 0) return;
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (progress <= 0) return;
+
+    final arcPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * progress, false, arcPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RadialRingPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.color != color ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.strokeWidth != strokeWidth;
+  }
+}
+
+/// Busur meteran setengah lingkaran (180°) bergaya Glassy V7 dengan ujung bulat,
+/// efek glow lembut, dan animasi sweep yang menghormati `disableAnimationsOf`.
+class SemiCircleGauge extends StatelessWidget {
+  const SemiCircleGauge({
+    super.key,
+    required this.progress,
+    required this.color,
+    required this.trackColor,
+    this.width = 96,
+    this.strokeWidth = 7.5,
+    this.duration = const Duration(milliseconds: 780),
+    this.centerBuilder,
+  });
+
+  final double progress;
+  final Color color;
+  final Color trackColor;
+  final double width;
+  final double strokeWidth;
+  final Duration duration;
+  final Widget Function(double value)? centerBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = progress.clamp(0.0, 1.0);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final epoch = TabReplayScope.epochOf(context);
+    final height = width * 0.58;
+
+    Widget paintGauge(double val) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _SemiCircleGaugePainter(
+                  progress: val,
+                  color: color,
+                  trackColor: trackColor,
+                  strokeWidth: strokeWidth,
+                ),
+              ),
+            ),
+            if (centerBuilder != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: centerBuilder!(val),
+              ),
+          ],
+        ),
+      );
+    }
+
+    if (disableAnimations) {
+      return paintGauge(clamped);
+    }
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey<int>(epoch),
+      tween: Tween<double>(begin: 0.0, end: clamped),
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) => paintGauge(value),
+    );
+  }
+}
+
+class _SemiCircleGaugePainter extends CustomPainter {
+  const _SemiCircleGaugePainter({
+    required this.progress,
+    required this.color,
+    required this.trackColor,
+    required this.strokeWidth,
+  });
+
+  final double progress;
+  final Color color;
+  final Color trackColor;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = (size.width - strokeWidth) / 2;
+    if (radius <= 0) return;
+
+    final center = Offset(size.width / 2, size.height - strokeWidth / 2);
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, math.pi, math.pi, false, trackPaint);
+
+    if (progress <= 0) return;
+
+    final sweep = math.pi * progress;
+
+    // Soft outer glow under active arc
+    final glowPaint = Paint()
+      ..color = color.withValues(alpha: 0.30)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth + 4.5
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+    canvas.drawArc(rect, math.pi, sweep, false, glowPaint);
+
+    final arcPaint = Paint()
+      ..shader = SweepGradient(
+        startAngle: math.pi,
+        endAngle: math.pi * 2,
+        colors: [
+          color.withValues(alpha: 0.72),
+          color,
+        ],
+      ).createShader(rect)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, math.pi, sweep, false, arcPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SemiCircleGaugePainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.color != color ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.strokeWidth != strokeWidth;
+  }
+}
+
+/// Kontainer modal bottom sheet bergaya True Glassy V24 (frosted acrylic + specular rim)
+/// agar seluruh modal sheet kustom menyatu dengan estetika Vice City Sunset & Daylight.
+class GlassSheetContainer extends StatelessWidget {
+  const GlassSheetContainer({
+    super.key,
+    required this.child,
+    this.borderRadius = const BorderRadius.vertical(top: Radius.circular(28)),
+    this.margin,
+    this.padding,
+    this.accentBorderColor,
+    this.showDragHandle = false,
+  });
+
+  final Widget child;
+  final BorderRadius borderRadius;
+  final EdgeInsetsGeometry? margin;
+  final EdgeInsetsGeometry? padding;
+  final Color? accentBorderColor;
+  final bool showDragHandle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.themeColors;
+    final topBorderColor = accentBorderColor != null
+        ? accentBorderColor!.withValues(alpha: colors.isDark ? 0.48 : 0.40)
+        : (colors.isDark
+              ? Colors.white.withValues(alpha: 0.24)
+              : Colors.white.withValues(alpha: 0.92));
+
+    final innerChild = showDragHandle
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.textMuted.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Flexible(child: child),
+            ],
+          )
+        : child;
+
+    final surface = ClipRRect(
+      borderRadius: borderRadius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: BackdropGroup(
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: borderRadius,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: colors.isDark
+                    ? const [Color(0xC9210F40), Color(0xDC0E0521)]
+                    : const [Color(0xE8F7F4FC), Color(0xDCF0E9FA)],
+              ),
+              border: Border.all(color: topBorderColor, width: 1.1),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(
+                    alpha: colors.isDark ? 0.42 : 0.14,
+                  ),
+                  blurRadius: 26,
+                  offset: const Offset(0, -6),
+                ),
+              ],
+            ),
+            child: innerChild,
+          ),
+        ),
+      ),
+    );
+
+    if (margin != null) {
+      return Padding(padding: margin!, child: surface);
+    }
+    return surface;
+  }
+}
+
+/// Dialog bergaya True Glassy V24 (frosted acrylic + GlassRimBorderPainter) pengganti
+/// `AlertDialog` biasa agar seluruh dialog input & konfirmasi konsisten dengan tema kaca.
+class GlassDialog extends StatelessWidget {
+  const GlassDialog({
+    super.key,
+    this.title,
+    this.content,
+    this.actions,
+    this.maxWidth = 420,
+    this.padding = const EdgeInsets.fromLTRB(24, 22, 24, 18),
+  });
+
+  final Widget? title;
+  final Widget? content;
+  final List<Widget>? actions;
+  final double maxWidth;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.themeColors;
+    final theme = Theme.of(context);
+    final radius = BorderRadius.circular(28);
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: BackdropGroup(
+              child: CustomPaint(
+                foregroundPainter: GlassRimBorderPainter(
+                  radius: 28,
+                  isDark: colors.isDark,
+                ),
+                child: Container(
+                  padding: padding,
+                  decoration: BoxDecoration(
+                    borderRadius: radius,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: colors.isDark
+                          ? const [Color(0xC9241044), Color(0xDC0E0521)]
+                          : const [Color(0xEEFAF8FE), Color(0xE0EFE8FA)],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(
+                          alpha: colors.isDark ? 0.45 : 0.14,
+                        ),
+                        blurRadius: 28,
+                        offset: const Offset(0, 14),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (title != null) ...[
+                        DefaultTextStyle.merge(
+                          style:
+                              (theme.textTheme.titleLarge ?? const TextStyle())
+                                  .copyWith(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: colors.textPrimary,
+                                  ),
+                          child: title!,
+                        ),
+                        if (content != null ||
+                            (actions != null && actions!.isNotEmpty))
+                          const SizedBox(height: 14),
+                      ],
+                      if (content != null)
+                        Flexible(
+                          child: DefaultTextStyle.merge(
+                            style:
+                                (theme.textTheme.bodyMedium ??
+                                        const TextStyle())
+                                    .copyWith(color: colors.textPrimary),
+                            child: content!,
+                          ),
+                        ),
+                      if (actions != null && actions!.isNotEmpty) ...[
+                        const SizedBox(height: 18),
+                        OverflowBar(
+                          alignment: MainAxisAlignment.end,
+                          spacing: 8,
+                          overflowSpacing: 8,
+                          children: actions!,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

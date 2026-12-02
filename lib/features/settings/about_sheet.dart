@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../core/icons.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
+import '../../core/widgets.dart';
 import '../../data/update_checker.dart';
 import 'app_changelog.dart';
 
@@ -39,26 +40,7 @@ class AboutWallOPaySheet extends StatelessWidget {
       minChildSize: 0.5,
       maxChildSize: 0.95,
       builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: colors.isDark ? AppColors.midnightNavy : colors.bg,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(
-              top: BorderSide(
-                color: colors.borderOutline.withValues(alpha: 0.85),
-                width: 1.2,
-              ),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(
-                  alpha: colors.isDark ? 0.35 : 0.14,
-                ),
-                blurRadius: 20,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
+        return GlassSheetContainer(
           child: Column(
             children: [
               const SizedBox(height: 12),
@@ -213,21 +195,9 @@ class AboutWallOPaySheet extends StatelessWidget {
                     const SizedBox(height: 20),
 
                     // Lore Quote Highlight Card
-                    Container(
+                    AppCard(
+                      featured: true,
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: colors.isDark
-                            ? AppColors.deepNavy.withValues(alpha: 0.35)
-                            : colors.cardSurface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color:
-                              (colors.isDark
-                                      ? AppColors.goldenYellow
-                                      : colors.highlightGold)
-                                  .withValues(alpha: 0.35),
-                        ),
-                      ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -482,13 +452,8 @@ class AboutWallOPaySheet extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Container(
+                    AppCard(
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: colors.cardSurface,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: colors.borderOutline),
-                      ),
                       child: Column(
                         children: [
                           _MetaRow(
@@ -621,13 +586,8 @@ class _LoreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.themeColors;
     final iconAccent = colors.isDark ? AppColors.dewMint : colors.primary;
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colors.cardSurface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

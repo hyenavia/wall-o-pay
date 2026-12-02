@@ -30,24 +30,16 @@ Future<void> showCategoryBudgetSheet(
         : '',
   );
 
-  final sheetColors = context.themeColors;
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: sheetColors.cardSurface,
-    shape: RoundedRectangleBorder(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      side: BorderSide(
-        color: sheetColors.borderOutline,
-        width: 1,
-      ),
-    ),
+    backgroundColor: Colors.transparent,
     builder: (ctx) {
       return StatefulBuilder(
         builder: (ctx, setState) {
           final colors = ctx.themeColors;
-          return Padding(
+          return GlassSheetContainer(
             padding: EdgeInsets.fromLTRB(
               20,
               16,

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
+import '../../core/widgets.dart';
 import '../../data/update_checker.dart';
 
 /// Tipe perubahan dalam catatan rilis.
@@ -45,17 +46,390 @@ class ReleaseEntry {
 class AppChangelog {
   static const List<ReleaseEntry> releases = [
     ReleaseEntry(
-      version: '3.7.0',
-      dateEn: 'November 30, 2026',
-      dateId: '30 November 2026',
+      version: '3.10.1',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
       isCurrent: true,
       changes: [
         ChangeItem(
           type: ChangeType.added,
           textEn:
-              'Cashflow vs. Savings / Emergency Separation — Set a default Account Role (Default Cashflow or Savings / Emergency) and switch Fund Mark per transaction so savings expenses do not trigger daily cashflow alerts.',
+              'Added a GPU-friendly Glassy Rise & Emerge transition (16% slide + 0.95->1.0 scale + fade, 300ms) for the Add/Edit Transaction page, releasing transition layers at rest for 60fps scrolling.',
           textId:
-              'Pemisahan Dana Cashflow vs. Tabungan / Dana Darurat — Atur Peran Akun default (Cashflow atau Tabungan / Dana Darurat) dan ubah Pos Dana per transaksi agar pengeluaran dari tabungan tidak memicu kartu finansial harian.',
+              'Menambahkan transisi Glassy Rise & Emerge ramah GPU (slide 16% + scale 0.95->1.0 + fade, 300ms) untuk halaman Tambah/Ubah Transaksi yang melepas layer transisi saat diam agar scroll tetap 60fps.',
+        ),
+        ChangeItem(
+          type: ChangeType.added,
+          textEn: 'Added staggered frosted card entrances and smooth AnimatedSize expand/collapse motion for More details on the Add/Edit Transaction page.',
+          textId: 'Menambahkan animasi masuk berurutan pada kartu form transaksi dan buka-tutup halus (AnimatedSize) untuk panel Detail lainnya.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.10.0',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Redesigned Add/Edit Transaction into a fast full-screen True Glassy V24 page with a clear Back button, pinned Save bar, glassy type switcher, top-6 horizontal category row with All Categories picker, and decluttered 3-card layout.',
+          textId: 'Merombak halaman Tambah/Ubah Transaksi menjadi halaman penuh True Glassy V24 yang responsif dengan tombol Kembali yang jelas, tombol Simpan tersemat di bawah, pemilih tipe pil kaca, 1 baris kategori teratas + pemilih Semua Kategori, serta tata letak 3 kartu yang lega.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.9.1',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Lowered and grounded the center Add Transaction button inside the Floating Glass Capsule Dock with a 64x64 circle, plus icon, and crisp ADD / CATAT label.',
+          textId: 'Menurunkan posisi tombol tengah Tambah Transaksi agar duduk menyatu di dalam Floating Glass Capsule Dock dengan ukuran 64x64, ikon plus, dan label ringkas CATAT / ADD.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.9.0',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn: 'Added a Glassy V7 Semi-Circle Gauge for Financial Health Score (Vitality) and a Bar/Curve mode toggle introducing a smooth gradient Area Line Chart for 6-period cashflow trends.',
+          textId: 'Menambahkan meteran setengah lingkaran (Semi-Circle Gauge) bergaya Glassy V7 untuk Skor Kesehatan Finansial serta toggle Batang/Kurva dengan grafik Kurva Area gradien halus pada tren arus kas 6 periode.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Upgraded Expense Donut Chart with centered Total/Category readouts and slice pop-out, plus capsule gradient bars and interactive frosted tooltips across Insights charts.',
+          textId: 'Memperbarui diagram donat pengeluaran dengan ringkasan Total/Kategori di tengah serta efek pop-out irisan, ditambah batang kapsul gradien dan tooltip kaca interaktif pada seluruh grafik Insights.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.13',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn: 'Launched a dedicated True Glassy V24 Changelog page at /changelog/ showcasing every Wall o\' Pay release from v1.0.0 to latest with instant search, era filters, milestone jumps, and EN/ID support.',
+          textId: 'Meluncurkan halaman Changelog khusus bergaya True Glassy V24 di /changelog/ yang memuat seluruh rilis Wall o\' Pay dari v1.0.0 hingga terbaru lengkap dengan pencarian instan, filter era, lompatan milestone, dan dukungan EN/ID.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.12',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Updated the landing page theme switcher cards to use the authentic Vice City Sunset and Daylight coastal banners from the Flutter Settings profile card.',
+          textId: 'Memperbarui kartu pemilih tema pada landing page menggunakan gambar pantai Vice City Sunset dan Daylight asli dari kartu profil Pengaturan aplikasi Flutter.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.11',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Upgraded Total Budget, Category Budget, Amount Calculator, and every remaining non-sensitive input bottom sheet and confirmation dialog across Transactions, Categories, Accounts, Goals, Debts, Installments, Recurring, Insights, Reports, Settings, and Profile to optical frosted GlassDialog and GlassSheetContainer surfaces.',
+          textId: 'Memperbarui dialog Total Anggaran, Anggaran Kategori, Kalkulator Nominal, serta seluruh bottom sheet input dan dialog non-sensitif di Transaksi, Kategori, Akun, Target, Utang, Cicilan, Jadwal Rutin, Insights, Laporan, Pengaturan, dan Profil ke permukaan kaca optik buram GlassDialog dan GlassSheetContainer.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.10',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Upgraded About Wall o\' Pay, Version Changelog, Update Available dialog, Pulse & Goal sheets, and all app-wide bottom sheets, dialogs, menus, and snackbars to True Glassy V24 frosted acrylic surfaces.',
+          textId: 'Memperbarui halaman Tentang Wall o\' Pay, Riwayat Pembaruan, dialog Pembaruan Tersedia, sheet Pulse & Target, serta seluruh bottom sheet, dialog, menu, dan snackbar ke permukaan kaca akrilik True Glassy V24.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Restored the clean WhatsApp-style Profile photo experience (circular avatar, camera badge, Camera/Gallery/View/Remove sheet, cropper, and full-screen viewer) without avatar frame borders or chibi avatar tabs.',
+          textId: 'Mengembalikan tampilan foto Profil bersih bergaya WhatsApp (avatar bulat tanpa bingkai, badge kamera, sheet Kamera/Galeri/Lihat/Hapus, pemotong foto, dan tampilan layar penuh) tanpa bingkai border maupun tab avatar chibi.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.9',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.fixed,
+          textEn: 'Fixed the landing page floating capsule header overflow on desktop and unified all header buttons into concentric full-pill shapes.',
+          textId: 'Memperbaiki tombol header kapsul mengambang di landing page yang keluar batas dan menyelaraskan seluruh tombol header menjadi bentuk pil konsentris.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Synced landing page Sunset and Daylight wallpapers directly with the Flutter Vice City coastal and vertical wallpaper series across desktop, mobile, and phone mockups.',
+          textId: 'Menyamakan wallpaper Sunset dan Daylight landing page dengan seri wallpaper pantai dan vertikal Vice City milik aplikasi Flutter pada desktop, mobile, dan mockup ponsel.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.8',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'True Glassy V24 parity across Categories, Debts & Splits, Installments, Recurring & Subscriptions, Profile, and Onboarding, complete with frosted secondary app bars and a frosted Exit App dialog.',
+          textId: 'Paritas True Glassy V24 penuh pada halaman Kategori, Utang & Patungan, Cicilan, Jadwal Rutin, Profil, dan Onboarding, lengkap dengan app bar sekunder buram dan dialog Keluar Aplikasi berkaca akrilik.',
+        ),
+        ChangeItem(
+          type: ChangeType.fixed,
+          textEn: 'Fixed split-bill icon contrast in the Debts & Splits app bar on Vice City Daylight mode.',
+          textId: 'Memperbaiki kontras ikon patungan di app bar halaman Utang & Patungan pada mode Vice City Daylight.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Aligned the web landing page to True Glassy V24 with a clearer live theme wallpaper, frosted acrylic cards, a floating glass capsule header on desktop scroll, and updated interactive phone mockups.',
+          textId: 'Menyelaraskan landing page web ke True Glassy V24 dengan wallpaper tema lebih jernih, kartu kaca akrilik buram, header kapsul kaca mengambang saat scroll desktop, dan mockup ponsel interaktif terbaru.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.7',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'True Glassy V24 Acrylic Cards & Glassy V5/V10 Navigation — Upgraded cards & HeroCard with real grouped optical blur (BackdropGroup + BackdropFilter.grouped) and diagonal rim lighting while keeping Vice City Sunset & Daylight themes vivid, plus a Floating Glass Capsule Dock, collapsible Glassy Sidebar for landscape/tablet, and silky tab transitions.',
+          textId: 'Kartu Kaca Optik True Glassy V24 & Navigasi Glassy V5/V10 — Meningkatkan kartu & HeroCard dengan blur optik nyata (BackdropGroup + BackdropFilter.grouped) serta rim cahaya diagonal sambil menjaga karakter Vice City Sunset & Daylight tetap menonjol, ditambah Floating Glass Capsule Dock, Glassy Sidebar lipat-buka untuk landscape/tablet, dan transisi pindah tab yang lebih halus.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.6',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.fixed,
+          textEn: 'Landing Page Audit & Polish — Fixed header scroll-spy staying on Capabilities at the Hero, enabled repeatable scroll animations up and down, synced phone mockups to Vice City Daylight, unified Android Widgets backdrop with panorama.png, and cleaned copy & mobile accessibility.',
+          textId: 'Perbaikan & Audit Landing Page — Memperbaiki tombol aktif header yang tertahan di Capabilities saat di Hero, mengaktifkan animasi scroll berulang naik-turun, menyelaraskan mockup HP ke tema Vice City Daylight, memakai panorama.png pada blok Widget Android di kedua tema, serta merapikan copywriting & aksesibilitas mobile.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.5',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Glassy Dashboard V24 Landing Page Parity — Brought blurred Sunset/Daylight theme wallpapers, frosted glass cards, softened Lavender-Sapphire Daylight tokens, staggered scroll reveals, 0ms tactile press, animated progress/dial sweeps, and interactive phone dock controls to the web landing page.',
+          textId: 'Penyelarasan Glassy Dashboard V24 di Landing Page — Menghadirkan wallpaper tema Sunset/Daylight ter-blur, kartu frosted glass, palet Daylight Lavender-Safir terbaru, animasi scroll berjeda, respons tekan 0ms, sapuan progress/dial, serta dock mockup HP interaktif ke halaman web.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.4',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Refreshed Brand Assets, Launcher Icons & Web Favicons — Regenerated multi-platform launcher icons (Android, iOS, Web, Windows), upgraded landing page favicons from the new logo.png, updated landing page PNG links & wordmark dimensions, rounded BrandMark corners, and compressed brand PNGs for lighter app & web loading.',
+          textId: 'Pembaruan Aset Brand, Ikon Launcher & Favicon Web — Meregenerasi ikon launcher multi-platform (Android, iOS, Web, Windows), memperbarui favicon landing page dari logo.png terbaru, memperbaiki tautan PNG & dimensi wordmark landing page, membulatkan sudut BrandMark, serta mengompresi PNG brand agar aplikasi & web lebih ringan.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Unused Asset Cleanup — Removed unused legacy themes, obsolete raster icon packs, and unreferenced media assets from the app bundle and landing page to keep builds lean.',
+          textId: 'Pembersihan Aset Tidak Terpakai — Menghapus aset tema lama, paket ikon raster usang, dan media yang tidak lagi direferensikan dari bundle aplikasi serta landing page agar ukuran build tetap ramping.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.3',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Responsive Hybrid Vice City Splash Screen — Upgraded the splash screen with theme-aware Vice City portrait & coastal landscape artwork, contrast-calibrated glass scrim, adaptive compact/landscape/tablet layouts, and a smooth sliding loading indicator.',
+          textId: 'Layar Pembuka Vice City Responsif — Memperbarui splash screen dengan artwork pesisir Vice City (portrait & landscape) sesuai tema Sunset/Daylight, lapisan glass scrim berkalibrasi kontras, tata letak adaptif untuk layar kecil/landscape/tablet, serta indikator loading geser yang halus.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.2',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Consistent Glassy Responsiveness Across All Tabs — Extended staggered entrances, 0ms tactile press feedback on chips & tab switchers, and animated progress bars across Transactions, Budget, Insights, Goals, Accounts, and Settings.',
+          textId: 'Responsivitas Glassy Merata di Seluruh Tab — Memperluas animasi masuk berjeda, respons tekan taktil 0ms pada chip & bilah tab, serta animasi sapuan progress bar ke seluruh blok di Transaksi, Anggaran, Analisis, Impian, Akun, dan Pengaturan.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.1',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Glassy Dashboard Tactile Responsiveness & Theme Wallpaper — Added softly blurred Vice City Sunset & Daylight background artwork behind frosted glass cards, upgraded all cards and HeroCard to 0ms tactile press feedback, and added tab-switch entrance replay without resetting scroll position.',
+          textId: 'Responsivitas Taktil & Latar Wallpaper Tema Glassy Dashboard — Menghadirkan kembali latar ilustrasi Vice City Sunset & Daylight ter-blur halus di balik kartu kaca, meningkatkan seluruh kartu & HeroCard dengan respons tekan instan 0ms, serta menambahkan pemutaran ulang animasi masuk saat berpindah tab tanpa mereset posisi gulir.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.8.0',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Glassy Dashboard V24 (Full App Milestone) — Completed Fase 4 with a frosted glass bottom navigation dock, glass-framed dialogs & bottom sheets, and unified AmbientGlassCanvas + motion polish across Budget, Goals, Accounts, More, Settings, and Transaction Form.',
+          textId: 'Glassy Dashboard V24 (Pembaruan Menyeluruh) — Menyelesaikan Fase 4 dengan bilah navigasi bawah kaca buram (frosted dock), garis tepi kaca pada dialog & bottom sheet, serta keselarasan AmbientGlassCanvas dan animasi pada Anggaran, Impian, Akun, Fitur Lainnya, Pengaturan, dan Form Transaksi.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.7.8',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Glassy Dashboard V24 Motion Calibration — Upgraded staggered entrances to springy scale + slide + fade across individual Bento tiles, synced radial ring percentages & Vitality Score count-ups with the arc sweep, animated all Bento KPI amounts, and refined Insights tab switch transitions.',
+          textId: 'Kalibrasi Animasi Glassy Dashboard V24 — Meningkatkan animasi masuk berjeda dengan scale membal + slide + fade pada tiap kartu Bento, menyinkronkan hitungan persentase cincin radial & Skor Kesehatan Finansial dengan sapuan garis, menganimasikan angka KPI Bento, serta menghaluskan transisi pindah tab di Analisis.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.7.7',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Fase 3 Glassy Dashboard V24 (Transactions, Insights & Motion System) — Added staggered card entrances, tactile press feedback on glass cards, smooth period/tab transitions, ambient orb entrance + scroll parallax, Bento flow summary in Transactions, and a frosted glass tab switcher in Insights.',
+          textId: 'Fase 3 Glassy Dashboard V24 (Transaksi, Analisis & Sistem Animasi) — Menambahkan animasi kemunculan berurutan, umpan balik tekan taktil pada kartu kaca, transisi halus periode/tab, animasi masuk & parallax orb di kanvas, ringkasan Bento di Transaksi, serta bilah tab kaca di Analisis.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.7.6',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Glassy Dashboard V24 Foundation & Home Overhaul — Replaced the legacy Home canopy & curved sheet split with AmbientGlassCanvas, upgraded cards to translucent frosted glass with top-edge specular highlights, refreshed the Balance HeroCard with vivid Sunset/Sapphire gradients, and redesigned Daily Financial Pulse into a 2-column Bento grid.',
+          textId: 'Fondasi Glassy Dashboard V24 & Perombakan Beranda — Mengganti header kanopi & lengkungan sheet lama dengan kanvas ambient kaca terpadu, meningkatkan kartu menjadi kaca transparan dengan kilau tepi atas, memperbarui HeroCard saldo dengan gradien aksen tegas, serta menata ulang Daily Financial Pulse menjadi grid Bento 2-kolom.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.7.5',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Stage 1 UI Redesign (Home, Transactions, Insights & Soft Daylight) — Added animated radial progress rings to Daily Financial Pulse and Financial Health Score, consolidated the Transactions period flow summary, softened the optional Vice City Daylight palette so it is comfortable on the eyes, and cleaned up legacy card borders and glow shadows.',
+          textId: 'Pembaruan UI Tahap 1 (Beranda, Transaksi, Analisis & Daylight Lembut) — Menambahkan ring progres radial animatif pada Daily Financial Pulse dan Skor Kesehatan Finansial, menyatukan kartu ringkasan arus periode di Transaksi, melembutkan palet opsional Vice City Daylight agar nyaman di mata, serta merapikan garis tepi dan bayangan kartu.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.7.4',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Landing Page Radial Card & Soft Daylight — Added a synced radial progress ring to the phone & widget previews, applied single-card featured hierarchy in Vice City Sunset, added smooth calibrator number tweening, and softened the optional Daylight palette.',
+          textId: 'Kartu Radial & Mode Daylight Lembut di Landing Page — Menambahkan ring progres radial tersinkronisasi pada pratinjau ponsel & widget, menyorot satu kartu utama di Vice City Sunset, menambahkan tween angka halus pada kalibrator, dan melembutkan palet opsional Daylight agar tidak silau.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.7.3',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Dark Vice City Sunset Landing Page + Daylight Toggle — Restored the nocturnal Vice City Sunset canvas in docs/ with divider-separated capabilities and an optional Vice City Daylight theme toggle.',
+          textId: 'Halaman Landing Dark Vice City Sunset + Toggle Daylight — Mengembalikan kanvas gelap Vice City Sunset di docs/ dengan strip keunggulan berpemisah garis halus serta toggle tema opsional Vice City Daylight.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.7.2',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Editorial Light Landing Page — Adopted the Editorial Light layout (Playfair Display & DM Sans) in docs/ with a live Vice City Sunset and Vice City Daylight theme switcher alongside Wendy mascot and full EN/ID + IDR/USD interactive previews.',
+          textId: 'Halaman Landing Editorial Light — Menerapkan tata letak Editorial Light (Playfair Display & DM Sans) di docs/ dengan pengalih tema Vice City Sunset dan Vice City Daylight bersama maskot Wendy serta pratinjau interaktif EN/ID + IDR/USD.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.7.1',
+      dateEn: 'December 1, 2026',
+      dateId: '1 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn: 'Landing Page Refinement — Cleaned up docs/index.html, docs/style.css, and docs/script.js for stronger contrast, hairline surface hierarchy, tabular numbers, and concise EN/ID copy.',
+          textId: 'Penyempurnaan Halaman Landing — Merapikan docs/index.html, docs/style.css, dan docs/script.js agar kontras lebih kuat, hierarki surface lebih bersih, angka tabular konsisten, dan teks EN/ID lebih ringkas.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.7.0',
+      dateEn: 'November 30, 2026',
+      dateId: '30 November 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn: 'Cashflow vs. Savings / Emergency Separation — Set a default Account Role (Default Cashflow or Savings / Emergency) and switch Fund Mark per transaction so savings expenses do not trigger daily cashflow alerts.',
+          textId: 'Pemisahan Dana Cashflow vs. Tabungan / Dana Darurat — Atur Peran Akun default (Cashflow atau Tabungan / Dana Darurat) dan ubah Pos Dana per transaksi agar pengeluaran dari tabungan tidak memicu kartu finansial harian.',
         ),
       ],
     ),
@@ -67,10 +441,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Android R8 Release Build Fix — Added ProGuard rules for unused optional ML Kit scripts so release APK builds complete cleanly.',
-          textId:
-              'Perbaikan Build Release Android R8 — Menambahkan aturan ProGuard untuk skrip opsional ML Kit yang tidak digunakan agar kompilasi APK release berjalan lancar.',
+          textEn: 'Android R8 Release Build Fix — Added ProGuard rules for unused optional ML Kit scripts so release APK builds complete cleanly.',
+          textId: 'Perbaikan Build Release Android R8 — Menambahkan aturan ProGuard untuk skrip opsional ML Kit yang tidak digunakan agar kompilasi APK release berjalan lancar.',
         ),
       ],
     ),
@@ -82,10 +454,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Installments Module — Track mortgage, vehicle, electronics, and paylater installments with tenor progress, 1-tap wallet payment, due-date reminders, and cloud sync.',
-          textId:
-              'Modul Cicilan — Catat cicilan rumah/KPR, kendaraan, elektronik, dan paylater lengkap dengan progres tenor, bayar 1-ketuk ke transaksi dompet, pengingat jatuh tempo, dan sinkronisasi cloud.',
+          textEn: 'Installments Module — Track mortgage, vehicle, electronics, and paylater installments with tenor progress, 1-tap wallet payment, due-date reminders, and cloud sync.',
+          textId: 'Modul Cicilan — Catat cicilan rumah/KPR, kendaraan, elektronik, dan paylater lengkap dengan progres tenor, bayar 1-ketuk ke transaksi dompet, pengingat jatuh tempo, dan sinkronisasi cloud.',
         ),
       ],
     ),
@@ -97,10 +467,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Offline Receipt OCR — Receipt images shared from other apps or picked via Camera/Gallery in the transaction form now automatically scan and fill the transaction amount, category, and note on-device.',
-          textId:
-              'OCR Struk Offline — Gambar struk yang di-share dari aplikasi lain atau dipilih lewat Kamera/Galeri di form transaksi kini otomatis dipindai di perangkat untuk mengisi nominal, kategori, dan catatan.',
+          textEn: 'Offline Receipt OCR — Receipt images shared from other apps or picked via Camera/Gallery in the transaction form now automatically scan and fill the transaction amount, category, and note on-device.',
+          textId: 'OCR Struk Offline — Gambar struk yang di-share dari aplikasi lain atau dipilih lewat Kamera/Galeri di form transaksi kini otomatis dipindai di perangkat untuk mengisi nominal, kategori, dan catatan.',
         ),
       ],
     ),
@@ -112,10 +480,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Cross-Device Profile Sync — Allowed profile frameId in Firestore rules, enabled automatic profile uploads in background debounced sync, and prevented stale/empty local states from overwriting cloud profile data.',
-          textId:
-              'Sinkronisasi Profil Antar Perangkat — Mengizinkan frameId profil di aturan Firestore, mengaktifkan unggah profil otomatis saat sinkronisasi latar belakang, serta mencegah data lokal kosong menimpa profil cloud.',
+          textEn: 'Cross-Device Profile Sync — Allowed profile frameId in Firestore rules, enabled automatic profile uploads in background debounced sync, and prevented stale/empty local states from overwriting cloud profile data.',
+          textId: 'Sinkronisasi Profil Antar Perangkat — Mengizinkan frameId profil di aturan Firestore, mengaktifkan unggah profil otomatis saat sinkronisasi latar belakang, serta mencegah data lokal kosong menimpa profil cloud.',
         ),
       ],
     ),
@@ -127,10 +493,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Simplified Appearance Selector — Kept only Sunset and Daylight options in Settings > Appearance, removing the System option.',
-          textId:
-              'Penyederhanaan Pilihan Tema — Menyisakan opsi Sunset dan Daylight saja pada Pengaturan > Tampilan Tema dengan menghilangkan tombol System.',
+          textEn: 'Simplified Appearance Selector — Kept only Sunset and Daylight options in Settings > Appearance, removing the System option.',
+          textId: 'Penyederhanaan Pilihan Tema — Menyisakan opsi Sunset dan Daylight saja pada Pengaturan > Tampilan Tema dengan menghilangkan tombol System.',
         ),
       ],
     ),
@@ -142,10 +506,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Unified Phosphor Duotone Iconography — Migrated all functional, category, wallet, filter, chart, security, and action custom PNG icons across the entire app to theme-adaptive Phosphor Duotone icons for unified styling and crisp contrast in both Vice City Sunset and Vice City Daylight, while preserving custom mascot illustrations, avatars, profile frames, and backgrounds.',
-          textId:
-              'Ikonografi Phosphor Duotone Terpadu — Memigrasikan seluruh ikon fungsional, kategori, dompet, filter, grafik, keamanan, dan aksi dari PNG kustom ke Phosphor Duotone yang adaptif terhadap tema Vice City Sunset dan Vice City Daylight, sembari mempertahankan ilustrasi maskot Wendy, avatar, bingkai profil, dan latar belakang kustom.',
+          textEn: 'Unified Phosphor Duotone Iconography — Migrated all functional, category, wallet, filter, chart, security, and action custom PNG icons across the entire app to theme-adaptive Phosphor Duotone icons for unified styling and crisp contrast in both Vice City Sunset and Vice City Daylight, while preserving custom mascot illustrations, avatars, profile frames, and backgrounds.',
+          textId: 'Ikonografi Phosphor Duotone Terpadu — Memigrasikan seluruh ikon fungsional, kategori, dompet, filter, grafik, keamanan, dan aksi dari PNG kustom ke Phosphor Duotone yang adaptif terhadap tema Vice City Sunset dan Vice City Daylight, sembari mempertahankan ilustrasi maskot Wendy, avatar, bingkai profil, dan latar belakang kustom.',
         ),
       ],
     ),
@@ -157,10 +519,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Phosphor Duotone Navigation — Switched bottom navigation, wide-screen navigation rail, quick-add FAB icon, and exit prompt icon to Phosphor Duotone icons for unified styling and crisp contrast in both Vice City Sunset and Vice City Daylight.',
-          textId:
-              'Navigasi Phosphor Duotone — Mengganti ikon bilah navigasi bawah, navigation rail layar lebar, ikon tambah FAB, dan dialog keluar ke Phosphor Duotone agar lebih serasi dan kontras di tema Vice City Sunset maupun Vice City Daylight.',
+          textEn: 'Phosphor Duotone Navigation — Switched bottom navigation, wide-screen navigation rail, quick-add FAB icon, and exit prompt icon to Phosphor Duotone icons for unified styling and crisp contrast in both Vice City Sunset and Vice City Daylight.',
+          textId: 'Navigasi Phosphor Duotone — Mengganti ikon bilah navigasi bawah, navigation rail layar lebar, ikon tambah FAB, dan dialog keluar ke Phosphor Duotone agar lebih serasi dan kontras di tema Vice City Sunset maupun Vice City Daylight.',
         ),
       ],
     ),
@@ -172,10 +532,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Vice City Daylight (Phase 2 — Core Tabs & Forms) — Migrated Home, Transactions, Transaction Form, Calculator Sheet, Budget, Insights, and Analytics Charts to adaptive semantic theme roles with Ocean Sapphire hero anchors and WCAG AA Daylight readability.',
-          textId:
-              'Vice City Daylight (Fase 2 — Tab Inti & Formulir) — Memigrasikan layar Beranda, Transaksi, Formulir Transaksi, Kalkulator Mini, Anggaran, Wawasan, dan Grafik Analitik ke peran warna tema adaptif dengan hero card Ocean Sapphire dan keterbacaan WCAG AA di mode Daylight.',
+          textEn: 'Vice City Daylight (Phase 2 — Core Tabs & Forms) — Migrated Home, Transactions, Transaction Form, Calculator Sheet, Budget, Insights, and Analytics Charts to adaptive semantic theme roles with Ocean Sapphire hero anchors and WCAG AA Daylight readability.',
+          textId: 'Vice City Daylight (Fase 2 — Tab Inti & Formulir) — Memigrasikan layar Beranda, Transaksi, Formulir Transaksi, Kalkulator Mini, Anggaran, Wawasan, dan Grafik Analitik ke peran warna tema adaptif dengan hero card Ocean Sapphire dan keterbacaan WCAG AA di mode Daylight.',
         ),
       ],
     ),
@@ -187,10 +545,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Vice City Daylight Light Theme (Phase 1) — Added WCAG AA-calibrated light theme tokens, three Daylight coastal background assets, theme switcher (Sunset / Daylight / System) in Settings, and light-adaptive core widgets while preserving Vice City Sunset as the default.',
-          textId:
-              'Tema Terang Vice City Daylight (Fase 1) — Menambahkan token tema terang terkalibrasi WCAG AA, tiga aset latar pesisir Daylight, pemilih tema (Sunset / Daylight / Sistem) di Pengaturan, serta adaptasi komponen inti dengan tetap mempertahankan Vice City Sunset sebagai bawaan.',
+          textEn: 'Vice City Daylight Light Theme (Phase 1) — Added WCAG AA-calibrated light theme tokens, three Daylight coastal background assets, theme switcher (Sunset / Daylight / System) in Settings, and light-adaptive core widgets while preserving Vice City Sunset as the default.',
+          textId: 'Tema Terang Vice City Daylight (Fase 1) — Menambahkan token tema terang terkalibrasi WCAG AA, tiga aset latar pesisir Daylight, pemilih tema (Sunset / Daylight / Sistem) di Pengaturan, serta adaptasi komponen inti dengan tetap mempertahankan Vice City Sunset sebagai bawaan.',
         ),
       ],
     ),
@@ -202,10 +558,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Transparent Launcher Icon — Removed solid black corner edges on the launcher icon asset and regenerated platform icons with clean alpha transparency.',
-          textId:
-              'Ikon Launcher Transparan — Menghapus tepi hitam solid di sudut aset ikon launcher dan menghasilkan ulang ikon platform dengan transparansi alpha yang rapi.',
+          textEn: 'Transparent Launcher Icon — Removed solid black corner edges on the launcher icon asset and regenerated platform icons with clean alpha transparency.',
+          textId: 'Ikon Launcher Transparan — Menghapus tepi hitam solid di sudut aset ikon launcher dan menghasilkan ulang ikon platform dengan transparansi alpha yang rapi.',
         ),
       ],
     ),
@@ -217,10 +571,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Global Multi-Currency Support — Added selectable currency display (IDR default, USD, EUR, GBP, SGD, MYR, JPY) across Settings, Onboarding, quick chips, charts, and reports without altering existing local records, plus bilingual EN/ID & currency preview on the landing page.',
-          textId:
-              'Dukungan Multi-Mata Uang Global — Menambahkan pilihan mata uang (default IDR, USD, EUR, GBP, SGD, MYR, JPY) di Pengaturan, Onboarding, chip cepat, grafik, dan laporan tanpa mengubah data lama, serta landing page dwibahasa EN/ID dengan simulasi mata uang.',
+          textEn: 'Global Multi-Currency Support — Added selectable currency display (IDR default, USD, EUR, GBP, SGD, MYR, JPY) across Settings, Onboarding, quick chips, charts, and reports without altering existing local records, plus bilingual EN/ID & currency preview on the landing page.',
+          textId: 'Dukungan Multi-Mata Uang Global — Menambahkan pilihan mata uang (default IDR, USD, EUR, GBP, SGD, MYR, JPY) di Pengaturan, Onboarding, chip cepat, grafik, dan laporan tanpa mengubah data lama, serta landing page dwibahasa EN/ID dengan simulasi mata uang.',
         ),
       ],
     ),
@@ -232,10 +584,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Landing Page Multi-Device & Motion Polish — Refined docs/ responsive breakpoints for phones (320px+), tablets (768px–1024px), and desktops, upgraded accessibility (skip link, 44×44px touch targets, aria-live), and streamlined purposeful UI motion.',
-          textId:
-              'Penyempurnaan Multi-Perangkat & Motion Landing Page — Menyesuaikan breakpoint responsif docs/ untuk HP (320px+), tablet (768px–1024px), dan desktop, meningkatkan aksesibilitas (skip link, target sentuh 44×44px, aria-live), serta merapikan animasi UI.',
+          textEn: 'Landing Page Multi-Device & Motion Polish — Refined docs/ responsive breakpoints for phones (320px+), tablets (768px–1024px), and desktops, upgraded accessibility (skip link, 44×44px touch targets, aria-live), and streamlined purposeful UI motion.',
+          textId: 'Penyempurnaan Multi-Perangkat & Motion Landing Page — Menyesuaikan breakpoint responsif docs/ untuk HP (320px+), tablet (768px–1024px), dan desktop, meningkatkan aksesibilitas (skip link, target sentuh 44×44px, aria-live), serta merapikan animasi UI.',
         ),
       ],
     ),
@@ -247,10 +597,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'ABI-Aware Updates & Release Guidance — In-app update checker now detects device CPU ABI (arm64-v8a, armeabi-v7a, x86_64) automatically, and the landing page displays an ABI compatibility note with a direct link to alternative builds.',
-          textId:
-              'Pembaruan Otomatis Sesuai ABI & Panduan Rilis — Pemeriksa pembaruan dalam aplikasi kini mendeteksi ABI CPU perangkat (arm64-v8a, armeabi-v7a, x86_64) secara otomatis, serta landing page menampilkan catatan kompatibilitas ABI beserta tautan ke varian lain.',
+          textEn: 'ABI-Aware Updates & Release Guidance — In-app update checker now detects device CPU ABI (arm64-v8a, armeabi-v7a, x86_64) automatically, and the landing page displays an ABI compatibility note with a direct link to alternative builds.',
+          textId: 'Pembaruan Otomatis Sesuai ABI & Panduan Rilis — Pemeriksa pembaruan dalam aplikasi kini mendeteksi ABI CPU perangkat (arm64-v8a, armeabi-v7a, x86_64) secara otomatis, serta landing page menampilkan catatan kompatibilitas ABI beserta tautan ke varian lain.',
         ),
       ],
     ),
@@ -262,10 +610,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Tablet & Landscape Responsive Layout — Added adaptive NavigationRail (compact at 600dp+, extended at 900dp+), centered content/auth/bottom-sheet max widths, and adaptive profile customizer grids.',
-          textId:
-              'Layout Responsif Tablet & Landscape — Menambahkan NavigationRail adaptif (ringkas mulai 600dp, diperluas mulai 900dp), batas lebar konten/auth/bottom sheet yang terpusat, serta grid kustomisasi profil adaptif.',
+          textEn: 'Tablet & Landscape Responsive Layout — Added adaptive NavigationRail (compact at 600dp+, extended at 900dp+), centered content/auth/bottom-sheet max widths, and adaptive profile customizer grids.',
+          textId: 'Layout Responsif Tablet & Landscape — Menambahkan NavigationRail adaptif (ringkas mulai 600dp, diperluas mulai 900dp), batas lebar konten/auth/bottom sheet yang terpusat, serta grid kustomisasi profil adaptif.',
         ),
       ],
     ),
@@ -277,10 +623,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'APK Size Optimization — Enabled --split-per-abi release builds and compressed image assets from 42.97 MB down to 7.38 MB (82.8% reduction) for much faster downloads and smaller storage footprint.',
-          textId:
-              'Optimasi Ukuran APK — Mengaktifkan build --split-per-abi pada rilis dan mengompresi aset gambar dari 42,97 MB menjadi 7,38 MB (hemat 82,8%) agar unduhan lebih cepat dan hemat ruang penyimpanan.',
+          textEn: 'APK Size Optimization — Enabled --split-per-abi release builds and compressed image assets from 42.97 MB down to 7.38 MB (82.8% reduction) for much faster downloads and smaller storage footprint.',
+          textId: 'Optimasi Ukuran APK — Mengaktifkan build --split-per-abi pada rilis dan mengompresi aset gambar dari 42,97 MB menjadi 7,38 MB (hemat 82,8%) agar unduhan lebih cepat dan hemat ruang penyimpanan.',
         ),
       ],
     ),
@@ -292,31 +636,23 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Vice City Sunset Asset Suite — Integrated Wendy financial companion with 10 interactive expression states, 12 chibi profile avatar stickers, 3D financial props, and custom milestone poses.',
-          textId:
-              'Suite Aset Vice City Sunset — Integrasi maskot pendamping finansial Wendy dengan 10 ekspresi interaktif, 12 stiker avatar chibi profil, properti 3D, dan pose milestone alur kerja.',
+          textEn: 'Vice City Sunset Asset Suite — Integrated Wendy financial companion with 10 interactive expression states, 12 chibi profile avatar stickers, 3D financial props, and custom milestone poses.',
+          textId: 'Suite Aset Vice City Sunset — Integrasi maskot pendamping finansial Wendy dengan 10 ekspresi interaktif, 12 stiker avatar chibi profil, properti 3D, dan pose milestone alur kerja.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'New Multiplatform Launcher Suite — High-fidelity 3D Wendy launcher icons across Android, iOS, Web, and Windows with glowing sunset neon wordmark.',
-          textId:
-              'Ikon Peluncur Multiplatform Baru — Ikon aplikasi 3D Wendy berkualitas tinggi untuk Android, iOS, Web, dan Windows dengan wordmark neon sunset menyala.',
+          textEn: 'New Multiplatform Launcher Suite — High-fidelity 3D Wendy launcher icons across Android, iOS, Web, and Windows with glowing sunset neon wordmark.',
+          textId: 'Ikon Peluncur Multiplatform Baru — Ikon aplikasi 3D Wendy berkualitas tinggi untuk Android, iOS, Web, dan Windows dengan wordmark neon sunset menyala.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Unified Typography System — Upgraded app and landing page typography to Outfit (figures), Inter (body), and JetBrains Mono (telemetry).',
-          textId:
-              'Sistem Tipografi Terpadu — Memperbarui tipografi aplikasi dan landing page ke Outfit (angka), Inter (teks), dan JetBrains Mono (telemetri).',
+          textEn: 'Unified Typography System — Upgraded app and landing page typography to Outfit (figures), Inter (body), and JetBrains Mono (telemetry).',
+          textId: 'Sistem Tipografi Terpadu — Memperbarui tipografi aplikasi dan landing page ke Outfit (angka), Inter (teks), dan JetBrains Mono (telemetri).',
         ),
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Accessibility & Contrast Polishing — Calibrated WCAG AA contrast, 48x48dp touch targets, screen reader Semantics, and reduced motion adaptations.',
-          textId:
-              'Polesan Aksesibilitas & Kontras — Penyesuaian kontras WCAG AA, target sentuh 48x48dp, Semantics pembaca layar, dan adaptasi reduced motion.',
+          textEn: 'Accessibility & Contrast Polishing — Calibrated WCAG AA contrast, 48x48dp touch targets, screen reader Semantics, and reduced motion adaptations.',
+          textId: 'Polesan Aksesibilitas & Kontras — Penyesuaian kontras WCAG AA, target sentuh 48x48dp, Semantics pembaca layar, dan adaptasi reduced motion.',
         ),
       ],
     ),
@@ -328,10 +664,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Landing Page Favicon Update — Replaced the web landing page favicons (docs/favicon.ico, docs/favicon.png, docs/apple-touch-icon.png, docs/images/icon.png) with assets/new_asset/props/prop_11.png.',
-          textId:
-              'Pembaruan Favicon Landing Page — Mengganti favicon dan ikon bookmark situs web (docs/favicon.ico, docs/favicon.png, docs/apple-touch-icon.png, docs/images/icon.png) menggunakan assets/new_asset/props/prop_11.png.',
+          textEn: 'Landing Page Favicon Update — Replaced the web landing page favicons (docs/favicon.ico, docs/favicon.png, docs/apple-touch-icon.png, docs/images/icon.png) with assets/new_asset/props/prop_11.png.',
+          textId: 'Pembaruan Favicon Landing Page — Mengganti favicon dan ikon bookmark situs web (docs/favicon.ico, docs/favicon.png, docs/apple-touch-icon.png, docs/images/icon.png) menggunakan assets/new_asset/props/prop_11.png.',
         ),
       ],
     ),
@@ -343,10 +677,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Key Art Tonal Blending — Added an inset edge vignette, calibrated banner saturation and brightness, and softened the frame with a sunset halo to match the dark OLED landing page.',
-          textId:
-              'Penyelarasan Nada Warna Key Art — Menambahkan vignette tepi halus, kalibrasi saturasi dan kecerahan banner, serta halo senja lembut agar menyatu dengan latar OLED gelap.',
+          textEn: 'Key Art Tonal Blending — Added an inset edge vignette, calibrated banner saturation and brightness, and softened the frame with a sunset halo to match the dark OLED landing page.',
+          textId: 'Penyelarasan Nada Warna Key Art — Menambahkan vignette tepi halus, kalibrasi saturasi dan kecerahan banner, serta halo senja lembut agar menyatu dengan latar OLED gelap.',
         ),
       ],
     ),
@@ -358,10 +690,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Key Art Showcase Refinement — Balanced headline wrapping, equalized vertical section padding, removed the bottom caption bar, and made the non-interactive banner frame static.',
-          textId:
-              'Penyempurnaan Seksi Key Art — Menyeimbangkan baris judul, menyamakan padding vertikal seksi, menghapus bar caption di bawah banner, dan menonaktifkan efek hover pada frame statis.',
+          textEn: 'Key Art Showcase Refinement — Balanced headline wrapping, equalized vertical section padding, removed the bottom caption bar, and made the non-interactive banner frame static.',
+          textId: 'Penyempurnaan Seksi Key Art — Menyeimbangkan baris judul, menyamakan padding vertikal seksi, menghapus bar caption di bawah banner, dan menonaktifkan efek hover pada frame statis.',
         ),
       ],
     ),
@@ -373,17 +703,13 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'UI/UX & Accessibility Polish — Fixed WCAG AA contrast on primary buttons, segmented controls, and inactive nav items, expanded header touch targets to 48dp, disambiguated transaction filter icons, and added Semantics/Reduce Motion support.',
-          textId:
-              'Perbaikan UI/UX & Aksesibilitas — Memperbaiki kontras WCAG AA pada tombol utama, kontrol segmen, dan tab non-aktif, memperbesar area sentuh header ke 48dp, membedakan ikon filter tanggal transaksi, serta menambahkan dukungan Semantics & Reduce Motion.',
+          textEn: 'UI/UX & Accessibility Polish — Fixed WCAG AA contrast on primary buttons, segmented controls, and inactive nav items, expanded header touch targets to 48dp, disambiguated transaction filter icons, and added Semantics/Reduce Motion support.',
+          textId: 'Perbaikan UI/UX & Aksesibilitas — Memperbaiki kontras WCAG AA pada tombol utama, kontrol segmen, dan tab non-aktif, memperbesar area sentuh header ke 48dp, membedakan ikon filter tanggal transaksi, serta menambahkan dukungan Semantics & Reduce Motion.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'App Icon & Logo Refresh — Updated the multiplatform app launcher icon and in-app Vice City Sunset wallet logo.',
-          textId:
-              'Pembaruan Ikon & Logo Aplikasi — Memperbarui ikon launcher multiplatform dan logo dompet Vice City Sunset di dalam aplikasi.',
+          textEn: 'App Icon & Logo Refresh — Updated the multiplatform app launcher icon and in-app Vice City Sunset wallet logo.',
+          textId: 'Pembaruan Ikon & Logo Aplikasi — Memperbarui ikon launcher multiplatform dan logo dompet Vice City Sunset di dalam aplikasi.',
         ),
       ],
     ),
@@ -395,10 +721,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Unified Typography Upgrade — Switched both the Flutter app and landing page to Outfit (headings & currency figures), Inter (UI body), and JetBrains Mono (technical telemetry).',
-          textId:
-              'Pembaruan Tipografi Terpadu — Mengganti font aplikasi Flutter dan landing page ke Outfit (judul & nominal uang), Inter (teks UI), dan JetBrains Mono (telemetri teknis).',
+          textEn: 'Unified Typography Upgrade — Switched both the Flutter app and landing page to Outfit (headings & currency figures), Inter (UI body), and JetBrains Mono (technical telemetry).',
+          textId: 'Pembaruan Tipografi Terpadu — Mengganti font aplikasi Flutter dan landing page ke Outfit (judul & nominal uang), Inter (teks UI), dan JetBrains Mono (telemetri teknis).',
         ),
       ],
     ),
@@ -410,10 +734,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Vice City Sunset Horizon Atmosphere — Enriched the landing page background with warm Sunset Magenta, Sunset Orange, and Golden Amber horizon glows, dual-tone architectural gridlines, and sunset-rimmed section bands.',
-          textId:
-              'Atmosfer Horizon Vice City Sunset — Memperkaya latar belakang landing page dengan pendar horizon Sunset Magenta, Sunset Orange, dan Golden Amber, grid arsitektural dua warna, serta pita seksi bernuansa senja.',
+          textEn: 'Vice City Sunset Horizon Atmosphere — Enriched the landing page background with warm Sunset Magenta, Sunset Orange, and Golden Amber horizon glows, dual-tone architectural gridlines, and sunset-rimmed section bands.',
+          textId: 'Atmosfer Horizon Vice City Sunset — Memperkaya latar belakang landing page dengan pendar horizon Sunset Magenta, Sunset Orange, dan Golden Amber, grid arsitektural dua warna, serta pita seksi bernuansa senja.',
         ),
       ],
     ),
@@ -425,10 +747,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Landing Page Atmospheric Background & Section Bands — Added a subtle architectural grid, Sunset/Cyan horizon lighting, and full-bleed alternating section bands to eliminate flat dark canvas monotony.',
-          textId:
-              'Latar Belakang Atmosferik & Pita Seksi Landing Page — Menambahkan grid arsitektural halus, pencahayaan horizon Sunset/Cyan, dan pita seksi bergantian full-bleed untuk kedalaman visual yang lebih tajam.',
+          textEn: 'Landing Page Atmospheric Background & Section Bands — Added a subtle architectural grid, Sunset/Cyan horizon lighting, and full-bleed alternating section bands to eliminate flat dark canvas monotony.',
+          textId: 'Latar Belakang Atmosferik & Pita Seksi Landing Page — Menambahkan grid arsitektural halus, pencahayaan horizon Sunset/Cyan, dan pita seksi bergantian full-bleed untuk kedalaman visual yang lebih tajam.',
         ),
       ],
     ),
@@ -440,10 +760,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Interactive Phone Mockup Redesign — Rebuilt the landing page dual phone mockups with an upright zero-tilt layout, SVG-only status and dock icons, denser real-app cards, and GPU-accelerated mode-switch transitions.',
-          textId:
-              'Perombakan Desain Mockup HP Landing Page — Membangun ulang mockup dual HP dengan tata letak tegak tanpa miring, ikon SVG penuh pada status bar dan dock, kartu aktivitas yang lebih padat, serta transisi pergantian mode berbasis GPU.',
+          textEn: 'Interactive Phone Mockup Redesign — Rebuilt the landing page dual phone mockups with an upright zero-tilt layout, SVG-only status and dock icons, denser real-app cards, and GPU-accelerated mode-switch transitions.',
+          textId: 'Perombakan Desain Mockup HP Landing Page — Membangun ulang mockup dual HP dengan tata letak tegak tanpa miring, ikon SVG penuh pada status bar dan dock, kartu aktivitas yang lebih padat, serta transisi pergantian mode berbasis GPU.',
         ),
       ],
     ),
@@ -455,10 +773,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Landing Page Favicon Suite Upgrade — Upgraded the web landing page favicon and bookmark icons across docs/favicon.ico, docs/favicon.png, docs/apple-touch-icon.png, and docs/images/icon.png with the specialized financial receipt prop.',
-          textId:
-              'Pembaruan Favicon Landing Page — Memperbarui favicon dan ikon bookmark situs web di docs/favicon.ico, docs/favicon.png, docs/apple-touch-icon.png, dan docs/images/icon.png menggunakan prop struk finansial khusus.',
+          textEn: 'Landing Page Favicon Suite Upgrade — Upgraded the web landing page favicon and bookmark icons across docs/favicon.ico, docs/favicon.png, docs/apple-touch-icon.png, and docs/images/icon.png with the specialized financial receipt prop.',
+          textId: 'Pembaruan Favicon Landing Page — Memperbarui favicon dan ikon bookmark situs web di docs/favicon.ico, docs/favicon.png, docs/apple-touch-icon.png, dan docs/images/icon.png menggunakan prop struk finansial khusus.',
         ),
       ],
     ),
@@ -470,24 +786,18 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'New 3D Wendy Companion App Icon & Multiplatform Launcher Suite — Replaced launcher and brand icons across Android, iOS, Web, Windows, and documentation with the high-fidelity 3D Wendy companion artwork featuring the tropical sunset skyline, financial growth chart indicator, gold coins, and 3D glowing neon wordmark.',
-          textId:
-              'Ikon Aplikasi Wendy 3D & Suite Launcher Multiplatform Baru — Memperbarui ikon launcher dan merek di Android, iOS, Web, Windows, dan dokumentasi dengan ilustrasi 3D pendamping finansial Wendy berlatar sunset tropis, grafik pertumbuhan finansial, koin emas, dan wordmark neon 3D berpendar.',
+          textEn: 'New 3D Wendy Companion App Icon & Multiplatform Launcher Suite — Replaced launcher and brand icons across Android, iOS, Web, Windows, and documentation with the high-fidelity 3D Wendy companion artwork featuring the tropical sunset skyline, financial growth chart indicator, gold coins, and 3D glowing neon wordmark.',
+          textId: 'Ikon Aplikasi Wendy 3D & Suite Launcher Multiplatform Baru — Memperbarui ikon launcher dan merek di Android, iOS, Web, Windows, dan dokumentasi dengan ilustrasi 3D pendamping finansial Wendy berlatar sunset tropis, grafik pertumbuhan finansial, koin emas, dan wordmark neon 3D berpendar.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Web Landing Page Brand Simplification — Streamlined navigation bar and footer on GitHub Pages by removing the redundant emblem icon to cleanly feature the 3D script wordmark.',
-          textId:
-              'Penyederhanaan Brand Landing Page Web — Merapikan bilah navigasi dan footer situs web dengan menghapus emblem di samping wordmark agar logo skrip 3D tampil lebih bersih dan fokus.',
+          textEn: 'Web Landing Page Brand Simplification — Streamlined navigation bar and footer on GitHub Pages by removing the redundant emblem icon to cleanly feature the 3D script wordmark.',
+          textId: 'Penyederhanaan Brand Landing Page Web — Merapikan bilah navigasi dan footer situs web dengan menghapus emblem di samping wordmark agar logo skrip 3D tampil lebih bersih dan fokus.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Companion Avatar & Guidance Polish — Enlarged Wendy companion avatars to half-body portraits in Daily Financial Pulse and Cloud Sync cards for expressive facial cues, streamlined onboarding mascot guidance, and updated Splash screen typography.',
-          textId:
-              'Penyempurnaan Avatar & Panduan Pendamping — Memperbesar avatar Wendy menjadi potret setengah badan pada kartu Daily Financial Pulse dan Sinkronisasi Cloud agar ekspresi wajah lebih jelas, menyederhanakan alur maskot onboarding, dan memperbarui tipografi Splash screen.',
+          textEn: 'Companion Avatar & Guidance Polish — Enlarged Wendy companion avatars to half-body portraits in Daily Financial Pulse and Cloud Sync cards for expressive facial cues, streamlined onboarding mascot guidance, and updated Splash screen typography.',
+          textId: 'Penyempurnaan Avatar & Panduan Pendamping — Memperbesar avatar Wendy menjadi potret setengah badan pada kartu Daily Financial Pulse dan Sinkronisasi Cloud agar ekspresi wajah lebih jelas, menyederhanakan alur maskot onboarding, dan memperbarui tipografi Splash screen.',
         ),
       ],
     ),
@@ -499,31 +809,23 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Comprehensive Asset Suite Integration — Systematically integrated all 59 assets from the Vice City Sunset design suite across expressions, poses, props, stickers, and UI states.',
-          textId:
-              'Integrasi Menyeluruh Seluruh Suite Aset — Mengintegrasikan seluruh 59 aset desain Vice City Sunset ke seluruh fitur aplikasi, mencakup ekspresi, pose, prop finansial, stiker chibi, dan visual UI.',
+          textEn: 'Comprehensive Asset Suite Integration — Systematically integrated all 59 assets from the Vice City Sunset design suite across expressions, poses, props, stickers, and UI states.',
+          textId: 'Integrasi Menyeluruh Seluruh Suite Aset — Mengintegrasikan seluruh 59 aset desain Vice City Sunset ke seluruh fitur aplikasi, mencakup ekspresi, pose, prop finansial, stiker chibi, dan visual UI.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Wendy Chibi Avatar Customizer — Added an interactive 12-sticker avatar selection grid in Profile, allowing users to personalize their profile photo with official Wendy Chibi stickers.',
-          textId:
-              'Kustomisasi Avatar Wendy Chibi — Menambahkan grid pemilihan avatar 12 stiker di halaman Profil untuk mempersonalisasi foto profil dengan stiker resmi Wendy Chibi.',
+          textEn: 'Wendy Chibi Avatar Customizer — Added an interactive 12-sticker avatar selection grid in Profile, allowing users to personalize their profile photo with official Wendy Chibi stickers.',
+          textId: 'Kustomisasi Avatar Wendy Chibi — Menambahkan grid pemilihan avatar 12 stiker di halaman Profil untuk mempersonalisasi foto profil dengan stiker resmi Wendy Chibi.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Interactive 10-Expression Financial Wellness Carousel — Upgraded Daily Financial Pulse companion advice sheet with 10 interactive velocity states and localized financial guidance.',
-          textId:
-              'Kausel Saran Finansial Interaktif 10 Ekspresi — Memperbarui sheet saran pendamping Daily Financial Pulse dengan 10 status kecepatan belanja dan panduan finansial dwibahasa.',
+          textEn: 'Interactive 10-Expression Financial Wellness Carousel — Upgraded Daily Financial Pulse companion advice sheet with 10 interactive velocity states and localized financial guidance.',
+          textId: 'Kausel Saran Finansial Interaktif 10 Ekspresi — Memperbarui sheet saran pendamping Daily Financial Pulse dengan 10 status kecepatan belanja dan panduan finansial dwibahasa.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Enhanced Mascot and Props Throughout App Workflows — Integrated specialized mascot poses and 3D props into onboarding milestones, PDF report dialogs, calculator helper, debt settlement celebrations, keystore security, and empty search states.',
-          textId:
-              'Peningkatan Maskot dan Prop di Seluruh Alur Aplikasi — Menghadirkan pose maskot dan prop 3D khusus pada alur onboarding, dialog ekspor PDF, asisten kalkulator, perayaan pelunasan utang, keamanan keystore, dan tampilan pencarian kosong.',
+          textEn: 'Enhanced Mascot and Props Throughout App Workflows — Integrated specialized mascot poses and 3D props into onboarding milestones, PDF report dialogs, calculator helper, debt settlement celebrations, keystore security, and empty search states.',
+          textId: 'Peningkatan Maskot dan Prop di Seluruh Alur Aplikasi — Menghadirkan pose maskot dan prop 3D khusus pada alur onboarding, dialog ekspor PDF, asisten kalkulator, perayaan pelunasan utang, keamanan keystore, dan tampilan pencarian kosong.',
         ),
       ],
     ),
@@ -535,10 +837,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Official Companion Mascot Renamed to Wendy — Formally updated the financial companion mascot identity to Wendy across the mobile application and landing page.',
-          textId:
-              'Perubahan Nama Maskot Sahabat Resmi Menjadi Wendy — Memperbarui identitas nama maskot sahabat finansial resmi menjadi Wendy di aplikasi mobile dan landing page.',
+          textEn: 'Official Companion Mascot Renamed to Wendy — Formally updated the financial companion mascot identity to Wendy across the mobile application and landing page.',
+          textId: 'Perubahan Nama Maskot Sahabat Resmi Menjadi Wendy — Memperbarui identitas nama maskot sahabat finansial resmi menjadi Wendy di aplikasi mobile dan landing page.',
         ),
       ],
     ),
@@ -550,10 +850,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Horizontal Glossy Script Wordmark — Upgraded website brand logotype to the horizontal glossy neon 3D script wordmark for enhanced legibility and prominent brand presence.',
-          textId:
-              'Wordmark Skrip Glossy Horizontal — Memperbarui logotype brand web ke wordmark skrip 3D glossy neon horizontal agar lebih terbaca jelas, tegas, dan proporsional.',
+          textEn: 'Horizontal Glossy Script Wordmark — Upgraded website brand logotype to the horizontal glossy neon 3D script wordmark for enhanced legibility and prominent brand presence.',
+          textId: 'Wordmark Skrip Glossy Horizontal — Memperbarui logotype brand web ke wordmark skrip 3D glossy neon horizontal agar lebih terbaca jelas, tegas, dan proporsional.',
         ),
       ],
     ),
@@ -565,10 +863,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Landing Page Tropical Wordmark & Clean Hero — Integrated custom neon wordmark into website navigation & footer, and streamlined hero mascot presentation.',
-          textId:
-              'Wordmark Tropical & Hero Bersih di Landing Page — Mengintegrasikan wordmark neon kustom ke navigasi & footer web, serta merampingkan tampilan hero maskot.',
+          textEn: 'Landing Page Tropical Wordmark & Clean Hero — Integrated custom neon wordmark into website navigation & footer, and streamlined hero mascot presentation.',
+          textId: 'Wordmark Tropical & Hero Bersih di Landing Page — Mengintegrasikan wordmark neon kustom ke navigasi & footer web, serta merampingkan tampilan hero maskot.',
         ),
       ],
     ),
@@ -580,17 +876,13 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Dynamic Mascot Companion Reactions — Integrated Olivia mascot expressions into DailyFinancialPulseCard with financial wellness advice sheets and celebration modals on GoalsPage.',
-          textId:
-              'Reaksi Maskot Companion Dinamis — Mengintegrasikan ekspresi maskot Olivia ke dalam DailyFinancialPulseCard dengan lembar saran kesehatan keuangan interaktif dan modal selebrasi di GoalsPage.',
+          textEn: 'Dynamic Mascot Companion Reactions — Integrated Olivia mascot expressions into DailyFinancialPulseCard with financial wellness advice sheets and celebration modals on GoalsPage.',
+          textId: 'Reaksi Maskot Companion Dinamis — Mengintegrasikan ekspresi maskot Olivia ke dalam DailyFinancialPulseCard dengan lembar saran kesehatan keuangan interaktif dan modal selebrasi di GoalsPage.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Tropical Neon Wordmark & Web Companion — Integrated tropical neon signature into About Sheet and reactive Chibi companion avatars into the landing page interactive mockup.',
-          textId:
-              'Wordmark Tropical Neon & Web Companion — Mengintegrasikan wordmark tropical neon ke lembar Tentang Aplikasi serta avatar chibi interaktif di mockup landing page.',
+          textEn: 'Tropical Neon Wordmark & Web Companion — Integrated tropical neon signature into About Sheet and reactive Chibi companion avatars into the landing page interactive mockup.',
+          textId: 'Wordmark Tropical Neon & Web Companion — Mengintegrasikan wordmark tropical neon ke lembar Tentang Aplikasi serta avatar chibi interaktif di mockup landing page.',
         ),
       ],
     ),
@@ -602,10 +894,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Custom Neon Wordmark & Typography Suite — Standardized and integrated custom neon logotypes in assets/new_asset/custom_text/ (Glossy Neon and Tropical Neon) and upgraded core assets/images/logo_wordmark.png to the Vice City Sunset tropical brand typography.',
-          textId:
-              'Suite Wordmark & Tipografi Neon Kustom — Menstandarkan dan mengintegrasikan tipografi logo neon kustom pada assets/new_asset/custom_text/ (Glossy Neon dan Tropical Neon) serta memperbarui aset utama assets/images/logo_wordmark.png dengan tipografi brand tropical Vice City Sunset.',
+          textEn: 'Custom Neon Wordmark & Typography Suite — Standardized and integrated custom neon logotypes in assets/new_asset/custom_text/ (Glossy Neon and Tropical Neon) and upgraded core assets/images/logo_wordmark.png to the Vice City Sunset tropical brand typography.',
+          textId: 'Suite Wordmark & Tipografi Neon Kustom — Menstandarkan dan mengintegrasikan tipografi logo neon kustom pada assets/new_asset/custom_text/ (Glossy Neon dan Tropical Neon) serta memperbarui aset utama assets/images/logo_wordmark.png dengan tipografi brand tropical Vice City Sunset.',
         ),
       ],
     ),
@@ -617,24 +907,18 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Vice City Sunset Key Art Showcase & Social Previews — Integrated signature key art banner into README.md, Open Graph social share cards, and a responsive frosted-glass showcase section on the landing page grounded in taste-skill, ui-ux-pro-max, and design-motion-principles.',
-          textId:
-              'Showcase Key Art Vice City Sunset & Social Preview — Menambahkan banner key art signature ke README.md, kartu preview media sosial Open Graph, dan seksi showcase kaca frosted responsif pada landing page berlandaskan standar taste-skill, ui-ux-pro-max, dan design-motion-principles.',
+          textEn: 'Vice City Sunset Key Art Showcase & Social Previews — Integrated signature key art banner into README.md, Open Graph social share cards, and a responsive frosted-glass showcase section on the landing page grounded in taste-skill, ui-ux-pro-max, and design-motion-principles.',
+          textId: 'Showcase Key Art Vice City Sunset & Social Preview — Menambahkan banner key art signature ke README.md, kartu preview media sosial Open Graph, dan seksi showcase kaca frosted responsif pada landing page berlandaskan standar taste-skill, ui-ux-pro-max, dan design-motion-principles.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Olivia Mascot & UI State Illustrations Suite — Standardized and integrated high-fidelity asset suite across empty states (empty wallet, empty budget, no data, summary), onboarding welcome illustration, celebratory savings goal achievement badge, and companion daily financial pulse indicator.',
-          textId:
-              'Suite Ilustrasi Maskot Olivia & State UI — Menstandarkan dan mengintegrasikan rangkaian aset beresolusi terkalibrasi ke dalam empty states (dompet kosong, budget kosong, pencarian kosong, ringkasan), ilustrasi pembuka onboarding, lencana pencapaian target tabungan, dan indikator pendamping kesehatan finansial harian.',
+          textEn: 'Olivia Mascot & UI State Illustrations Suite — Standardized and integrated high-fidelity asset suite across empty states (empty wallet, empty budget, no data, summary), onboarding welcome illustration, celebratory savings goal achievement badge, and companion daily financial pulse indicator.',
+          textId: 'Suite Ilustrasi Maskot Olivia & State UI — Menstandarkan dan mengintegrasikan rangkaian aset beresolusi terkalibrasi ke dalam empty states (dompet kosong, budget kosong, pencarian kosong, ringkasan), ilustrasi pembuka onboarding, lencana pencapaian target tabungan, dan indikator pendamping kesehatan finansial harian.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Asset Pipeline Optimization & Standardization — Renamed 63 raw asset files to idiomatic snake_case, compressed images saving ~57% storage, and safely isolated master sprite sheets outside the APK bundle.',
-          textId:
-              'Optimasi & Standardisasi Pipeline Aset — Mengubah 63 file aset mentah ke penamaan standar snake_case, mengompresi gambar menghemat ~57% ukuran penyimpanan, dan mengisolasi master sprite sheet di luar bundle APK.',
+          textEn: 'Asset Pipeline Optimization & Standardization — Renamed 63 raw asset files to idiomatic snake_case, compressed images saving ~57% storage, and safely isolated master sprite sheets outside the APK bundle.',
+          textId: 'Optimasi & Standardisasi Pipeline Aset — Mengubah 63 file aset mentah ke penamaan standar snake_case, mengompresi gambar menghemat ~57% ukuran penyimpanan, dan mengisolasi master sprite sheet di luar bundle APK.',
         ),
       ],
     ),
@@ -646,10 +930,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Hero Olivia Companion Mascot — Integrated high-resolution cutout illustration of financial companion mascot Olivia into the landing page Hero section (docs/) with ambient sunset halo glow and responsive floating physics.',
-          textId:
-              'Maskot Sahabat Finansial Olivia di Hero Section — Menambahkan ilustrasi cutout resolusi tinggi maskot Olivia pada halaman utama landing page (docs/) dengan efek pendaran cahaya halo sunset dan fisika animasi mengambang responsif.',
+          textEn: 'Hero Olivia Companion Mascot — Integrated high-resolution cutout illustration of financial companion mascot Olivia into the landing page Hero section (docs/) with ambient sunset halo glow and responsive floating physics.',
+          textId: 'Maskot Sahabat Finansial Olivia di Hero Section — Menambahkan ilustrasi cutout resolusi tinggi maskot Olivia pada halaman utama landing page (docs/) dengan efek pendaran cahaya halo sunset dan fisika animasi mengambang responsif.',
         ),
       ],
     ),
@@ -661,10 +943,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Landing Page Data Export Badge Collision — Resolved class collision where data export chips mistakenly used .app-version-tag and were overwritten by GitHub Releases API polling, replacing it with .feature-badge-pill and SemVer regression guards.',
-          textId:
-              'Perbaikan Label Format Ekspor Landing Page — Mengatasi bentrok nama class pada badge format ekspor yang sempat tertimpa oleh query API rilis GitHub, menggantinya dengan .feature-badge-pill dan proteksi pembanding SemVer.',
+          textEn: 'Landing Page Data Export Badge Collision — Resolved class collision where data export chips mistakenly used .app-version-tag and were overwritten by GitHub Releases API polling, replacing it with .feature-badge-pill and SemVer regression guards.',
+          textId: 'Perbaikan Label Format Ekspor Landing Page — Mengatasi bentrok nama class pada badge format ekspor yang sempat tertimpa oleh query API rilis GitHub, menggantinya dengan .feature-badge-pill dan proteksi pembanding SemVer.',
         ),
       ],
     ),
@@ -676,10 +956,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Landing Page Redesign & Modernization — Comprehensive overhaul of docs/ landing page applying UI/UX Pro Max, Taste-Skill (anti-slop, 1-screen viewport rhythm), and Design Motion Principles (fluid Jakub Krehel transitions, tactile button feedback, and full accessibility).',
-          textId:
-              'Redesign & Modernisasi Landing Page — Perombakan komprehensif landing page docs/ menerapkan standar UI/UX Pro Max, Taste-Skill (anti-slop, ritme 1-screen viewport), dan Design Motion Principles (transisi fluid Jakub Krehel, feedback tombol taktil, serta aksesibilitas penuh).',
+          textEn: 'Landing Page Redesign & Modernization — Comprehensive overhaul of docs/ landing page applying UI/UX Pro Max, Taste-Skill (anti-slop, 1-screen viewport rhythm), and Design Motion Principles (fluid Jakub Krehel transitions, tactile button feedback, and full accessibility).',
+          textId: 'Redesign & Modernisasi Landing Page — Perombakan komprehensif landing page docs/ menerapkan standar UI/UX Pro Max, Taste-Skill (anti-slop, ritme 1-screen viewport), dan Design Motion Principles (transisi fluid Jakub Krehel, feedback tombol taktil, serta aksesibilitas penuh).',
         ),
       ],
     ),
@@ -691,17 +969,13 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Vice City Sunset Major Release — Complete visual transformation centered on Slate Navy, Sunset Rose, Sunset Amber, and Neon Cyan palette, retro-modern Space Grotesk & Inter typography, 160+ custom 3D icons, coastal sunset skyline canopies, and the Neon Sunset Wallet emblem.',
-          textId:
-              'Rilis Mayor Vice City Sunset — Perombakan visual menyeluruh dengan palet Slate Navy, Sunset Rose, Sunset Amber, dan Neon Cyan, tipografi retro-modern Space Grotesk & Inter, 160+ ikon 3D kustom, kanopi sunset pesisir, serta lambang Neon Sunset Wallet.',
+          textEn: 'Vice City Sunset Major Release — Complete visual transformation centered on Slate Navy, Sunset Rose, Sunset Amber, and Neon Cyan palette, retro-modern Space Grotesk & Inter typography, 160+ custom 3D icons, coastal sunset skyline canopies, and the Neon Sunset Wallet emblem.',
+          textId: 'Rilis Mayor Vice City Sunset — Perombakan visual menyeluruh dengan palet Slate Navy, Sunset Rose, Sunset Amber, dan Neon Cyan, tipografi retro-modern Space Grotesk & Inter, 160+ ikon 3D kustom, kanopi sunset pesisir, serta lambang Neon Sunset Wallet.',
         ),
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Security & Keystore Hardening — Hardware Keystore brute-force lockout, full local wipe on Forgot PIN reset with cross-device sync preservation, private lock-screen notifications, CSV formula injection defense, and strict Cloud Firestore Security Rules.',
-          textId:
-              'Penguatan Keamanan & Keystore — Proteksi lockout brute-force di Hardware Keystore, pembersihan data lokal aman saat reset Lupa PIN, sensor notifikasi layar kunci, proteksi injeksi formula CSV, dan aturan Cloud Firestore ketat.',
+          textEn: 'Security & Keystore Hardening — Hardware Keystore brute-force lockout, full local wipe on Forgot PIN reset with cross-device sync preservation, private lock-screen notifications, CSV formula injection defense, and strict Cloud Firestore Security Rules.',
+          textId: 'Penguatan Keamanan & Keystore — Proteksi lockout brute-force di Hardware Keystore, pembersihan data lokal aman saat reset Lupa PIN, sensor notifikasi layar kunci, proteksi injeksi formula CSV, dan aturan Cloud Firestore ketat.',
         ),
       ],
     ),
@@ -713,10 +987,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Vice City Sunset Branding Transition — Replaced remaining Botanical / Glasshouse branding across About Wall o\' Pay, financial recap notification labels, README.md, ARCHITECTURE.md, and project metadata with the Vice City Sunset identity.',
-          textId:
-              'Transisi Branding Vice City Sunset — Mengganti seluruh sisa branding Botanical / Glasshouse pada Tentang Wall o\' Pay, label notifikasi rekap keuangan, README.md, ARCHITECTURE.md, dan metadata proyek menjadi identitas Vice City Sunset.',
+          textEn: 'Vice City Sunset Branding Transition — Replaced remaining Botanical / Glasshouse branding across About Wall o\' Pay, financial recap notification labels, README.md, ARCHITECTURE.md, and project metadata with the Vice City Sunset identity.',
+          textId: 'Transisi Branding Vice City Sunset — Mengganti seluruh sisa branding Botanical / Glasshouse pada Tentang Wall o\' Pay, label notifikasi rekap keuangan, README.md, ARCHITECTURE.md, dan metadata proyek menjadi identitas Vice City Sunset.',
         ),
       ],
     ),
@@ -728,10 +1000,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Security & Privacy Hardening — Enforced full local data wipe on Forgot PIN reset while preserving cross-device PIN sync until password re-authentication, moved brute-force lockout counters into Android Keystore / iOS Keychain, added CSV formula injection neutralization, redacted lock-screen debt notifications when PIN/Hide Balance is active, and hardened JSON backup, Share Intent, and Firestore Security Rules.',
-          textId:
-              'Penguatan Keamanan & Privasi — Memastikan penghapusan penuh data lokal saat reset Lupa PIN sembari menjaga sinkronisasi PIN otomatis antar-perangkat hingga pemilik login ulang dengan kata sandi, memindahkan penghitung lockout brute-force ke Android Keystore / iOS Keychain, menangkal injeksi rumus CSV, menyensor rincian notifikasi utang di layar kunci saat PIN/Sembunyikan Saldo aktif, serta memperkuat validasi backup JSON, Share Intent, dan Firestore Security Rules.',
+          textEn: 'Security & Privacy Hardening — Enforced full local data wipe on Forgot PIN reset while preserving cross-device PIN sync until password re-authentication, moved brute-force lockout counters into Android Keystore / iOS Keychain, added CSV formula injection neutralization, redacted lock-screen debt notifications when PIN/Hide Balance is active, and hardened JSON backup, Share Intent, and Firestore Security Rules.',
+          textId: 'Penguatan Keamanan & Privasi — Memastikan penghapusan penuh data lokal saat reset Lupa PIN sembari menjaga sinkronisasi PIN otomatis antar-perangkat hingga pemilik login ulang dengan kata sandi, memindahkan penghitung lockout brute-force ke Android Keystore / iOS Keychain, menangkal injeksi rumus CSV, menyensor rincian notifikasi utang di layar kunci saat PIN/Sembunyikan Saldo aktif, serta memperkuat validasi backup JSON, Share Intent, dan Firestore Security Rules.',
         ),
       ],
     ),
@@ -743,10 +1013,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Landing Page Vice City Sunset Theme — Aligned the web landing page colors, typography, hero sunset background, and copywriting with the app\'s Vice City Sunset design system.',
-          textId:
-              'Tema Vice City Sunset Landing Page — Menyelaraskan warna, tipografi, latar belakang hero sunset, dan teks landing page dengan sistem desain Vice City Sunset aplikasi.',
+          textEn: 'Landing Page Vice City Sunset Theme — Aligned the web landing page colors, typography, hero sunset background, and copywriting with the app\'s Vice City Sunset design system.',
+          textId: 'Tema Vice City Sunset Landing Page — Menyelaraskan warna, tipografi, latar belakang hero sunset, dan teks landing page dengan sistem desain Vice City Sunset aplikasi.',
         ),
       ],
     ),
@@ -758,10 +1026,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Daily Financial Pulse Color Semantics — Switched Phase 1 (Safe) and Safe Daily Quota accents from Coral Rose to Warm Emerald green, separating Safe (Green), Caution (Orange), and Limit (Coral Rose).',
-          textId:
-              'Semantik Warna Daily Financial Pulse — Mengubah warna Phase 1 (Aman) dan angka kuota harian aman ke Hijau Zamrud hangat agar jelas berbeda antara Aman (Hijau), Waspada (Oranye), dan Batas Tercapai (Merah Coral).',
+          textEn: 'Daily Financial Pulse Color Semantics — Switched Phase 1 (Safe) and Safe Daily Quota accents from Coral Rose to Warm Emerald green, separating Safe (Green), Caution (Orange), and Limit (Coral Rose).',
+          textId: 'Semantik Warna Daily Financial Pulse — Mengubah warna Phase 1 (Aman) dan angka kuota harian aman ke Hijau Zamrud hangat agar jelas berbeda antara Aman (Hijau), Waspada (Oranye), dan Batas Tercapai (Merah Coral).',
         ),
       ],
     ),
@@ -773,10 +1039,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Profile Avatar Frame Upgrade — Updated the circular profile photo border across Home, Settings, and Profile with the new Vice City Sunset palm & skyline neon rim frame.',
-          textId:
-              'Pembaruan Bingkai Foto Profil — Memperbarui bingkai lingkaran foto profil di Beranda, Pengaturan, dan Profil dengan desain palem & skyline senja Vice City Sunset.',
+          textEn: 'Profile Avatar Frame Upgrade — Updated the circular profile photo border across Home, Settings, and Profile with the new Vice City Sunset palm & skyline neon rim frame.',
+          textId: 'Pembaruan Bingkai Foto Profil — Memperbarui bingkai lingkaran foto profil di Beranda, Pengaturan, dan Profil dengan desain palem & skyline senja Vice City Sunset.',
         ),
       ],
     ),
@@ -788,10 +1052,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Functional Empty State Illustrations — Mapped each of the 6 Vice City Sunset illustrations to its exact context: empty transactions (wallet), empty search (magnifying glass), empty recurring/notifications (muted bell), empty savings/goals (coin jar), and empty insights/recap (analytics chart).',
-          textId:
-              'Pemetaan Ilustrasi Empty State Sesuai Fungsi — Memetakan ke-6 ilustrasi Vice City Sunset ke konteks masing-masing: transaksi kosong (dompet), pencarian kosong (kaca pembesar), jadwal/notifikasi kosong (lonceng), tabungan/target kosong (stoples koin), dan insight/rekap kosong (grafik analitik).',
+          textEn: 'Functional Empty State Illustrations — Mapped each of the 6 Vice City Sunset illustrations to its exact context: empty transactions (wallet), empty search (magnifying glass), empty recurring/notifications (muted bell), empty savings/goals (coin jar), and empty insights/recap (analytics chart).',
+          textId: 'Pemetaan Ilustrasi Empty State Sesuai Fungsi — Memetakan ke-6 ilustrasi Vice City Sunset ke konteks masing-masing: transaksi kosong (dompet), pencarian kosong (kaca pembesar), jadwal/notifikasi kosong (lonceng), tabungan/target kosong (stoples koin), dan insight/rekap kosong (grafik analitik).',
         ),
       ],
     ),
@@ -803,10 +1065,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Transparent App Launcher Icon — Replaced the boxed app icon with the clean transparent Vice City Sunset "W" wallet & palm emblem across Android, iOS, Web, and Windows.',
-          textId:
-              'Ikon Aplikasi Transparan — Mengganti ikon aplikasi berkotak dengan emblem transparan "W" dompet & palem Vice City Sunset yang bersih di Android, iOS, Web, dan Windows.',
+          textEn: 'Transparent App Launcher Icon — Replaced the boxed app icon with the clean transparent Vice City Sunset "W" wallet & palm emblem across Android, iOS, Web, and Windows.',
+          textId: 'Ikon Aplikasi Transparan — Mengganti ikon aplikasi berkotak dengan emblem transparan "W" dompet & palem Vice City Sunset yang bersih di Android, iOS, Web, dan Windows.',
         ),
       ],
     ),
@@ -818,10 +1078,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Complete Default Icon Leak Elimination — Replaced remaining Material icons across More Features, Settings switches & Guest Mode card, About Wall o\' Pay lore cards, Insights summary/recap/empty states, Category icon picker, and Recurring schedule tiles.',
-          textId:
-              'Pembersihan Total Kebocoran Ikon Default — Mengganti seluruh sisa ikon Material pada halaman Fitur Lainnya, sakelar Pengaturan & kartu Guest Mode, kartu filosofi Tentang Wall o\' Pay, ringkasan/rekap/empty state Insight, pemilih ikon Kategori, dan daftar Jadwal Berulang.',
+          textEn: 'Complete Default Icon Leak Elimination — Replaced remaining Material icons across More Features, Settings switches & Guest Mode card, About Wall o\' Pay lore cards, Insights summary/recap/empty states, Category icon picker, and Recurring schedule tiles.',
+          textId: 'Pembersihan Total Kebocoran Ikon Default — Mengganti seluruh sisa ikon Material pada halaman Fitur Lainnya, sakelar Pengaturan & kartu Guest Mode, kartu filosofi Tentang Wall o\' Pay, ringkasan/rekap/empty state Insight, pemilih ikon Kategori, dan daftar Jadwal Berulang.',
         ),
       ],
     ),
@@ -833,10 +1091,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Full 160-Icon Integration & Audit — Mapped dedicated 3D icons to every transaction category and replaced remaining default Material icons across Home (eye balance toggle, recurring alarm), Transactions (PDF/CSV/calendar/receipt), Security (fingerprint & PIN), Debts (split bill group), Budget calculator, and Goals.',
-          textId:
-              'Integrasi & Audit Penuh 160 Ikon — Memetakan ikon 3D khusus ke setiap kategori transaksi serta mengganti sisa ikon default pada Beranda (tombol intip saldo, pengingat berulang), Transaksi (PDF/CSV/kalender/struk), Keamanan (sidik jari & PIN), Utang (grup patungan), Kalkulator Anggaran, dan Target Tabungan.',
+          textEn: 'Full 160-Icon Integration & Audit — Mapped dedicated 3D icons to every transaction category and replaced remaining default Material icons across Home (eye balance toggle, recurring alarm), Transactions (PDF/CSV/calendar/receipt), Security (fingerprint & PIN), Debts (split bill group), Budget calculator, and Goals.',
+          textId: 'Integrasi & Audit Penuh 160 Ikon — Memetakan ikon 3D khusus ke setiap kategori transaksi serta mengganti sisa ikon default pada Beranda (tombol intip saldo, pengingat berulang), Transaksi (PDF/CSV/kalender/struk), Keamanan (sidik jari & PIN), Utang (grup patungan), Kalkulator Anggaran, dan Target Tabungan.',
         ),
       ],
     ),
@@ -848,10 +1104,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Expanded Custom Icon Integration — Replaced default Material icons across Settings menu tiles and module switches, Home BalanceCard flow badges, Daily Pulse indicators, and Transactions filter bar with 3D Vice City assets.',
-          textId:
-              'Ekspansi Integrasi Ikon Kustom — Mengganti ikon default Material pada tile menu Pengaturan dan sakelar modul, lencana arus kas BalanceCard Beranda, indikator Daily Pulse, dan bilah filter Transaksi dengan aset 3D Vice City.',
+          textEn: 'Expanded Custom Icon Integration — Replaced default Material icons across Settings menu tiles and module switches, Home BalanceCard flow badges, Daily Pulse indicators, and Transactions filter bar with 3D Vice City assets.',
+          textId: 'Ekspansi Integrasi Ikon Kustom — Mengganti ikon default Material pada tile menu Pengaturan dan sakelar modul, lencana arus kas BalanceCard Beranda, indikator Daily Pulse, dan bilah filter Transaksi dengan aset 3D Vice City.',
         ),
       ],
     ),
@@ -863,10 +1117,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Sunset Elegance (Arah A) Theme Refinement — Elevated canvas to modern Slate Navy, softened accents to Sunset Coral Rose and Sunset Amber, and switched income semantics to warm emerald for natural, eye-friendly financial readability.',
-          textId:
-              'Penyempurnaan Tema Sunset Elegance (Arah A) — Menaikkan kanvas ke Slate Navy modern, melembutkan aksen ke Sunset Coral Rose dan Sunset Amber, serta memperbarui semantik pemasukan ke hijau zamrud ramah mata.',
+          textEn: 'Sunset Elegance (Arah A) Theme Refinement — Elevated canvas to modern Slate Navy, softened accents to Sunset Coral Rose and Sunset Amber, and switched income semantics to warm emerald for natural, eye-friendly financial readability.',
+          textId: 'Penyempurnaan Tema Sunset Elegance (Arah A) — Menaikkan kanvas ke Slate Navy modern, melembutkan aksen ke Sunset Coral Rose dan Sunset Amber, serta memperbarui semantik pemasukan ke hijau zamrud ramah mata.',
         ),
       ],
     ),
@@ -878,10 +1130,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Comprehensive Custom Icon Integration — Replaced default Material icons across header actions, search bar, filter chips, cashflow cards, and budget pillars with the 25 compressed Vice City sunset icons.',
-          textId:
-              'Integrasi Ikon Kustom Menyeluruh — Mengganti ikon default Material pada aksi header, kolom pencarian, chip filter, kartu arus kas, dan pilar anggaran dengan 25 ikon kompres Vice City sunset.',
+          textEn: 'Comprehensive Custom Icon Integration — Replaced default Material icons across header actions, search bar, filter chips, cashflow cards, and budget pillars with the 25 compressed Vice City sunset icons.',
+          textId: 'Integrasi Ikon Kustom Menyeluruh — Mengganti ikon default Material pada aksi header, kolom pencarian, chip filter, kartu arus kas, dan pilar anggaran dengan 25 ikon kompres Vice City sunset.',
         ),
       ],
     ),
@@ -893,17 +1143,13 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Complete Residual Leaf Pruning — Fully eliminated legacy botanical leaf vines, Ivy branches, and greenhouse arches across all header canopies and background sheets in favor of sleek neon glows.',
-          textId:
-              'Pembersihan Total Sisa Dedaunan — Menghapus seluruh siluet ranting, juntaian daun botani, dan lengkungan kubah kaca lama pada kanopi header dan lembar latar, digantikan pendaran neon halus.',
+          textEn: 'Complete Residual Leaf Pruning — Fully eliminated legacy botanical leaf vines, Ivy branches, and greenhouse arches across all header canopies and background sheets in favor of sleek neon glows.',
+          textId: 'Pembersihan Total Sisa Dedaunan — Menghapus seluruh siluet ranting, juntaian daun botani, dan lengkungan kubah kaca lama pada kanopi header dan lembar latar, digantikan pendaran neon halus.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Prominent Vertical Sunset Background Integration — Activated the vibrant coastal sunset vertical background with balanced dark navy atmospheric scrim across Home, Transactions, Budget, and Insights.',
-          textId:
-              'Implementasi Latar Sunset Vertikal Terpadu — Mengaktifkan latar pemandangan kota pesisir senja vertikal dengan lapisan scrim dark navy seimbang di Beranda, Transaksi, Anggaran, dan Wawasan.',
+          textEn: 'Prominent Vertical Sunset Background Integration — Activated the vibrant coastal sunset vertical background with balanced dark navy atmospheric scrim across Home, Transactions, Budget, and Insights.',
+          textId: 'Implementasi Latar Sunset Vertikal Terpadu — Mengaktifkan latar pemandangan kota pesisir senja vertikal dengan lapisan scrim dark navy seimbang di Beranda, Transaksi, Anggaran, dan Wawasan.',
         ),
       ],
     ),
@@ -915,31 +1161,23 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Native & Flutter Splash Screen — Replaced legacy botanical background with Midnight Navy (#070D2B) across Android native launch and Flutter startup, eliminating startup color flashes.',
-          textId:
-              'Splash Screen Native & Flutter — Mengganti warna latar botani lama dengan Midnight Navy (#070D2B) pada peluncuran native Android dan Flutter, menghilangkan kilatan warna saat startup.',
+          textEn: 'Native & Flutter Splash Screen — Replaced legacy botanical background with Midnight Navy (#070D2B) across Android native launch and Flutter startup, eliminating startup color flashes.',
+          textId: 'Splash Screen Native & Flutter — Mengganti warna latar botani lama dengan Midnight Navy (#070D2B) pada peluncuran native Android dan Flutter, menghilangkan kilatan warna saat startup.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              '4 Main Pages Header Canopy (Concept A) — Integrated vertical Vice City portrait backdrop into Home, Transactions, Budget, and Insights header canopy while keeping existing layout sheets intact.',
-          textId:
-              'Kanopi Header 4 Halaman Utama (Konsep A) — Mengintegrasikan latar sunset vertikal Vice City pada kanopi header Beranda, Transaksi, Anggaran, dan Wawasan tanpa mengubah struktur tata letak lembar konten.',
+          textEn: '4 Main Pages Header Canopy (Concept A) — Integrated vertical Vice City portrait backdrop into Home, Transactions, Budget, and Insights header canopy while keeping existing layout sheets intact.',
+          textId: 'Kanopi Header 4 Halaman Utama (Konsep A) — Mengintegrasikan latar sunset vertikal Vice City pada kanopi header Beranda, Transaksi, Anggaran, dan Wawasan tanpa mengubah struktur tata letak lembar konten.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Settings Profile Card & Transparent Frame — Upgraded user profile card with Vice City coastal sunset skyline and neon edge highlight, accompanied by transparent circular Vice City profile frame.',
-          textId:
-              'Kartu Profil Pengaturan & Bingkai Transparan — Memperbarui kartu profil pengguna dengan panorama pesisir sunset Vice City dan garis tepi neon, dilengkapi bingkai profil melingkar transparan otentik.',
+          textEn: 'Settings Profile Card & Transparent Frame — Upgraded user profile card with Vice City coastal sunset skyline and neon edge highlight, accompanied by transparent circular Vice City profile frame.',
+          textId: 'Kartu Profil Pengaturan & Bingkai Transparan — Memperbarui kartu profil pengguna dengan panorama pesisir sunset Vice City dan garis tepi neon, dilengkapi bingkai profil melingkar transparan otentik.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Typography & Icon Set Refresh — Adopted Space Grotesk for headings and tabular financial amounts, Inter for body text, and refreshed internal icon system with 25 transparent icons.',
-          textId:
-              'Penyegaran Tipografi & Set Ikon — Menerapkan Space Grotesk untuk judul dan angka keuangan tabular, Inter untuk teks isi, serta memperbarui sistem ikon internal dengan 25 ikon transparan.',
+          textEn: 'Typography & Icon Set Refresh — Adopted Space Grotesk for headings and tabular financial amounts, Inter for body text, and refreshed internal icon system with 25 transparent icons.',
+          textId: 'Penyegaran Tipografi & Set Ikon — Menerapkan Space Grotesk untuk judul dan angka keuangan tabular, Inter untuk teks isi, serta memperbarui sistem ikon internal dengan 25 ikon transparan.',
         ),
       ],
     ),
@@ -951,38 +1189,28 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Vice City Sunset Visual Rebranding — Adopted a balanced retro-modern design system featuring Midnight Navy, Deep Navy, Sunset Magenta, Coral Pink, Sunset Orange, Golden Yellow, and Neon Cyan with high-contrast financial readability.',
-          textId:
-              'Pembaruan Visual Vice City Sunset — Mengadopsi sistem desain retro-modern berimbang dengan Midnight Navy, Deep Navy, Sunset Magenta, Coral Pink, Sunset Orange, Golden Yellow, dan Neon Cyan dengan keterbacaan finansial tinggi.',
+          textEn: 'Vice City Sunset Visual Rebranding — Adopted a balanced retro-modern design system featuring Midnight Navy, Deep Navy, Sunset Magenta, Coral Pink, Sunset Orange, Golden Yellow, and Neon Cyan with high-contrast financial readability.',
+          textId: 'Pembaruan Visual Vice City Sunset — Mengadopsi sistem desain retro-modern berimbang dengan Midnight Navy, Deep Navy, Sunset Magenta, Coral Pink, Sunset Orange, Golden Yellow, dan Neon Cyan dengan keterbacaan finansial tinggi.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'New Neon Sunset Logo & App Icons — Rebranded application icon, brand marks, and splash combination logo using the iconic Neon Sunset Wallet W Emblem with glowing dual-ring halo.',
-          textId:
-              'Logo & Ikon Aplikasi Neon Sunset Baru — Memperbarui ikon aplikasi, penanda merek, dan logo kombinasi splash dengan Neon Sunset Wallet W Emblem berbingkai pendar ganda.',
+          textEn: 'New Neon Sunset Logo & App Icons — Rebranded application icon, brand marks, and splash combination logo using the iconic Neon Sunset Wallet W Emblem with glowing dual-ring halo.',
+          textId: 'Logo & Ikon Aplikasi Neon Sunset Baru — Memperbarui ikon aplikasi, penanda merek, dan logo kombinasi splash dengan Neon Sunset Wallet W Emblem berbingkai pendar ganda.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Miami Sunset Finance Icon Set — Sliced and mapped 30 bespoke tropical neon icons across bottom navigation, category badges, transaction forms, filters, and settings.',
-          textId:
-              'Set Ikon Keuangan Miami Sunset — Memotong dan memetakan 30 ikon neon pesisir di navigasi bawah, lencana kategori, formulir transaksi, filter, dan pengaturan.',
+          textEn: 'Miami Sunset Finance Icon Set — Sliced and mapped 30 bespoke tropical neon icons across bottom navigation, category badges, transaction forms, filters, and settings.',
+          textId: 'Set Ikon Keuangan Miami Sunset — Memotong dan memetakan 30 ikon neon pesisir di navigasi bawah, lencana kategori, formulir transaksi, filter, dan pengaturan.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Tropical Neon Finance Empty States — Integrated 6 contextual illustrations for empty transactions, budgets, savings/goals, analytics, search, and notifications.',
-          textId:
-              'Ilustrasi Keadaan Kosong Tropical Neon — Mengintegrasikan 6 ilustrasi kontekstual untuk transaksi, anggaran, tabungan/tujuan, analitik, pencarian, dan notifikasi kosong.',
+          textEn: 'Tropical Neon Finance Empty States — Integrated 6 contextual illustrations for empty transactions, budgets, savings/goals, analytics, search, and notifications.',
+          textId: 'Ilustrasi Keadaan Kosong Tropical Neon — Mengintegrasikan 6 ilustrasi kontekstual untuk transaksi, anggaran, tabungan/tujuan, analitik, pencarian, dan notifikasi kosong.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Atmospheric Backdrops & Shared Components — Upgraded background sheets, hero cards, canopy painters, auth screens, lock screens, and onboarding flows with coastal skyline and neon arc wave visuals.',
-          textId:
-              'Latar Belakang & Komponen Bersama — Meningkatkan lembar latar belakang, hero card, painter kanopi, layar autentikasi, layar kunci, dan alur onboarding dengan latar skyline pesisir dan gelombang busur neon.',
+          textEn: 'Atmospheric Backdrops & Shared Components — Upgraded background sheets, hero cards, canopy painters, auth screens, lock screens, and onboarding flows with coastal skyline and neon arc wave visuals.',
+          textId: 'Latar Belakang & Komponen Bersama — Meningkatkan lembar latar belakang, hero card, painter kanopi, layar autentikasi, layar kunci, dan alur onboarding dengan latar skyline pesisir dan gelombang busur neon.',
         ),
       ],
     ),
@@ -994,24 +1222,18 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Startup, PIN Lock & Lifecycle Stability — Prevented HomeShell from mounting behind LockScreen, synchronized multi-account lock loading, and enforced lock checks on quick actions.',
-          textId:
-              'Stabilitas Startup, Kunci PIN & Siklus Hidup — Mencegah HomeShell ter-mount di balik LockScreen, menyinkronkan pemuatan kunci multi-akun, serta menjaga keamanan kunci pada aksi cepat.',
+          textEn: 'Startup, PIN Lock & Lifecycle Stability — Prevented HomeShell from mounting behind LockScreen, synchronized multi-account lock loading, and enforced lock checks on quick actions.',
+          textId: 'Stabilitas Startup, Kunci PIN & Siklus Hidup — Mencegah HomeShell ter-mount di balik LockScreen, menyinkronkan pemuatan kunci multi-akun, serta menjaga keamanan kunci pada aksi cepat.',
         ),
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Recurring & Cloud Sync Integrity — Added single-flight & idempotency guards for recurring due checks and epoch-guarded two-way cloud synchronization without race conditions.',
-          textId:
-              'Integritas Transaksi Berulang & Sinkronisasi Cloud — Menambahkan pengaman single-flight dan idempotensi transaksi berulang serta sinkronisasi cloud dua arah bebas race condition.',
+          textEn: 'Recurring & Cloud Sync Integrity — Added single-flight & idempotency guards for recurring due checks and epoch-guarded two-way cloud synchronization without race conditions.',
+          textId: 'Integritas Transaksi Berulang & Sinkronisasi Cloud — Menambahkan pengaman single-flight dan idempotensi transaksi berulang serta sinkronisasi cloud dua arah bebas race condition.',
         ),
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Profile, Init & Shortcut Reliability — Added safe Base64 profile decoding fallback, removed duplicate splash rendering, fixed update listener cleanup, added OnboardingGate timeout, and hardened App Shortcut cold/warm start queues.',
-          textId:
-              'Keandalan Profil, Inisialisasi & Pintasan Cepat — Menambahkan fallback aman decoding foto profil Base64, menghapus splash ganda, membersihkan listener pembaruan, menambahkan batas waktu OnboardingGate, serta menyempurnakan antrean App Shortcut.',
+          textEn: 'Profile, Init & Shortcut Reliability — Added safe Base64 profile decoding fallback, removed duplicate splash rendering, fixed update listener cleanup, added OnboardingGate timeout, and hardened App Shortcut cold/warm start queues.',
+          textId: 'Keandalan Profil, Inisialisasi & Pintasan Cepat — Menambahkan fallback aman decoding foto profil Base64, menghapus splash ganda, membersihkan listener pembaruan, menambahkan batas waktu OnboardingGate, serta menyempurnakan antrean App Shortcut.',
         ),
       ],
     ),
@@ -1022,10 +1244,8 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Removed Android Home Screen Widgets — Removed all Home Screen AppWidget providers, native snapshot sync, and widget configuration UI to keep app startup lightweight and avoid concurrent background/database contention.',
-          textId:
-              'Penghapusan Widget Layar Utama Android — Menghapus seluruh widget Layar Utama Android, sinkronisasi snapshot native, dan menu pengaturan widget agar proses buka aplikasi lebih ringan dan stabil.',
+          textEn: 'Removed Android Home Screen Widgets — Removed all Home Screen AppWidget providers, native snapshot sync, and widget configuration UI to keep app startup lightweight and avoid concurrent background/database contention.',
+          textId: 'Penghapusan Widget Layar Utama Android — Menghapus seluruh widget Layar Utama Android, sinkronisasi snapshot native, dan menu pengaturan widget agar proses buka aplikasi lebih ringan dan stabil.',
         ),
       ],
     ),
@@ -1036,17 +1256,13 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Widget Glass Opacity & Live Hub Previews — Switch between Deep, Frosted, and Clear glass styles for all 6 Home Screen widgets, preview cards with your live numbers in Settings, and re-enable required modules in one tap.',
-          textId:
-              'Gaya Kaca Widget & Pratinjau Langsung — Pilih tingkat transparansi Deep, Frosted, atau Clear untuk keenam widget layar utama, lihat pratinjau langsung dengan data asli di Pengaturan, dan aktifkan modul terkait dalam sekali ketuk.',
+          textEn: 'Widget Glass Opacity & Live Hub Previews — Switch between Deep, Frosted, and Clear glass styles for all 6 Home Screen widgets, preview cards with your live numbers in Settings, and re-enable required modules in one tap.',
+          textId: 'Gaya Kaca Widget & Pratinjau Langsung — Pilih tingkat transparansi Deep, Frosted, atau Clear untuk keenam widget layar utama, lihat pratinjau langsung dengan data asli di Pengaturan, dan aktifkan modul terkait dalam sekali ketuk.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Widget Polish & Quick Privacy Toggle — Added Material ripple feedback and larger touch targets across Home Screen widgets, 15s auto-dismiss for One-Tap Favorites Undo banners, Android 8–11 static previews, and direct privacy toggle on Quick Action Bar balance pill.',
-          textId:
-              'Penyempurnaan Widget & Sensor Cepat — Menambahkan efek riak Material dan area sentuh lebih lega, banner Urungkan otomatis tertutup setelah 15 detik di Favorit Sekali Ketuk, pratinjau statis Android 8–11, serta ketuk pil saldo di Bilah Aksi Cepat untuk menyembunyikan nominal.',
+          textEn: 'Widget Polish & Quick Privacy Toggle — Added Material ripple feedback and larger touch targets across Home Screen widgets, 15s auto-dismiss for One-Tap Favorites Undo banners, Android 8–11 static previews, and direct privacy toggle on Quick Action Bar balance pill.',
+          textId: 'Penyempurnaan Widget & Sensor Cepat — Menambahkan efek riak Material dan area sentuh lebih lega, banner Urungkan otomatis tertutup setelah 15 detik di Favorit Sekali Ketuk, pratinjau statis Android 8–11, serta ketuk pil saldo di Bilah Aksi Cepat untuk menyembunyikan nominal.',
         ),
       ],
     ),
@@ -1057,17 +1273,13 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Goals & Upcoming Bills Home Screen Widget — Track active savings goal progress with an inline goal switcher and watch upcoming or overdue scheduled bills right from your Android Home Screen (2×2 & 4×2).',
-          textId:
-              'Widget Target & Tagihan Mendatang — Pantau progres target tabungan aktif dengan tombol ganti target langsung serta jadwal tagihan mendatang dan terlambat dari layar beranda Android (2×2 & 4×2).',
+          textEn: 'Goals & Upcoming Bills Home Screen Widget — Track active savings goal progress with an inline goal switcher and watch upcoming or overdue scheduled bills right from your Android Home Screen (2×2 & 4×2).',
+          textId: 'Widget Target & Tagihan Mendatang — Pantau progres target tabungan aktif dengan tombol ganti target langsung serta jadwal tagihan mendatang dan terlambat dari layar beranda Android (2×2 & 4×2).',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'In-App Android Home Widgets Hub — Explore all 6 Enchanted Glasshouse widgets in Settings, see active Home Screen counts, sync snapshots immediately, and pin widgets directly on Android 8.0+.',
-          textId:
-              'Hub Widget Layar Utama di Pengaturan — Jelajahi seluruh 6 widget Enchanted Glasshouse, lihat jumlah yang terpasang, sinkronkan data seketika, dan sematkan widget langsung pada Android 8.0+.',
+          textEn: 'In-App Android Home Widgets Hub — Explore all 6 Enchanted Glasshouse widgets in Settings, see active Home Screen counts, sync snapshots immediately, and pin widgets directly on Android 8.0+.',
+          textId: 'Hub Widget Layar Utama di Pengaturan — Jelajahi seluruh 6 widget Enchanted Glasshouse, lihat jumlah yang terpasang, sinkronkan data seketika, dan sematkan widget langsung pada Android 8.0+.',
         ),
       ],
     ),
@@ -1078,24 +1290,18 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'One-Tap Favorites Home Screen Widget — Record your saved transaction templates right from your Android Home Screen (4×1 & 4×2) in a single tap with instant Undo support.',
-          textId:
-              'Widget Favorit Sekali Ketuk — Catat template transaksi tersimpan langsung dari layar beranda Android (4×1 & 4×2) dalam sekali ketuk lengkap dengan tombol Urungkan instan.',
+          textEn: 'One-Tap Favorites Home Screen Widget — Record your saved transaction templates right from your Android Home Screen (4×1 & 4×2) in a single tap with instant Undo support.',
+          textId: 'Widget Favorit Sekali Ketuk — Catat template transaksi tersimpan langsung dari layar beranda Android (4×1 & 4×2) dalam sekali ketuk lengkap dengan tombol Urungkan instan.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Budget Guardrail Home Screen Widget — Monitor remaining period budget, warning thresholds (Safe / 85%+ Near / 100%+ Over), and top 3 spending categories (2×2 & 4×2) with rollover and privacy masking.',
-          textId:
-              'Widget Penjaga Anggaran — Pantau sisa anggaran periode aktif, peringatan batas aman (Aman / Hampir 85%+ / Lewat 100%+), dan 3 kategori pengeluaran teratas (2×2 & 4×2) lengkap dengan rollover serta sensor privasi.',
+          textEn: 'Budget Guardrail Home Screen Widget — Monitor remaining period budget, warning thresholds (Safe / 85%+ Near / 100%+ Over), and top 3 spending categories (2×2 & 4×2) with rollover and privacy masking.',
+          textId: 'Widget Penjaga Anggaran — Pantau sisa anggaran periode aktif, peringatan batas aman (Aman / Hampir 85%+ / Lewat 100%+), dan 3 kategori pengeluaran teratas (2×2 & 4×2) lengkap dengan rollover serta sensor privasi.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Lock-Aware Widget Deep Link Routing — Tapping Home Screen widgets jumps straight to the relevant tab or transaction form while still honoring PIN and biometric LockGate.',
-          textId:
-              'Navigasi Deep Link Widget Aman PIN — Mengetuk widget beranda mengarahkan langsung ke tab terkait atau form transaksi setelah melewati verifikasi PIN & biometrik LockGate.',
+          textEn: 'Lock-Aware Widget Deep Link Routing — Tapping Home Screen widgets jumps straight to the relevant tab or transaction form while still honoring PIN and biometric LockGate.',
+          textId: 'Navigasi Deep Link Widget Aman PIN — Mengetuk widget beranda mengarahkan langsung ke tab terkait atau form transaksi setelah melewati verifikasi PIN & biometrik LockGate.',
         ),
       ],
     ),
@@ -1106,24 +1312,18 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Daily Pulse & Balance Home Screen Widget — Monitor your safe daily spending quota, today\'s expense progress, financial health tier (Safe / Caution / Limit), total balance, and toggle balance privacy right from your Android Home Screen (2×2 & 4×2).',
-          textId:
-              'Widget Beranda Daily Pulse & Saldo — Pantau kuota belanja aman harian, progres pengeluaran hari ini, status kesehatan finansial (Aman / Waspada / Batas), total saldo, serta tombol sensor privasi langsung dari Home Screen Android (2×2 & 4×2).',
+          textEn: 'Daily Pulse & Balance Home Screen Widget — Monitor your safe daily spending quota, today\'s expense progress, financial health tier (Safe / Caution / Limit), total balance, and toggle balance privacy right from your Android Home Screen (2×2 & 4×2).',
+          textId: 'Widget Beranda Daily Pulse & Saldo — Pantau kuota belanja aman harian, progres pengeluaran hari ini, status kesehatan finansial (Aman / Waspada / Batas), total saldo, serta tombol sensor privasi langsung dari Home Screen Android (2×2 & 4×2).',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Quick Action Bar Home Screen Widget — A sleek 2×1 / 4×1 Enchanted Glasshouse action strip with live balance pill and one-tap Income, Expense, and Transfer shortcuts.',
-          textId:
-              'Widget Bilah Aksi Cepat — Bilah ringkas 2×1 / 4×1 bergaya Enchanted Glasshouse lengkap dengan pil saldo dan pintasan satu ketuk untuk Pemasukan, Pengeluaran, dan Transfer.',
+          textEn: 'Quick Action Bar Home Screen Widget — A sleek 2×1 / 4×1 Enchanted Glasshouse action strip with live balance pill and one-tap Income, Expense, and Transfer shortcuts.',
+          textId: 'Widget Bilah Aksi Cepat — Bilah ringkas 2×1 / 4×1 bergaya Enchanted Glasshouse lengkap dengan pil saldo dan pintasan satu ketuk untuk Pemasukan, Pengeluaran, dan Transfer.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Shared Snapshot Sync & Midnight Rollover — Seamless Flutter-to-native snapshot sync with WorkManager midnight refresh so daily spending quotas stay accurate even before opening the app.',
-          textId:
-              'Sinkronisasi Snapshot & Pembaruan Tengah Malam — Sinkronisasi snapshot terpadu antara Flutter dan widget native dengan pembaruan otomatis tengah malam via WorkManager.',
+          textEn: 'Shared Snapshot Sync & Midnight Rollover — Seamless Flutter-to-native snapshot sync with WorkManager midnight refresh so daily spending quotas stay accurate even before opening the app.',
+          textId: 'Sinkronisasi Snapshot & Pembaruan Tengah Malam — Sinkronisasi snapshot terpadu antara Flutter dan widget native dengan pembaruan otomatis tengah malam via WorkManager.',
         ),
       ],
     ),
@@ -1134,38 +1334,28 @@ class AppChangelog {
       changes: [
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Faster Daily Recording & Duplication — Wallet chips now show compact live balances (privacy-aware), incoming shares auto-suggest type/category/merchant note, "Save as template" is directly accessible, and any transaction can be recorded again via long-press or the edit header.',
-          textId:
-              'Pencatatan & Duplikasi Lebih Cepat — Chip dompet kini menampilkan saldo ringkas (mengikuti mode privasi), teks bagikan otomatis mendeteksi tipe/kategori/catatan merchant, tombol "Simpan sebagai template" langsung terlihat, dan transaksi lama bisa dicatat ulang lewat tekan lama atau ikon salin.',
+          textEn: 'Faster Daily Recording & Duplication — Wallet chips now show compact live balances (privacy-aware), incoming shares auto-suggest type/category/merchant note, "Save as template" is directly accessible, and any transaction can be recorded again via long-press or the edit header.',
+          textId: 'Pencatatan & Duplikasi Lebih Cepat — Chip dompet kini menampilkan saldo ringkas (mengikuti mode privasi), teks bagikan otomatis mendeteksi tipe/kategori/catatan merchant, tombol "Simpan sebagai template" langsung terlihat, dan transaksi lama bisa dicatat ulang lewat tekan lama atau ikon salin.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'One-Tap Budget Continuity & Smarter Alerts — Copy your previous period total pool and category limits with one tap when starting an empty period, with budget alerts now factoring in category rollover carryover and total budget pools.',
-          textId:
-              'Kontinuitas Anggaran Satu Ketuk & Notifikasi Lebih Cerdas — Salin total anggaran dan batas kategori periode lalu dengan satu ketuk saat memulai periode kosong, plus peringatan anggaran kini memperhitungkan sisa rollover dan total anggaran periode.',
+          textEn: 'One-Tap Budget Continuity & Smarter Alerts — Copy your previous period total pool and category limits with one tap when starting an empty period, with budget alerts now factoring in category rollover carryover and total budget pools.',
+          textId: 'Kontinuitas Anggaran Satu Ketuk & Notifikasi Lebih Cerdas — Salin total anggaran dan batas kategori periode lalu dengan satu ketuk saat memulai periode kosong, plus peringatan anggaran kini memperhitungkan sisa rollover dan total anggaran periode.',
         ),
         ChangeItem(
           type: ChangeType.added,
-          textEn:
-              'Interactive Insight Drill-Down & Export Shortcuts — Tap Smart Insight cards to inspect matching transactions, tap scheduled bill reserves in Daily Financial Pulse to open Recurring Bills, and export PDF/CSV directly from Transactions.',
-          textId:
-              'Drill-Down Insight Interaktif & Pintasan Ekspor — Ketuk kartu Insight Pintar untuk memeriksa daftar transaksi terkait, ketuk cadangan tagihan di Daily Financial Pulse untuk membuka Jadwal Berulang, serta ekspor PDF/CSV langsung dari halaman Transaksi.',
+          textEn: 'Interactive Insight Drill-Down & Export Shortcuts — Tap Smart Insight cards to inspect matching transactions, tap scheduled bill reserves in Daily Financial Pulse to open Recurring Bills, and export PDF/CSV directly from Transactions.',
+          textId: 'Drill-Down Insight Interaktif & Pintasan Ekspor — Ketuk kartu Insight Pintar untuk memeriksa daftar transaksi terkait, ketuk cadangan tagihan di Daily Financial Pulse untuk membuka Jadwal Berulang, serta ekspor PDF/CSV langsung dari halaman Transaksi.',
         ),
         ChangeItem(
           type: ChangeType.changed,
-          textEn:
-              'Consistent Budget Input Formatting — Total budget and category limit inputs now use live thousands separators.',
-          textId:
-              'Format Input Anggaran Konsisten — Kolom total anggaran dan batas kategori kini memakai pemisah ribuan otomatis saat diketik.',
+          textEn: 'Consistent Budget Input Formatting — Total budget and category limit inputs now use live thousands separators.',
+          textId: 'Format Input Anggaran Konsisten — Kolom total anggaran dan batas kategori kini memakai pemisah ribuan otomatis saat diketik.',
         ),
         ChangeItem(
           type: ChangeType.fixed,
-          textEn:
-              'Default Transfer Wallets & PDF Transfer Sign — Default source/destination transfer chips now save immediately without re-tapping, and PDF tables display transfers cleanly with `<->` instead of `-`.',
-          textId:
-              'Dompet Bawaan Transfer & Tanda Transfer PDF — Chip dompet asal/tujuan bawaan pada mode transfer langsung tersimpan tanpa diketuk ulang, dan laporan PDF menampilkan transfer dengan `<->` alih-alih `-`.',
+          textEn: 'Default Transfer Wallets & PDF Transfer Sign — Default source/destination transfer chips now save immediately without re-tapping, and PDF tables display transfers cleanly with `<->` instead of `-`.',
+          textId: 'Dompet Bawaan Transfer & Tanda Transfer PDF — Chip dompet asal/tujuan bawaan pada mode transfer langsung tersimpan tanpa diketuk ulang, dan laporan PDF menampilkan transfer dengan `<->` alih-alih `-`.',
         ),
       ],
     ),
@@ -2724,18 +2914,7 @@ class AppChangelogSheet extends StatelessWidget {
       minChildSize: 0.5,
       maxChildSize: 0.95,
       builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: theme.scaffoldBackgroundColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
-                blurRadius: 20,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
+        return GlassSheetContainer(
           child: Column(
             children: [
               const SizedBox(height: 12),
@@ -2743,7 +2922,7 @@ class AppChangelogSheet extends StatelessWidget {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.28),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -2754,8 +2933,15 @@ class AppChangelogSheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: context.themeColors.primary.withValues(alpha: 0.12),
+                        color: context.themeColors.primary.withValues(
+                          alpha: 0.14,
+                        ),
                         shape: BoxShape.circle,
+                        border: Border.all(
+                          color: context.themeColors.primary.withValues(
+                            alpha: 0.30,
+                          ),
+                        ),
                       ),
                       child: Icon(
                         Icons.history_edu_rounded,
@@ -2795,18 +2981,26 @@ class AppChangelogSheet extends StatelessWidget {
                   ],
                 ),
               ),
-              const Divider(height: 1),
+              Divider(
+                height: 1,
+                color: context.themeColors.borderOutline.withValues(
+                  alpha: 0.45,
+                ),
+              ),
               Expanded(
                 child: ListView.separated(
                   controller: scrollController,
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
                   itemCount: AppChangelog.releases.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 16),
+                  separatorBuilder: (_, _) => const SizedBox(height: 14),
                   itemBuilder: (context, index) {
                     final release = AppChangelog.releases[index];
-                    return _ReleaseCard(
-                      release: release,
-                      isIndonesian: isIndonesian,
+                    return StaggeredFadeSlide(
+                      delay: Duration(milliseconds: (index.clamp(0, 4)) * 45),
+                      child: _ReleaseCard(
+                        release: release,
+                        isIndonesian: isIndonesian,
+                      ),
                     );
                   },
                 ),
@@ -2832,17 +3026,8 @@ class _ReleaseCard extends StatelessWidget {
     final muted = theme.colorScheme.onSurface.withValues(alpha: 0.6);
     final primaryCol = colors.primary;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: release.isCurrent
-              ? primaryCol.withValues(alpha: 0.45)
-              : theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
-          width: release.isCurrent ? 1.5 : 1.0,
-        ),
-      ),
+    return AppCard(
+      featured: release.isCurrent,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

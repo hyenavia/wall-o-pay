@@ -9,6 +9,7 @@ import 'format.dart';
 import 'icons.dart';
 import 'l10n.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
 /// Membuka bottom sheet kalkulator mini untuk menghitung nominal transaksi.
 /// Mengembalikan nilai hasil perhitungan akhir berupa integer nominal Rupiah.
@@ -16,20 +17,14 @@ Future<int?> showCalculatorSheet(
   BuildContext context, {
   int? initialValue,
 }) {
-  final colors = context.themeColors;
   return showModalBottomSheet<int>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: colors.cardSurface,
-    shape: RoundedRectangleBorder(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      side: BorderSide(
-        color: colors.borderOutline,
-        width: 1.0,
-      ),
+    backgroundColor: Colors.transparent,
+    builder: (_) => GlassSheetContainer(
+      showDragHandle: true,
+      child: CalculatorSheet(initialValue: initialValue),
     ),
-    builder: (_) => CalculatorSheet(initialValue: initialValue),
   );
 }
 

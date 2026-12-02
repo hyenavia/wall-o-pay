@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
+import '../../core/widgets.dart';
 import '../../data/budget_rule.dart';
 
 /// Menampilkan dialog untuk mengatur total anggaran dan pembagian alokasi (50/30/20 atau kustom).
@@ -34,6 +35,7 @@ Future<void> showTotalBudgetDialog(
 
   await showDialog<void>(
     context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.48),
     builder: (ctx) {
       return StatefulBuilder(
         builder: (ctx, setState) {
@@ -52,15 +54,7 @@ Future<void> showTotalBudgetDialog(
           final remainingToAllocate = totalVal - allocatedCustom;
           final colors = ctx.themeColors;
 
-          return AlertDialog(
-            backgroundColor: colors.cardSurface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
-              side: BorderSide(
-                color: colors.borderOutline,
-                width: 1,
-              ),
-            ),
+          return GlassDialog(
             title: Row(
               children: [
                 Container(
@@ -200,17 +194,8 @@ Future<void> showTotalBudgetDialog(
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Container(
+                    AppCard(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: colors.isDark
-                            ? AppColors.deepForest.withValues(alpha: 0.5)
-                            : colors.surfaceContainer,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: colors.borderOutline,
-                        ),
-                      ),
                       child: Column(
                         children: [
                           _previewRow(

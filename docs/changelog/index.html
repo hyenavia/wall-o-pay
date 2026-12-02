@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Changelog | Wall o' Pay Release History (v1.0.0 to v3.10.1)</title>
+  <meta name="description" content="Complete release history of Wall o' Pay from v1.0.0 initial launch to v3.10.1. Search updates, filter by era or category, and inspect every milestone.">
+  <meta name="theme-color" content="#0E0521" id="meta-theme-color">
+
+  <meta property="og:title" content="Wall o' Pay Changelog | Complete Release History">
+  <meta property="og:description" content="Explore every Wall o' Pay release from v1.0.0 to v3.10.1 with instant search, era filters, and milestone highlights.">
+  <meta property="og:image" content="https://hyenavia.github.io/wall-o-pay/images/og_banner.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hyenavia.github.io/wall-o-pay/changelog/">
+
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="changelog.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("wop_theme");
+        if (saved === "daylight") {
+          document.documentElement.setAttribute("data-theme", "daylight");
+          var m = document.getElementById("meta-theme-color");
+          if (m) m.setAttribute("content", "#EBE5F4");
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+
+<body class="changelog-page">
+  <div class="ambient-glass-bg" aria-hidden="true">
+    <div class="ambient-wallpaper ambient-wallpaper-sunset"></div>
+    <div class="ambient-wallpaper ambient-wallpaper-daylight"></div>
+    <div class="ambient-scrim"></div>
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-orb ambient-orb-3"></div>
+  </div>
+  <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="nav-wrap">
+      <div class="brand-cluster">
+        <a class="logo" href="../" data-home-link aria-label="Back to Wall o' Pay home">
+          <img src="../images/logo_wordmark.png" alt="Wall o' Pay" class="logo-wordmark-img" width="100" height="34">
+        </a>
+        <span class="app-version-tag" id="cl-header-ver">v3.10.1</span>
+      </div>
+
+      <nav aria-label="Changelog Navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../" data-home-link><span data-i18n="navBackHome">Home</span></a></li>
+          <li><a class="nav-link on" href="#top" aria-current="page"><span data-i18n="navChangelog">Changelog</span></a></li>
+          <li><a class="nav-link" href="#milestones"><span data-i18n="navMilestones">Milestones</span></a></li>
+          <li><a class="nav-link" href="#timeline"><span data-i18n="navTimeline">All releases</span></a></li>
+          <li class="lang-drawer-item">
+            <div class="lang-switcher" role="group" aria-label="Language switcher">
+              <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+              <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
+            </div>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-action-group">
+        <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Switch theme between Dark Sunset and Daylight" title="Switch theme">
+          <svg class="theme-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path><path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path><path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <span class="theme-toggle-label" id="theme-toggle-label">Sunset</span>
+        </button>
+        <div class="lang-switcher lang-switcher-header" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
+        </div>
+        <a class="btn btn-header-cta apk-download-btn" href="https://github.com/hyenavia/wall-o-pay/releases/latest/download/Wall_o_Pay.apk">
+          <svg class="btn-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span data-i18n="downloadApkShort">Download APK</span>
+        </a>
+        <button type="button" class="mobile-toggle-btn" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <span class="mobile-toggle-label" data-i18n="navMenuLabel">Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="wrap cl-wrap" id="top">
+      <section class="cl-hero">
+        <a class="cl-back-pill" href="../" data-home-link>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span data-i18n="backToLanding">Back to landing page</span>
+        </a>
+
+        <p class="hero-meta" id="cl-hero-kicker" data-i18n="heroKicker">Complete release archive · v1.0.0 to v3.10.1</p>
+        <h1 class="cl-hero-title" data-i18n-html="heroTitle">Every update,<br><span class="hero-title-accent">clearly documented</span></h1>
+        <p class="cl-hero-lead" data-i18n="heroLead">
+          Follow the full journey of Wall o' Pay from its first offline SQLite launch to the True Glassy V24 Vice City experience. Search any version, switch eras, or view major milestones at a glance.
+        </p>
+
+        <div class="cl-stats-grid" aria-label="Release statistics">
+          <div class="cl-stat-card">
+            <span class="cl-stat-label" data-i18n="statTotalLabel">Total releases</span>
+            <strong class="cl-stat-val" id="stat-total">195</strong>
+          </div>
+          <div class="cl-stat-card">
+            <span class="cl-stat-label" data-i18n="statLatestLabel">Latest build</span>
+            <strong class="cl-stat-val cl-stat-accent" id="stat-latest">v3.10.1</strong>
+          </div>
+          <div class="cl-stat-card">
+            <span class="cl-stat-label" data-i18n="statFirstLabel">First release</span>
+            <strong class="cl-stat-val" id="stat-first">v1.0.0</strong>
+          </div>
+          <div class="cl-stat-card">
+            <span class="cl-stat-label" data-i18n="statRangeLabel">Timeline</span>
+            <strong class="cl-stat-val" id="stat-range">Oct 2026 - Dec 2026</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="cl-milestones" id="milestones" aria-label="Key milestones">
+        <div class="cl-milestones-head">
+          <span class="section-eyebrow section-eyebrow-inline" data-i18n="milestonesEyebrow">Jump to milestone</span>
+          <span class="cl-milestones-hint" data-i18n="milestonesHint">Select a major turning point to jump straight to its release notes</span>
+        </div>
+        <div class="cl-milestone-row" id="cl-milestone-row">
+          <button type="button" class="cl-milestone-pill" data-jump="3.8.0">
+            <span class="cl-ms-ver">v3.8.0</span>
+            <span class="cl-ms-name" data-i18n="ms38">Glassy V24</span>
+          </button>
+          <button type="button" class="cl-milestone-pill" data-jump="3.4.0">
+            <span class="cl-ms-ver">v3.4.0</span>
+            <span class="cl-ms-name" data-i18n="ms34">Daylight &amp; Theme</span>
+          </button>
+          <button type="button" class="cl-milestone-pill" data-jump="3.0.0">
+            <span class="cl-ms-ver">v3.0.0</span>
+            <span class="cl-ms-name" data-i18n="ms30">Vice City Sunset</span>
+          </button>
+          <button type="button" class="cl-milestone-pill" data-jump="2.5.0">
+            <span class="cl-ms-ver">v2.5.0</span>
+            <span class="cl-ms-name" data-i18n="ms25">Glasshouse UI</span>
+          </button>
+          <button type="button" class="cl-milestone-pill" data-jump="2.0.0">
+            <span class="cl-ms-ver">v2.0.0</span>
+            <span class="cl-ms-name" data-i18n="ms20">Biometrics &amp; HUD</span>
+          </button>
+          <button type="button" class="cl-milestone-pill" data-jump="1.0.0">
+            <span class="cl-ms-ver">v1.0.0</span>
+            <span class="cl-ms-name" data-i18n="ms10">Initial Launch</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="cl-toolbar" aria-label="Filter and search changelog">
+        <div class="cl-toolbar-top">
+          <div class="cl-search-wrap">
+            <svg class="cl-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="cl-search"
+              class="cl-search-input"
+              placeholder="Search version or feature (e.g. 3.8, biometric, widget, budget)..."
+              autocomplete="off"
+              aria-label="Search changelog"
+            >
+            <button type="button" id="cl-search-clear" class="cl-search-clear" aria-label="Clear search" hidden>&times;</button>
+          </div>
+
+          <button type="button" id="cl-highlights-btn" class="cl-toggle-pill" aria-pressed="false">
+            <span class="cl-toggle-dot" aria-hidden="true"></span>
+            <span data-i18n="highlightsOnly">Major &amp; Minor only</span>
+          </button>
+        </div>
+
+        <div class="cl-toolbar-filters">
+          <div class="cl-filter-group" role="group" aria-label="Filter by era">
+            <span class="cl-filter-label" data-i18n="filterEraLabel">Era</span>
+            <button type="button" class="cl-chip active" data-era="all" aria-pressed="true" data-i18n="eraAll">All eras</button>
+            <button type="button" class="cl-chip" data-era="v3.x" aria-pressed="false">v3.x <span class="cl-chip-count" id="count-v3"></span></button>
+            <button type="button" class="cl-chip" data-era="v2.x" aria-pressed="false">v2.x <span class="cl-chip-count" id="count-v2"></span></button>
+            <button type="button" class="cl-chip" data-era="v1.x" aria-pressed="false">v1.x <span class="cl-chip-count" id="count-v1"></span></button>
+          </div>
+
+          <div class="cl-filter-group" role="group" aria-label="Filter by change type">
+            <span class="cl-filter-label" data-i18n="filterTypeLabel">Type</span>
+            <button type="button" class="cl-chip active" data-type="all" aria-pressed="true" data-i18n="typeAll">All</button>
+            <button type="button" class="cl-chip cl-chip-added" data-type="added" aria-pressed="false" data-i18n="typeAdded">Added</button>
+            <button type="button" class="cl-chip cl-chip-changed" data-type="changed" aria-pressed="false" data-i18n="typeChanged">Changed</button>
+            <button type="button" class="cl-chip cl-chip-fixed" data-type="fixed" aria-pressed="false" data-i18n="typeFixed">Fixed</button>
+            <button type="button" class="cl-chip cl-chip-removed" data-type="removed" aria-pressed="false" data-i18n="typeRemoved">Removed</button>
+          </div>
+        </div>
+
+        <div class="cl-toolbar-meta">
+          <p class="cl-result-status" id="cl-result-status" aria-live="polite">Loading releases...</p>
+          <button type="button" class="cl-reset-btn" id="cl-reset-btn" hidden data-i18n="resetFilters">Reset filters</button>
+        </div>
+      </section>
+
+      <section class="cl-timeline-section" id="timeline" aria-label="Release timeline">
+        <div class="cl-timeline" id="cl-timeline"></div>
+
+        <div class="cl-empty-state" id="cl-empty-state" hidden>
+          <h2 class="cl-empty-title" data-i18n="emptyTitle">No matching releases found</h2>
+          <p class="cl-empty-desc" data-i18n="emptyDesc">Try another keyword, clear a category filter, or switch back to all eras.</p>
+          <button type="button" class="btn btn-secondary" id="cl-empty-reset" data-i18n="resetFilters">Reset filters</button>
+        </div>
+
+        <div class="cl-pagination" id="cl-pagination" hidden>
+          <button type="button" class="btn btn-primary" id="cl-load-more" data-i18n="loadMore">Show 25 more releases</button>
+          <button type="button" class="btn btn-secondary" id="cl-load-all" data-i18n="loadAll">Show all matching releases</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <button type="button" class="cl-back-top" id="cl-back-top" aria-label="Back to top" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+    <span data-i18n="backToTop">Top</span>
+  </button>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top-grid">
+        <div class="footer-brand">
+          <div class="footer-logo-wrap">
+            <img src="../images/logo_wordmark.png" alt="Wall o' Pay" class="footer-wordmark-img" width="117" height="40">
+          </div>
+          <p data-i18n="footerTagline">Your money, under your control. An offline-first personal finance application crafted in Indonesia with global multi-currency support.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footerNavTitle">Navigation</h4>
+          <div class="footer-links">
+            <a href="../" data-home-link data-i18n="navBackHome">Home</a>
+            <a href="#milestones" data-i18n="navMilestones">Milestones</a>
+            <a href="#timeline" data-i18n="navTimeline">All releases</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footerCommunityTitle">Open source &amp; community</h4>
+          <div class="footer-links">
+            <a href="https://github.com/hyenavia/wall-o-pay" target="_blank" rel="noopener" data-i18n="footerGithub">GitHub repository</a>
+            <a href="https://github.com/hyenavia/wall-o-pay/releases" target="_blank" rel="noopener" data-i18n="footerReleases">GitHub Releases</a>
+            <a href="https://github.com/hyenavia/wall-o-pay/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="footerRawMd">Raw CHANGELOG.md</a>
+            <a href="https://github.com/hyenavia/wall-o-pay/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footerLicense">MIT License</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom-row">
+        <div>Copyright &copy; 2026 <strong>Wall o' Pay</strong>. Open source under MIT License.</div>
+        <div>Built with Flutter, Drift SQLite, and Vice City Sunset &amp; Daylight themes.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="changelog-data.js"></script>
+  <script src="changelog.js"></script>
+</body>
+
+</html>

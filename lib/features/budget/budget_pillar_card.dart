@@ -139,9 +139,7 @@ class BudgetPillarCard extends StatelessWidget {
                 AppProgressBar(
                   value: allocated == 0 ? 0.0 : ratio,
                   color: color,
-                  backgroundColor: colors.isDark
-                      ? AppColors.mossShadow.withValues(alpha: 0.6)
-                      : colors.surfaceContainer,
+                  backgroundColor: colors.glassBorder,
                 ),
                 if (isOver) ...[
                   const SizedBox(height: 6),

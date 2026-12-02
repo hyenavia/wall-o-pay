@@ -28,17 +28,20 @@ Future<void> showReportDialog(BuildContext context) async {
 
   final selection = await showModalBottomSheet<({String choice, String? walletId})>(
     context: context,
-    showDragHandle: true,
+    backgroundColor: Colors.transparent,
     isScrollControlled: true,
     builder: (ctx) {
       var chosenRange = 'current';
       String? selectedWalletId;
 
-      return StatefulBuilder(
-        builder: (ctx, setModalState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: Column(
+      return GlassSheetContainer(
+        showDragHandle: true,
+        child: StatefulBuilder(
+          builder: (ctx, setModalState) => SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -129,6 +132,7 @@ Future<void> showReportDialog(BuildContext context) async {
             ),
           ),
         ),
+        ),
       );
     },
   );
@@ -168,22 +172,25 @@ Future<void> showCsvExportDialog(BuildContext context, WidgetRef ref) async {
   final selection =
       await showModalBottomSheet<({String scope, String? walletId})>(
     context: context,
-    showDragHandle: true,
+    backgroundColor: Colors.transparent,
     isScrollControlled: true,
     builder: (ctx) {
       var chosenScope = 'all';
       String? selectedWalletId;
 
-      return StatefulBuilder(
-        builder: (ctx, setModalState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  ctx.tr('Export transactions (CSV)'),
+      return GlassSheetContainer(
+        showDragHandle: true,
+        child: StatefulBuilder(
+          builder: (ctx, setModalState) => SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    ctx.tr('Export transactions (CSV)'),
                   style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -251,6 +258,7 @@ Future<void> showCsvExportDialog(BuildContext context, WidgetRef ref) async {
               ],
             ),
           ),
+        ),
         ),
       );
     },

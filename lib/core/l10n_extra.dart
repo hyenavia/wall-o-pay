@@ -303,4 +303,8 @@ const Map<String, String> idExtra = {
   'Apply': 'Terapkan',
   'In Use': 'Sedang Dipakai',
   'Ready to apply': 'Siap diterapkan',
+  'Bar': 'Batang',
+  'Curve': 'Kurva',
+  'Total Spent': 'Total Keluar',
+  'Add': 'Catat',
 };

@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wall_o_pay/core/calculator_sheet.dart';
 import 'package:wall_o_pay/core/l10n.dart';
 import 'package:wall_o_pay/core/theme.dart';
+import 'package:wall_o_pay/core/widgets.dart';
 import 'package:wall_o_pay/data/app_database.dart';
 import 'package:wall_o_pay/data/budget_rule.dart';
 import 'package:wall_o_pay/data/prefs.dart';
@@ -58,6 +59,14 @@ void main() {
       expect(_contrastRatio(c.transfer, c.surfaceContainer), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.onHeroIncome, c.heroBackground), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.onHeroExpense, c.heroBackground), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.textPrimary, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.textMuted, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.primary, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.income, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.expense, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.warning, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(Colors.white, c.accentHeroStart), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(Colors.white, c.accentHeroEnd), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.inputBorder, c.cardSurface), greaterThanOrEqualTo(3.0));
     });
 
@@ -70,6 +79,14 @@ void main() {
       expect(_contrastRatio(c.textMuted, c.bg), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.textMuted, c.cardSurface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.textMuted, c.surfaceContainer), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.textPrimary, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.textMuted, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.primary, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.income, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.expense, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.warning, c.featuredSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(Colors.white, c.accentHeroStart), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(Colors.white, c.accentHeroEnd), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.primary, c.cardSurface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.onPrimary, c.primary), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.accentSecondary, c.cardSurface), greaterThanOrEqualTo(4.5));
@@ -303,5 +320,201 @@ void main() {
       expect(find.text('Next'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('RadialProgressRing renders in normal and disableAnimations mode cleanly', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildDarkTheme(),
+          home: Scaffold(
+            body: RadialProgressRing(
+              progress: 0.65,
+              color: AppColors.sunsetMagenta,
+              centerBuilder: (val) => Text('${(val * 100).round()}%'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('65%'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildLightTheme(),
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: Scaffold(
+              body: RadialProgressRing(
+                progress: 0.85,
+                color: AppColors.income,
+                centerBuilder: (val) => Text('${(val * 100).round()}%'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('85%'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('AmbientGlassCanvas, HeroCard, and AppCard render cleanly in Dark and Daylight modes', (tester) async {
+      for (final theme in [buildDarkTheme(), buildLightTheme()]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: const Scaffold(
+              body: AmbientGlassCanvas(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      HeroCard(child: Text('Vivid Hero')),
+                      SizedBox(height: 12),
+                      AppCard(featured: true, child: Text('Featured Glass')),
+                      SizedBox(height: 12),
+                      AppCard(child: Text('Neutral Glass')),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('Vivid Hero'), findsOneWidget);
+        expect(find.text('Featured Glass'), findsOneWidget);
+        expect(find.text('Neutral Glass'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('StaggeredFadeSlide, tactile AppCard tap, and AmbientGlassCanvas scroll work cleanly', (tester) async {
+      var tapped = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildDarkTheme(),
+          home: Scaffold(
+            body: AmbientGlassCanvas(
+              child: ListView(
+                children: [
+                  StaggeredFadeSlide(
+                    delay: const Duration(milliseconds: 60),
+                    child: AppCard(
+                      onTap: () => tapped = true,
+                      child: const SizedBox(
+                        height: 600,
+                        child: Text('Interactive Glass Tile'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 600),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Interactive Glass Tile'));
+      await tester.pumpAndSettle();
+      expect(tapped, isTrue);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -240));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildLightTheme(),
+          home: const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Scaffold(
+              body: StaggeredFadeSlide(
+                delay: Duration(milliseconds: 120),
+                child: Text('Reduced Motion Tile'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Reduced Motion Tile'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'TabReplayScope replays motion cleanly and HeroCard/AppCard respond to pointer press',
+      (tester) async {
+        final epochNotifier = ValueNotifier<int>(0);
+        addTearDown(epochNotifier.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildDarkTheme(),
+            home: ValueListenableBuilder<int>(
+              valueListenable: epochNotifier,
+              builder: (context, epoch, _) => TabReplayScope(
+                epoch: epoch,
+                child: Scaffold(
+                  body: AmbientGlassCanvas(
+                    child: ListView(
+                      children: [
+                        const HeroCard(child: Text('Hero Balance')),
+                        const SizedBox(height: 12),
+                        StaggeredFadeSlide(
+                          delay: const Duration(milliseconds: 40),
+                          child: AppCard(
+                            child: Row(
+                              children: [
+                                const AnimatedMoneyCounter(amount: 125000),
+                                const SizedBox(width: 12),
+                                RadialProgressRing(
+                                  progress: 0.75,
+                                  color: AppColors.neonCyan,
+                                  centerBuilder: (v) =>
+                                      Text('${(v * 100).round()}%'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Hero Balance'), findsOneWidget);
+        expect(find.text('75%'), findsOneWidget);
+
+        // Press and release on both HeroCard and non-tappable display AppCard
+        final heroGesture = await tester.startGesture(
+          tester.getCenter(find.text('Hero Balance')),
+        );
+        await tester.pump(const Duration(milliseconds: 40));
+        await heroGesture.up();
+        await tester.pumpAndSettle();
+
+        final cardGesture = await tester.startGesture(
+          tester.getCenter(find.text('75%')),
+        );
+        await tester.pump(const Duration(milliseconds: 40));
+        await cardGesture.up();
+        await tester.pumpAndSettle();
+
+        // Trigger tab-switch replay via epoch bump
+        epochNotifier.value = 1;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.pumpAndSettle();
+        expect(find.text('75%'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

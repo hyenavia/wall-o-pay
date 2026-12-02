@@ -164,8 +164,20 @@ ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
     dividerColor: colors.borderOutline,
     dividerTheme: DividerThemeData(color: colors.borderOutline, thickness: 1),
     dialogTheme: DialogThemeData(
-      backgroundColor: colors.cardSurface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: colors.isDark
+          ? const Color(0xE01A0C36)
+          : const Color(0xEEF5F1FC),
+      surfaceTintColor: Colors.transparent,
+      elevation: 16,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(
+          color: colors.isDark
+              ? Colors.white.withValues(alpha: 0.24)
+              : colors.glassBorder,
+          width: 1.1,
+        ),
+      ),
     ),
     textTheme: styledTextTheme,
     extensions: [colors],
@@ -186,32 +198,57 @@ ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
       unselectedItemColor: colors.textMuted,
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: colors.cardSurface,
+      backgroundColor: colors.isDark
+          ? const Color(0xDC16092E)
+          : const Color(0xECF5F1FC),
+      modalBackgroundColor: colors.isDark
+          ? const Color(0xDC16092E)
+          : const Color(0xECF5F1FC),
+      modalBarrierColor: colors.isDark
+          ? Colors.black.withValues(alpha: 0.44)
+          : const Color(0x4D1A0E33),
       surfaceTintColor: Colors.transparent,
       constraints: const BoxConstraints(maxWidth: 640),
-      dragHandleColor: colors.textMuted.withValues(alpha: 0.35),
+      dragHandleColor: colors.textMuted.withValues(alpha: 0.38),
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        side: BorderSide(color: colors.borderOutline, width: 1.0),
+        side: BorderSide(
+          color: colors.isDark
+              ? Colors.white.withValues(alpha: 0.22)
+              : colors.glassBorder,
+          width: 1.1,
+        ),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: colors.isDark ? colors.surfaceContainer : colors.cardSurface,
+      color: colors.isDark
+          ? const Color(0xE61F0E3E)
+          : const Color(0xF2F7F4FD),
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colors.borderOutline, width: 1.0),
+        side: BorderSide(
+          color: colors.isDark
+              ? Colors.white.withValues(alpha: 0.20)
+              : colors.glassBorder,
+          width: 1.0,
+        ),
       ),
       textStyle: TextStyle(color: colors.textPrimary),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: colors.isDark
-          ? colors.surfaceContainer
-          : colors.cardSurface,
+          ? const Color(0xEB221044)
+          : const Color(0xF2F4EFFB),
       contentTextStyle: TextStyle(color: colors.textPrimary),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: colors.borderOutline, width: 1.0),
+        side: BorderSide(
+          color: colors.isDark
+              ? Colors.white.withValues(alpha: 0.22)
+              : colors.glassBorder,
+          width: 1.0,
+        ),
       ),
       behavior: SnackBarBehavior.floating,
     ),
@@ -334,6 +371,13 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     required this.bg,
     required this.cardSurface,
     required this.surfaceContainer,
+    required this.featuredSurface,
+    required this.featuredBorder,
+    required this.glassSurface,
+    required this.glassBorder,
+    required this.glassHighlight,
+    required this.accentHeroStart,
+    required this.accentHeroEnd,
     required this.borderOutline,
     required this.inputBorder,
     required this.primary,
@@ -362,6 +406,13 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   final Color bg;
   final Color cardSurface;
   final Color surfaceContainer;
+  final Color featuredSurface;
+  final Color featuredBorder;
+  final Color glassSurface;
+  final Color glassBorder;
+  final Color glassHighlight;
+  final Color accentHeroStart;
+  final Color accentHeroEnd;
   final Color borderOutline;
   final Color inputBorder;
   final Color primary;
@@ -390,6 +441,13 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     bg: AppColors.bg,
     cardSurface: AppColors.cardSurface,
     surfaceContainer: AppColors.surfaceContainer,
+    featuredSurface: Color(0xFF341245),
+    featuredBorder: Color(0xFF7D2E6B),
+    glassSurface: Color(0x18FFFFFF),
+    glassBorder: Color(0x28FFFFFF),
+    glassHighlight: Color(0x40FFFFFF),
+    accentHeroStart: Color(0xFFA6145A),
+    accentHeroEnd: Color(0xFF4A0E4E),
     borderOutline: AppColors.borderOutline,
     inputBorder: Color(0xFF8B6BB8),
     primary: AppColors.sage,
@@ -416,26 +474,33 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
 
   static const viceCityDaylight = AppThemeColors(
     isDark: false,
-    bg: Color(0xFFF8F5FC),
-    cardSurface: Color(0xFFFFFFFF),
-    surfaceContainer: Color(0xFFEFE9F7),
-    borderOutline: Color(0xFFD8CCE8),
-    inputBorder: Color(0xFF8570A3),
-    primary: Color(0xFFC2185B),
-    onPrimary: Color(0xFFFFFFFF),
-    accentSecondary: Color(0xFF006B73),
-    highlightGold: Color(0xFF8F5B00),
+    bg: Color(0xFFEBE5F4),
+    cardSurface: Color(0xFFF3EFFA),
+    surfaceContainer: Color(0xFFE3DCF0),
+    featuredSurface: Color(0xFFE5DBF5),
+    featuredBorder: Color(0xFFC396B8),
+    glassSurface: Color(0xD6F6F3FB),
+    glassBorder: Color(0xFFCFC2E3),
+    glassHighlight: Color(0xE6FFFFFF),
+    accentHeroStart: Color(0xFF0A4DA6),
+    accentHeroEnd: Color(0xFF1B2A73),
+    borderOutline: Color(0xFFCBBEE0),
+    inputBorder: Color(0xFF715C90),
+    primary: Color(0xFFB81455),
+    onPrimary: Color(0xFFFAF7FD),
+    accentSecondary: Color(0xFF00636B),
+    highlightGold: Color(0xFF855300),
     heroBackground: Color(0xFF0A4DA6),
-    fabBackground: Color(0xFFC2185B),
-    fabForeground: Color(0xFFFFFFFF),
-    income: Color(0xFF047857),
-    expense: Color(0xFFBE123C),
-    warning: Color(0xFFB45309),
-    transfer: Color(0xFF0F766E),
+    fabBackground: Color(0xFFB81455),
+    fabForeground: Color(0xFFFAF7FD),
+    income: Color(0xFF046C4E),
+    expense: Color(0xFFB51038),
+    warning: Color(0xFF994300),
+    transfer: Color(0xFF0E6B64),
     onHeroIncome: Color(0xFF6EE7B7),
     onHeroExpense: Color(0xFFFECDD3),
     textPrimary: Color(0xFF1A0E33),
-    textMuted: Color(0xFF584673),
+    textMuted: Color(0xFF4F3E6A),
     headerCanopyTop: Color(0xFF0A3D73),
     headerCanopyBottom: Color(0xFF0D2E5C),
     verticalBgAsset: 'assets/images/vice_city_daylight_vertical_bg.jpg',
@@ -487,6 +552,13 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     Color? bg,
     Color? cardSurface,
     Color? surfaceContainer,
+    Color? featuredSurface,
+    Color? featuredBorder,
+    Color? glassSurface,
+    Color? glassBorder,
+    Color? glassHighlight,
+    Color? accentHeroStart,
+    Color? accentHeroEnd,
     Color? borderOutline,
     Color? inputBorder,
     Color? primary,
@@ -515,6 +587,13 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       bg: bg ?? this.bg,
       cardSurface: cardSurface ?? this.cardSurface,
       surfaceContainer: surfaceContainer ?? this.surfaceContainer,
+      featuredSurface: featuredSurface ?? this.featuredSurface,
+      featuredBorder: featuredBorder ?? this.featuredBorder,
+      glassSurface: glassSurface ?? this.glassSurface,
+      glassBorder: glassBorder ?? this.glassBorder,
+      glassHighlight: glassHighlight ?? this.glassHighlight,
+      accentHeroStart: accentHeroStart ?? this.accentHeroStart,
+      accentHeroEnd: accentHeroEnd ?? this.accentHeroEnd,
       borderOutline: borderOutline ?? this.borderOutline,
       inputBorder: inputBorder ?? this.inputBorder,
       primary: primary ?? this.primary,
@@ -550,6 +629,22 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       surfaceContainer:
           Color.lerp(surfaceContainer, other.surfaceContainer, t) ??
           surfaceContainer,
+      featuredSurface:
+          Color.lerp(featuredSurface, other.featuredSurface, t) ??
+          featuredSurface,
+      featuredBorder:
+          Color.lerp(featuredBorder, other.featuredBorder, t) ?? featuredBorder,
+      glassSurface:
+          Color.lerp(glassSurface, other.glassSurface, t) ?? glassSurface,
+      glassBorder:
+          Color.lerp(glassBorder, other.glassBorder, t) ?? glassBorder,
+      glassHighlight:
+          Color.lerp(glassHighlight, other.glassHighlight, t) ?? glassHighlight,
+      accentHeroStart:
+          Color.lerp(accentHeroStart, other.accentHeroStart, t) ??
+          accentHeroStart,
+      accentHeroEnd:
+          Color.lerp(accentHeroEnd, other.accentHeroEnd, t) ?? accentHeroEnd,
       borderOutline:
           Color.lerp(borderOutline, other.borderOutline, t) ?? borderOutline,
       inputBorder: Color.lerp(inputBorder, other.inputBorder, t) ?? inputBorder,

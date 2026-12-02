@@ -92,10 +92,10 @@ class _DebtsPageState extends ConsumerState<DebtsPage> {
         actions: [
           IconButton(
             tooltip: context.tr('Split a bill'),
-            icon: const AppDuotoneIcon(
+            icon: AppDuotoneIcon(
               PhosphorIconsDuotone.handshake,
               size: 22,
-              color: Colors.white,
+              color: colors.textPrimary,
             ),
             onPressed: () => showSplitSheet(context),
           ),
@@ -106,120 +106,134 @@ class _DebtsPageState extends ConsumerState<DebtsPage> {
         icon: const Icon(Icons.add),
         label: Text(context.tr('Add debt')),
       ),
-      body: debtsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Text(context.tr('Could not load data: {error}', {'error': e})),
-        ),
-        data: (all) {
-          int remaining(DebtDirection d) => all
-              .where((x) => x.direction == d)
-              .fold<int>(0, (s, x) => s + (x.amount - x.paidAmount));
-          final list = all.where((d) => d.direction == _tab).toList()
-            ..sort((a, b) {
-              final aDone = a.paidAmount >= a.amount ? 1 : 0;
-              final bDone = b.paidAmount >= b.amount ? 1 : 0;
-              return aDone.compareTo(bDone);
-            });
+      body: AmbientGlassCanvas(
+        child: debtsAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(
+            child: Text(context.tr('Could not load data: {error}', {'error': e})),
+          ),
+          data: (all) {
+            int remaining(DebtDirection d) => all
+                .where((x) => x.direction == d)
+                .fold<int>(0, (s, x) => s + (x.amount - x.paidAmount));
+            final list = all.where((d) => d.direction == _tab).toList()
+              ..sort((a, b) {
+                final aDone = a.paidAmount >= a.amount ? 1 : 0;
+                final bDone = b.paidAmount >= b.amount ? 1 : 0;
+                return aDone.compareTo(bDone);
+              });
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
-            children: [
-              HeroCard(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _Total(
-                        label: context.tr('Owed to me'),
-                        value: rupiah(remaining(DebtDirection.lent)),
-                      ),
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
+              children: [
+                StaggeredFadeSlide(
+                  delay: Duration.zero,
+                  child: HeroCard(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _Total(
+                            label: context.tr('Owed to me'),
+                            amount: remaining(DebtDirection.lent),
+                          ),
+                        ),
+                        Container(width: 1, height: 44, color: Colors.white24),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: _Total(
+                            label: context.tr('I owe'),
+                            amount: remaining(DebtDirection.borrowed),
+                          ),
+                        ),
+                      ],
                     ),
-                    Container(width: 1, height: 44, color: Colors.white24),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: _Total(
-                        label: context.tr('I owe'),
-                        value: rupiah(remaining(DebtDirection.borrowed)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              SegmentedButton<DebtDirection>(
-                showSelectedIcon: false,
-                style: SegmentedButton.styleFrom(
-                  selectedBackgroundColor: colors.isDark
-                      ? AppColors.dewMint.withValues(alpha: 0.22)
-                      : colors.primary,
-                  selectedForegroundColor:
-                      colors.isDark ? AppColors.dewMint : colors.onPrimary,
-                  foregroundColor:
-                      colors.isDark ? AppColors.freshSage : colors.textPrimary,
-                  side: BorderSide(
-                    color: colors.isDark
-                        ? AppColors.dewMint.withValues(alpha: 0.25)
-                        : colors.inputBorder,
                   ),
                 ),
-                segments: [
-                  ButtonSegment(
-                    value: DebtDirection.lent,
-                    label: Text(
-                      context.tr('Owed to me'),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                const SizedBox(height: 14),
+                StaggeredFadeSlide(
+                  delay: const Duration(milliseconds: 60),
+                  child: SegmentedButton<DebtDirection>(
+                    showSelectedIcon: false,
+                    style: SegmentedButton.styleFrom(
+                      selectedBackgroundColor: colors.isDark
+                          ? AppColors.dewMint.withValues(alpha: 0.22)
+                          : colors.primary,
+                      selectedForegroundColor:
+                          colors.isDark ? AppColors.dewMint : colors.onPrimary,
+                      foregroundColor:
+                          colors.isDark ? AppColors.freshSage : colors.textPrimary,
+                      side: BorderSide(
+                        color: colors.isDark
+                            ? AppColors.dewMint.withValues(alpha: 0.25)
+                            : colors.inputBorder,
+                      ),
                     ),
+                    segments: [
+                      ButtonSegment(
+                        value: DebtDirection.lent,
+                        label: Text(
+                          context.tr('Owed to me'),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      ButtonSegment(
+                        value: DebtDirection.borrowed,
+                        label: Text(
+                          context.tr('I owe'),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                    selected: {_tab},
+                    onSelectionChanged: (s) => setState(() => _tab = s.first),
                   ),
-                  ButtonSegment(
-                    value: DebtDirection.borrowed,
-                    label: Text(
-                      context.tr('I owe'),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  context.tr('Debts are a separate ledger and do not change your account balances.'),
+                  style: TextStyle(fontSize: 12, color: colors.textMuted),
+                ),
+                const SizedBox(height: 12),
+                if (list.isEmpty)
+                  StaggeredFadeSlide(
+                    delay: const Duration(milliseconds: 110),
+                    child: EmptyStateCard(
+                      icon: Icons.handshake_outlined,
+                      title: context.tr(
+                        _tab == DebtDirection.lent
+                            ? 'No receivables recorded yet'
+                            : 'No debts recorded yet',
+                      ),
+                      subtitle: context.tr(
+                        'Track money owed and bill splits separately from your main accounts.',
+                      ),
+                      actionLabel: context.tr('Add debt'),
+                      onAction: () => showDebtForm(context, initial: _tab),
                     ),
-                  ),
-                ],
-                selected: {_tab},
-                onSelectionChanged: (s) => setState(() => _tab = s.first),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                context.tr('Debts are a separate ledger and do not change your account balances.'),
-                style: TextStyle(fontSize: 12, color: colors.textMuted),
-              ),
-              const SizedBox(height: 12),
-              if (list.isEmpty)
-                EmptyStateCard(
-                  icon: Icons.handshake_outlined,
-                  title: context.tr(
-                    _tab == DebtDirection.lent
-                        ? 'No receivables recorded yet'
-                        : 'No debts recorded yet',
-                  ),
-                  subtitle: context.tr(
-                    'Track money owed and bill splits separately from your main accounts.',
-                  ),
-                  actionLabel: context.tr('Add debt'),
-                  onAction: () => showDebtForm(context, initial: _tab),
-                )
-              else
-                for (final d in list)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _DebtCard(debt: d),
-                  ),
-            ],
-          );
-        },
+                  )
+                else
+                  for (var i = 0; i < list.length; i++)
+                    StaggeredFadeSlide(
+                      delay: Duration(milliseconds: 110 + (i.clamp(0, 4) * 50)),
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _DebtCard(debt: list[i]),
+                      ),
+                    ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 }
 
 class _Total extends StatelessWidget {
-  const _Total({required this.label, required this.value});
+  const _Total({required this.label, required this.amount});
 
   final String label;
-  final String value;
+  final int amount;
 
   @override
   Widget build(BuildContext context) {
@@ -229,10 +243,9 @@ class _Total extends StatelessWidget {
       children: [
         Text(label, style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
         const SizedBox(height: 2),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        AnimatedMoneyCounter(
+          amount: amount,
+          duration: const Duration(milliseconds: 680),
           style: context.moneyStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
@@ -366,8 +379,11 @@ Future<void> showDebtDetail(BuildContext context, Debt debt) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => _DebtDetail(debt: debt),
+    backgroundColor: Colors.transparent,
+    builder: (_) => GlassSheetContainer(
+      showDragHandle: true,
+      child: _DebtDetail(debt: debt),
+    ),
   );
 }
 
@@ -676,7 +692,7 @@ class _PaymentDialogState extends ConsumerState<_PaymentDialog> {
       _walletId = wallets.first.id;
     }
 
-    return AlertDialog(
+    return GlassDialog(
       title: Text(
         context.tr(widget.fixedFullPayment ? 'Mark as fully paid' : 'Record payment'),
       ),
@@ -760,8 +776,11 @@ Future<void> showDebtForm(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => _DebtForm(initial: initial, debt: debt),
+    backgroundColor: Colors.transparent,
+    builder: (_) => GlassSheetContainer(
+      showDragHandle: true,
+      child: _DebtForm(initial: initial, debt: debt),
+    ),
   );
 }
 
@@ -924,8 +943,11 @@ Future<void> showSplitSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => const _SplitSheet(),
+    backgroundColor: Colors.transparent,
+    builder: (_) => const GlassSheetContainer(
+      showDragHandle: true,
+      child: _SplitSheet(),
+    ),
   );
 }
 

@@ -43,11 +43,13 @@ class CategoriesPage extends StatelessWidget {
           icon: const Icon(Icons.add),
           label: Text(context.tr('New category')),
         ),
-        body: const TabBarView(
-          children: [
-            _CategoryList(type: TxType.expense),
-            _CategoryList(type: TxType.income),
-          ],
+        body: const AmbientGlassCanvas(
+          child: TabBarView(
+            children: [
+              _CategoryList(type: TxType.expense),
+              _CategoryList(type: TxType.income),
+            ],
+          ),
         ),
       ),
     );
@@ -77,39 +79,43 @@ class _CategoryList extends ConsumerWidget {
           );
         }
         return ListView.separated(
-          padding: const EdgeInsets.only(bottom: 96),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 96),
           itemCount: list.length,
-          separatorBuilder: (_, _) => Divider(
-            height: 1,
-            indent: 72,
-            endIndent: 16,
-            color: colors.borderOutline.withValues(
-              alpha: colors.isDark ? 0.25 : 0.6,
-            ),
-          ),
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (context, i) {
             final c = list[i];
             final color = Color(c.colorValue);
-            return ListTile(
-              onTap: () => showCategoryForm(context, category: c),
-              leading: CategoryBadge(
-                icon: iconFor(c.icon),
-                color: color,
-                categoryKey: c.icon,
-                size: 44,
-              ),
-              title: Text(
-                context.tr(c.name),
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                  color: colors.textPrimary,
+            return StaggeredFadeSlide(
+              delay: Duration(milliseconds: i.clamp(0, 5) * 45),
+              child: AppCard(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                onTap: () => showCategoryForm(context, category: c),
+                child: Row(
+                  children: [
+                    CategoryBadge(
+                      icon: iconFor(c.icon),
+                      color: color,
+                      categoryKey: c.icon,
+                      size: 44,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        context.tr(c.name),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.edit_outlined,
+                      size: 20,
+                      color: colors.textMuted,
+                    ),
+                  ],
                 ),
-              ),
-              trailing: Icon(
-                Icons.edit_outlined,
-                size: 20,
-                color: colors.textMuted,
               ),
             );
           },
@@ -121,22 +127,14 @@ class _CategoryList extends ConsumerWidget {
 
 /// Form tambah kategori, atau ubah jika [category] diisi.
 Future<void> showCategoryForm(BuildContext context, {Category? category}) {
-  final colors = context.themeColors;
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: colors.cardSurface,
-    shape: RoundedRectangleBorder(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      side: BorderSide(
-        color: colors.isDark
-            ? AppColors.dewMint.withValues(alpha: 0.25)
-            : colors.borderOutline,
-        width: 1,
-      ),
+    backgroundColor: Colors.transparent,
+    builder: (_) => GlassSheetContainer(
+      showDragHandle: true,
+      child: CategoryForm(category: category),
     ),
-    builder: (_) => CategoryForm(category: category),
   );
 }
 
@@ -191,7 +189,7 @@ class _CategoryFormState extends ConsumerState<CategoryForm> {
   Future<void> _delete() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => GlassDialog(
         title: Text(context.tr(
           'Delete category "{name}"?',
           {'name': context.tr(widget.category!.name)},

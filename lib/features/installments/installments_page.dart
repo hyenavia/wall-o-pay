@@ -68,88 +68,104 @@ class InstallmentsPage extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(context.tr('Add installment')),
       ),
-      body: installmentsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Text(context.tr('Could not load data: {error}', {'error': e})),
-        ),
-        data: (all) {
-          final active = all.where((i) => i.paidCount < i.tenor).toList();
-          final remainingTotal = active.fold<int>(
-            0,
-            (sum, i) => sum + ((i.tenor - i.paidCount) * i.installmentAmount),
-          );
+      body: AmbientGlassCanvas(
+        child: installmentsAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(
+            child: Text(context.tr('Could not load data: {error}', {'error': e})),
+          ),
+          data: (all) {
+            final active = all.where((i) => i.paidCount < i.tenor).toList();
+            final remainingTotal = active.fold<int>(
+              0,
+              (sum, i) => sum + ((i.tenor - i.paidCount) * i.installmentAmount),
+            );
 
-          final sorted = [...all]..sort((a, b) {
-            final aDone = a.paidCount >= a.tenor ? 1 : 0;
-            final bDone = b.paidCount >= b.tenor ? 1 : 0;
-            if (aDone != bDone) return aDone.compareTo(bDone);
-            if (aDone == 1) return b.updatedAt.compareTo(a.updatedAt);
-            final aDue = installmentDueDate(a.firstDueDate, a.period, a.paidCount);
-            final bDue = installmentDueDate(b.firstDueDate, b.period, b.paidCount);
-            return aDue.compareTo(bDue);
-          });
+            final sorted = [...all]..sort((a, b) {
+              final aDone = a.paidCount >= a.tenor ? 1 : 0;
+              final bDone = b.paidCount >= b.tenor ? 1 : 0;
+              if (aDone != bDone) return aDone.compareTo(bDone);
+              if (aDone == 1) return b.updatedAt.compareTo(a.updatedAt);
+              final aDue = installmentDueDate(a.firstDueDate, a.period, a.paidCount);
+              final bDue = installmentDueDate(b.firstDueDate, b.period, b.paidCount);
+              return aDue.compareTo(bDue);
+            });
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
-            children: [
-              HeroCard(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _HeroStat(
-                        label: context.tr('Remaining balance'),
-                        value: rupiah(remainingTotal),
-                      ),
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
+              children: [
+                StaggeredFadeSlide(
+                  child: HeroCard(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _HeroStat(
+                            label: context.tr('Remaining balance'),
+                            amount: remainingTotal,
+                          ),
+                        ),
+                        Container(width: 1, height: 44, color: Colors.white24),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: _HeroStat(
+                            label: context.tr('Active installments'),
+                            value: '${active.length}',
+                          ),
+                        ),
+                      ],
                     ),
-                    Container(width: 1, height: 44, color: Colors.white24),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: _HeroStat(
-                        label: context.tr('Active installments'),
-                        value: '${active.length}',
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              if (sorted.isEmpty)
-                EmptyStateCard(
-                  icon: Icons.credit_card_outlined,
-                  title: context.tr('No installments yet'),
-                  subtitle: context.tr(
-                    'Add your mortgage, vehicle, gadget, or paylater installments to track progress and get reminders.',
-                  ),
-                  actionLabel: context.tr('Add installment'),
-                  onAction: () => showInstallmentForm(context),
-                )
-              else
-                for (final inst in sorted)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _InstallmentCard(
-                      installment: inst,
-                      todayDate: todayDate,
+                const SizedBox(height: 14),
+                if (sorted.isEmpty)
+                  StaggeredFadeSlide(
+                    delay: const Duration(milliseconds: 70),
+                    child: EmptyStateCard(
+                      icon: Icons.credit_card_outlined,
+                      title: context.tr('No installments yet'),
+                      subtitle: context.tr(
+                        'Add your mortgage, vehicle, gadget, or paylater installments to track progress and get reminders.',
+                      ),
+                      actionLabel: context.tr('Add installment'),
+                      onAction: () => showInstallmentForm(context),
                     ),
-                  ),
-            ],
-          );
-        },
+                  )
+                else
+                  for (int idx = 0; idx < sorted.length; idx++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: StaggeredFadeSlide(
+                        delay: Duration(milliseconds: 70 + idx.clamp(0, 4) * 50),
+                        child: _InstallmentCard(
+                          installment: sorted[idx],
+                          todayDate: todayDate,
+                        ),
+                      ),
+                    ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 }
 
 class _HeroStat extends StatelessWidget {
-  const _HeroStat({required this.label, required this.value});
+  const _HeroStat({required this.label, this.value, this.amount});
 
   final String label;
-  final String value;
+  final String? value;
+  final int? amount;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final valStyle = context.moneyStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w800,
+      color: Colors.white,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -158,16 +174,19 @@ class _HeroStat extends StatelessWidget {
           style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
         ),
         const SizedBox(height: 2),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: context.moneyStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
+        if (amount != null)
+          AnimatedMoneyCounter(
+            amount: amount!,
+            duration: const Duration(milliseconds: 680),
+            style: valStyle,
+          )
+        else
+          Text(
+            value ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: valStyle,
           ),
-        ),
       ],
     );
   }
@@ -350,8 +369,11 @@ Future<void> showInstallmentDetail(BuildContext context, Installment inst) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => _InstallmentDetail(installment: inst),
+    backgroundColor: Colors.transparent,
+    builder: (_) => GlassSheetContainer(
+      showDragHandle: true,
+      child: _InstallmentDetail(installment: inst),
+    ),
   );
 }
 
@@ -597,8 +619,11 @@ Future<void> showPayInstallmentSheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => _PayInstallmentSheet(installment: installment),
+    backgroundColor: Colors.transparent,
+    builder: (_) => GlassSheetContainer(
+      showDragHandle: true,
+      child: _PayInstallmentSheet(installment: installment),
+    ),
   );
 }
 
@@ -781,8 +806,11 @@ Future<void> showInstallmentForm(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => _InstallmentForm(existing: existing),
+    backgroundColor: Colors.transparent,
+    builder: (_) => GlassSheetContainer(
+      showDragHandle: true,
+      child: _InstallmentForm(existing: existing),
+    ),
   );
 }
 

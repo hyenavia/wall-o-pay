@@ -115,100 +115,113 @@ class GoalsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final colors = context.themeColors;
     final goalsAsync = ref.watch(savingsGoalsProvider);
 
     return Scaffold(
       appBar: secondaryAppBar(context, title: Text(context.tr('Goals'))),
-      body: goalsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Text(context.tr('Could not load data: {error}', {'error': e})),
-        ),
-        data: (goals) {
-          final active = goals.where((g) => g.currentAmount < g.targetAmount).toList();
-          final done = goals.where((g) => g.currentAmount >= g.targetAmount).toList();
+      body: AmbientGlassCanvas(
+        child: goalsAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(
+            child: Text(context.tr('Could not load data: {error}', {'error': e})),
+          ),
+          data: (goals) {
+            final active = goals.where((g) => g.currentAmount < g.targetAmount).toList();
+            final done = goals.where((g) => g.currentAmount >= g.targetAmount).toList();
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            children: [
-              HeroCard(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.tr('A little closer\nto your dreams'),
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              height: 1.25,
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              children: [
+                StaggeredFadeSlide(
+                  child: HeroCard(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.tr('A little closer\nto your dreams'),
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  height: 1.25,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                context.tr('Small, steady savings add up over time.'),
+                                style: theme.textTheme.bodySmall
+                                    ?.copyWith(color: Colors.white70),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.22),
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            context.tr('Small, steady savings add up over time.'),
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: Colors.white70),
+                          child: const Center(
+                            child: AppDuotoneIcon(
+                              PhosphorIconsDuotone.target,
+                              size: 32,
+                              color: Colors.white,
+                            ),
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: colors.isDark
-                            ? AppColors.sage.withValues(alpha: 0.25)
-                            : Colors.white.withValues(alpha: 0.16),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: AppDuotoneIcon(
-                          PhosphorIconsDuotone.target,
-                          size: 32,
-                          color: colors.isDark ? AppColors.dewMint : Colors.white,
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
               SectionHeader(
                 title: context.tr('Active Goals'),
                 actionLabel: context.tr('New goal'),
                 onAction: () => _addGoal(context, ref),
               ),
               if (active.isEmpty)
-                EmptyStateCard(
-                  icon: Icons.flag_outlined,
-                  title: context.tr('No active goals yet.'),
-                  subtitle: context.tr(
-                    'Create one, like an emergency fund or your next milestone.',
+                StaggeredFadeSlide(
+                  delay: const Duration(milliseconds: 70),
+                  child: EmptyStateCard(
+                    icon: Icons.flag_outlined,
+                    title: context.tr('No active goals yet.'),
+                    subtitle: context.tr(
+                      'Create one, like an emergency fund or your next milestone.',
+                    ),
+                    actionLabel: context.tr('New goal'),
+                    onAction: () => _addGoal(context, ref),
                   ),
-                  actionLabel: context.tr('New goal'),
-                  onAction: () => _addGoal(context, ref),
                 )
               else
-                for (final g in active)
+                for (int i = 0; i < active.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: _GoalCard(goal: g),
+                    child: StaggeredFadeSlide(
+                      delay: Duration(milliseconds: 70 + i.clamp(0, 4) * 55),
+                      child: _GoalCard(goal: active[i]),
+                    ),
                   ),
               if (done.isNotEmpty) ...[
                 SectionHeader(title: context.tr('Completed Goals')),
-                for (final g in done)
+                for (int i = 0; i < done.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: _CompletedGoalCard(goal: g),
+                    child: StaggeredFadeSlide(
+                      delay: Duration(milliseconds: 140 + i.clamp(0, 3) * 50),
+                      child: _CompletedGoalCard(goal: done[i]),
+                    ),
                   ),
               ],
             ],
           );
         },
+        ),
       ),
     );
   }
@@ -545,21 +558,11 @@ void _showGoalCelebrationSheet(BuildContext context, SavingsGoal goal) {
     builder: (ctx) {
       final colors = ctx.themeColors;
       return SafeArea(
-        child: Container(
+        child: GlassSheetContainer(
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-          decoration: BoxDecoration(
-            color: colors.isDark ? AppColors.midnightNavy : colors.cardSurface,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: colors.primary.withValues(alpha: 0.35)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: colors.isDark ? 0.45 : 0.16),
-                blurRadius: 28,
-                offset: const Offset(0, -6),
-              ),
-            ],
-          ),
+          borderRadius: BorderRadius.circular(24),
+          accentBorderColor: colors.primary,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -694,7 +697,7 @@ class _GoalDialogState extends State<_GoalDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return GlassDialog(
       title: Row(
         children: [
           AppDuotoneIcon(
@@ -793,7 +796,7 @@ class _GoalFundsDialogState extends ConsumerState<_GoalFundsDialog> {
         ? computeGoalPace(widget.goal, periodType)
         : null;
 
-    return AlertDialog(
+    return GlassDialog(
       title: Text(context.tr(
         widget.isDeposit ? 'Add funds to {name}' : 'Withdraw from {name}',
         {'name': widget.goal.name},

@@ -243,66 +243,18 @@ class DailyFinancialPulseCard extends StatelessWidget {
         ? (todayExpense / dailyAllowance).clamp(0.0, 1.0)
         : 0.0;
     final isExceeded = dailyAllowance > 0 && todayExpense > dailyAllowance;
+    final ringColor = isExceeded ? warningColor : statusColor;
+    final rawQuotaPct = dailyAllowance > 0
+        ? (todayExpense * 100 / dailyAllowance)
+        : 0.0;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.cardSurface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: colors.isDark
-              ? AppColors.dewMint.withValues(alpha: 0.20)
-              : colors.borderOutline,
-          width: 1.0,
-        ),
-        gradient: colors.isDark
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  statusColor.withValues(alpha: 0.10),
-                  colors.cardSurface.withValues(alpha: 0.96),
-                  colors.surfaceContainer.withValues(alpha: 0.90),
-                ],
-              )
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color.alphaBlend(
-                    statusColor.withValues(alpha: 0.06),
-                    colors.cardSurface,
-                  ),
-                  colors.cardSurface,
-                ],
-              ),
-        boxShadow: colors.isDark
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.22),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-                BoxShadow(
-                  color: statusColor.withValues(alpha: 0.12),
-                  blurRadius: 10,
-                  spreadRadius: -2,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : [
-                BoxShadow(
-                  color: const Color(0xFF1A0E33).withValues(alpha: 0.06),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(
             children: [
               Flexible(
                 child: Material(
@@ -327,9 +279,9 @@ class DailyFinancialPulseCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.18),
+                        color: statusColor.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: statusColor.withValues(alpha: 0.4)),
+                        border: Border.all(color: statusColor.withValues(alpha: 0.36)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -370,48 +322,25 @@ class DailyFinancialPulseCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.calendar_today_rounded, size: 12, color: muted),
-                  const SizedBox(width: 5),
-                  Text(
-                    daysLeft <= 0
-                        ? context.tr('Period ended')
-                        : (daysLeft == 1
-                            ? context.tr('1 day left')
-                            : context.tr('{n} days left', {'n': daysLeft})),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: muted,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      context.tr(titleKey),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.tr(messageKey),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: muted,
-                        height: 1.4,
+                    Icon(Icons.calendar_today_rounded, size: 12, color: muted),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        daysLeft <= 0
+                            ? context.tr('Period ended')
+                            : (daysLeft == 1
+                                ? context.tr('1 day left')
+                                : context.tr('{n} days left', {'n': daysLeft})),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: muted,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -424,23 +353,17 @@ class DailyFinancialPulseCard extends StatelessWidget {
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: () => _showWendyAdviceSheet(context, currentTier),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                     child: Container(
-                      width: 52,
-                      height: 52,
+                      width: 34,
+                      height: 34,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: statusColor.withValues(alpha: 0.16),
+                        color: statusColor.withValues(alpha: 0.14),
                         border: Border.all(
-                          color: statusColor.withValues(alpha: 0.45),
-                          width: 1.5,
+                          color: statusColor.withValues(alpha: 0.40),
+                          width: 1.2,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: statusColor.withValues(alpha: 0.20),
-                            blurRadius: 10,
-                          ),
-                        ],
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: Image.asset(
@@ -458,222 +381,315 @@ class DailyFinancialPulseCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Row(
+        ),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainer.withValues(
-                      alpha: colors.isDark ? 0.60 : 0.85,
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: colors.isDark
-                          ? AppColors.dewMint.withValues(alpha: 0.12)
-                          : colors.borderOutline,
-                      width: 1.0,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.tr('Safe daily quota'),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: muted,
-                          fontSize: 11,
+                flex: 5,
+                child: StaggeredFadeSlide(
+                  delay: const Duration(milliseconds: 40),
+                  child: AppCard(
+                    featured: true,
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        RadialProgressRing(
+                          progress: dailyAllowance > 0 ? quotaRatio : 0.0,
+                          color: ringColor,
+                          trackColor: colors.glassBorder,
+                          size: 88,
+                          strokeWidth: 8,
+                          centerBuilder: (val) {
+                            final pct = quotaRatio > 0
+                                ? ((val / quotaRatio) * rawQuotaPct).round()
+                                : 0;
+                            return Text(
+                              dailyAllowance > 0 ? '$pct%' : '--',
+                              style: context.moneyStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: dailyAllowance > 0 ? ringColor : muted,
+                              ),
+                            );
+                          },
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        dailyAllowance > 0 ? rupiah(dailyAllowance) : '-',
-                        style: context.moneyStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: dailyAllowance > 0 ? safeColor : muted,
+                        const SizedBox(height: 10),
+                        Text(
+                          context.tr(titleKey),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                          ),
                         ),
-                      ),
-                    ],
+                        if (dailyAllowance > 0) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            isExceeded
+                                ? context.tr('Quota exceeded')
+                                : context.tr('{pct}% of quota', {
+                                    'pct': (todayExpense * 100 / dailyAllowance).round(),
+                                  }),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: isExceeded ? warningColor : muted,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainer.withValues(
-                      alpha: colors.isDark ? 0.60 : 0.85,
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: colors.isDark
-                          ? AppColors.dewMint.withValues(alpha: 0.12)
-                          : colors.borderOutline,
-                      width: 1.0,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.tr('Spent today'),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: muted,
-                          fontSize: 11,
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: StaggeredFadeSlide(
+                        delay: const Duration(milliseconds: 110),
+                        child: AppCard(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color: safeColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      context.tr('Safe daily quota'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: muted,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              if (dailyAllowance > 0)
+                                AnimatedMoneyCounter(
+                                  amount: dailyAllowance,
+                                  duration: const Duration(milliseconds: 720),
+                                  style: context.moneyStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: safeColor,
+                                  ),
+                                )
+                              else
+                                Text(
+                                  '-',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.moneyStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: muted,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        rupiah(todayExpense),
-                        style: context.moneyStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: isExceeded ? warningColor : scheme.onSurface,
+                    ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: StaggeredFadeSlide(
+                        delay: const Duration(milliseconds: 175),
+                        child: AppCard(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color: isExceeded ? warningColor : colors.primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      context.tr('Spent today'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: muted,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              AnimatedMoneyCounter(
+                                amount: todayExpense,
+                                duration: const Duration(milliseconds: 720),
+                                style: context.moneyStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: isExceeded ? warningColor : scheme.onSurface,
+                                ),
+                              ),
+                              if (dailyAllowance > 0) ...[
+                                const SizedBox(height: 8),
+                                AppProgressBar(
+                                  value: quotaRatio,
+                                  color: isExceeded ? warningColor : colors.primary,
+                                  backgroundColor: colors.borderOutline.withValues(alpha: 0.40),
+                                  height: 4,
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          if (dailyAllowance > 0) ...[
-            const SizedBox(height: 12),
-            AppProgressBar(
-              value: quotaRatio,
-              color: isExceeded ? warningColor : colors.primary,
-              backgroundColor: scheme.surfaceContainerHighest,
-              height: 6,
-            ),
-            const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    isExceeded
-                        ? context.tr('Quota exceeded')
-                        : context.tr('{pct}% of quota', {
-                            'pct': (todayExpense * 100 / dailyAllowance).round(),
-                          }),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isExceeded ? warningColor : muted,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 11,
+        ),
+        const SizedBox(height: 10),
+        StaggeredFadeSlide(
+          delay: const Duration(milliseconds: 230),
+          child: AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.tr(messageKey),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: muted,
+                  height: 1.4,
+                ),
+              ),
+              if ((pulse?.upcomingBills ?? 0) > 0) ...[
+                const SizedBox(height: 8),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onTapUpcomingBills,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.event_repeat_rounded,
+                            size: 13,
+                            color: onTapUpcomingBills != null
+                                ? colors.accentSecondary
+                                : muted,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              context.tr('Reserves {amount} for upcoming scheduled bills', {
+                                'amount': rupiah(pulse!.upcomingBills),
+                              }),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: muted,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                          if (onTapUpcomingBills != null) ...[
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 15,
+                              color: colors.accentSecondary.withValues(alpha: 0.85),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  rupiah(dailyAllowance),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: muted,
-                    fontSize: 11,
-                  ),
-                ),
               ],
-            ),
-          ],
-          if ((pulse?.upcomingBills ?? 0) > 0) ...[
-            const SizedBox(height: 10),
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTapUpcomingBills,
-                borderRadius: BorderRadius.circular(10),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.event_repeat_rounded,
-                        size: 13,
-                        color: onTapUpcomingBills != null
-                            ? colors.accentSecondary
-                            : muted,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          context.tr('Reserves {amount} for upcoming scheduled bills', {
-                            'amount': rupiah(pulse!.upcomingBills),
-                          }),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: muted,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ),
-                      if (onTapUpcomingBills != null) ...[
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 15,
-                          color: colors.accentSecondary.withValues(alpha: 0.85),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-          if (totalBudget > 0) ...[
-            const SizedBox(height: 14),
-            Divider(color: scheme.onSurface.withValues(alpha: 0.08), height: 1),
-            const SizedBox(height: 12),
-            () {
-              final isOver = budgetSpent > totalBudget;
-              final pct = (budgetSpent * 100 / totalBudget).round();
-              final overAmount = budgetSpent - totalBudget;
-              final statusColor = isOver
-                  ? colors.expense
-                  : ((budgetSpent / totalBudget) >= 0.85 ? warningColor : colors.primary);
+              if (totalBudget > 0) ...[
+                const SizedBox(height: 10),
+                Divider(color: scheme.onSurface.withValues(alpha: 0.08), height: 1),
+                const SizedBox(height: 10),
+                () {
+                  final isOver = budgetSpent > totalBudget;
+                  final pct = (budgetSpent * 100 / totalBudget).round();
+                  final overAmount = budgetSpent - totalBudget;
+                  final budgetBarColor = isOver
+                      ? colors.expense
+                      : ((budgetSpent / totalBudget) >= 0.85 ? warningColor : colors.primary);
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Text(
-                          budgetTitle != null
-                              ? context.tr(budgetTitle!)
-                              : context.tr('Period Budget'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: scheme.onSurface,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              budgetTitle != null
+                                  ? context.tr(budgetTitle!)
+                                  : context.tr('Period Budget'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: scheme.onSurface,
+                              ),
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          Text(
+                            isOver
+                                ? context.tr('{pct}% used (Over by {amount})', {
+                                    'pct': pct,
+                                    'amount': rupiah(overAmount),
+                                  })
+                                : context.tr('{pct}% used', {'pct': pct}),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: budgetBarColor,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        isOver
-                            ? context.tr('{pct}% used (Over by {amount})', {
-                                'pct': pct,
-                                'amount': rupiah(overAmount),
-                              })
-                            : context.tr('{pct}% used', {'pct': pct}),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: statusColor,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
+                      const SizedBox(height: 4),
                       Text(
                         context.tr('{spent} of {total}', {
                           'spent': rupiah(budgetSpent),
@@ -684,47 +700,46 @@ class DailyFinancialPulseCard extends StatelessWidget {
                           fontSize: 11,
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      AppProgressBar(
+                        value: (budgetSpent / totalBudget).clamp(0.0, 1.0),
+                        color: budgetBarColor,
+                        backgroundColor: colors.borderOutline.withValues(alpha: 0.40),
+                        height: 6,
+                      ),
                     ],
-                  ),
-                  const SizedBox(height: 8),
-                  AppProgressBar(
-                    value: (budgetSpent / totalBudget).clamp(0.0, 1.0),
-                    color: isOver
-                        ? colors.expense
-                        : ((budgetSpent / totalBudget) >= 0.85 ? warningColor : colors.primary),
-                    backgroundColor: scheme.surfaceContainerHighest,
-                    height: 6,
-                  ),
-                ],
-              );
-            }(),
-          ] else if (onSetBudget != null) ...[
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    context.tr('No budget set yet.'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(color: muted, fontSize: 11),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                  ),
-                  onPressed: onSetBudget,
-                  child: Text(context.tr('Set budget'), style: const TextStyle(fontSize: 12)),
+                  );
+                }(),
+              ] else if (onSetBudget != null) ...[
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.tr('No budget set yet.'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(color: muted, fontSize: 11),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: onSetBudget,
+                      child: Text(context.tr('Set budget'), style: const TextStyle(fontSize: 12)),
+                    ),
+                  ],
                 ),
               ],
-            ),
-          ],
-        ],
-      ),
+            ],
+          ),
+        ),
+        ),
+      ],
     );
   }
 }
@@ -736,10 +751,10 @@ void _showPhaseInfoSheet(
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    backgroundColor: Colors.transparent,
+    builder: (ctx) => GlassSheetContainer(
+      child: _PhaseInfoSheet(pulse: pulse),
     ),
-    builder: (ctx) => _PhaseInfoSheet(pulse: pulse),
   );
 }
 
@@ -1159,21 +1174,11 @@ void _showWendyAdviceSheet(BuildContext context, DailyHealthTier tier) {
         final (asset, titleKey, adviceKey, adviceColor) = adviceList[selectedIndex];
 
         return SafeArea(
-          child: Container(
+          child: GlassSheetContainer(
             margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-            decoration: BoxDecoration(
-              color: colors.isDark ? AppColors.midnightNavy : colors.cardSurface,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: adviceColor.withValues(alpha: 0.35)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: colors.isDark ? 0.45 : 0.16),
-                  blurRadius: 28,
-                  offset: const Offset(0, -6),
-                ),
-              ],
-            ),
+            borderRadius: BorderRadius.circular(24),
+            accentBorderColor: adviceColor,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

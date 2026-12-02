@@ -74,12 +74,15 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _FinancialRecapSheet(
-        initialType: initialType,
-        onViewed: () {
-          if (mounted) setState(() {});
-        },
+      backgroundColor: Colors.transparent,
+      builder: (_) => GlassSheetContainer(
+        showDragHandle: true,
+        child: _FinancialRecapSheet(
+          initialType: initialType,
+          onViewed: () {
+            if (mounted) setState(() {});
+          },
+        ),
       ),
     );
     if (mounted) setState(() {});
@@ -93,9 +96,11 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) =>
-          _VitalityDetailsSheet(netWorth: netWorth, vitality: vitality),
+      backgroundColor: Colors.transparent,
+      builder: (_) => GlassSheetContainer(
+        showDragHandle: true,
+        child: _VitalityDetailsSheet(netWorth: netWorth, vitality: vitality),
+      ),
     );
   }
 
@@ -115,14 +120,17 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
+      backgroundColor: Colors.transparent,
       builder: (ctx) {
         final colors = ctx.themeColors;
         final maxH = MediaQuery.of(ctx).size.height * 0.78;
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxH),
-          child: SafeArea(
-            child: Column(
+        return GlassSheetContainer(
+          showDragHandle: true,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxH),
+            child: SafeArea(
+              top: false,
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -232,6 +240,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                   ),
               ],
             ),
+            ),
           ),
         );
       },
@@ -255,15 +264,18 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
+      backgroundColor: Colors.transparent,
       builder: (ctx) {
         final colors = ctx.themeColors;
         final accent = colors.resolveAccent(item.accentColor);
         final maxH = MediaQuery.of(ctx).size.height * 0.78;
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxH),
-          child: SafeArea(
-            child: Column(
+        return GlassSheetContainer(
+          showDragHandle: true,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxH),
+            child: SafeArea(
+              top: false,
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -373,6 +385,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                     ),
                   ),
               ],
+            ),
             ),
           ),
         );
@@ -515,357 +528,36 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                 content = [
                   if (needTotal + wantTotal > 0) ...[
                     SectionHeader(title: context.tr('Needs vs wants')),
-                    AppCard(
-                      child: _NeedsWantsCard(
-                        needTotal: needTotal,
-                        wantTotal: wantTotal,
+                    StaggeredFadeSlide(
+                      child: AppCard(
+                        child: _NeedsWantsCard(
+                          needTotal: needTotal,
+                          wantTotal: wantTotal,
+                        ),
                       ),
                     ),
                   ],
                   SectionHeader(title: context.tr('Spending by category')),
                   if (categories.isEmpty)
-                    AppCard(
-                      child: Text(context.tr('No expenses in this period.')),
+                    StaggeredFadeSlide(
+                      delay: const Duration(milliseconds: 80),
+                      child: AppCard(
+                        child: Text(context.tr('No expenses in this period.')),
+                      ),
                     )
                   else
-                    AppCard(
-                      child: Column(
-                        children: [
-                          for (int i = 0; i < categories.length; i++)
-                            _TopCategoryRow(
-                              rank: i + 1,
-                              category: categories[i],
-                              prevPeriodName: prevPeriodName,
-                              onTap: () => _openCategoryDrillDown(
-                                context: context,
-                                category: categories[i],
-                                period: period,
-                                periodTxs: currentTxs,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  if (categories.isNotEmpty) ...[
-                    SectionHeader(title: context.tr('Expense Composition')),
-                    AppCard(
-                      child: ExpensePieChart(
-                        spent: {
-                          for (final c in categories) c.categoryId: c.amount,
-                        },
-                        cats: cats,
-                        onCategoryTap: (catId) {
-                          final match = categories
-                              .where((c) => c.categoryId == catId)
-                              .firstOrNull;
-                          if (match != null) {
-                            _openCategoryDrillDown(
-                              context: context,
-                              category: match,
-                              period: period,
-                              periodTxs: currentTxs,
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ];
-                break;
-              case 2:
-                content = [
-                  SectionHeader(title: trendTitle),
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.tr('Income vs Expense Comparison'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.textMuted,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        TrendBarChart(txs: trendTxs, period: period),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _TrendTable(txs: trendTxs, period: period),
-                ];
-                break;
-              default:
-                content = [
-                  HeroCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              periodLabel,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: Colors.white70,
-                                letterSpacing: 0.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    (summary.isDeficit
-                                            ? colors.onHeroExpense
-                                            : colors.onHeroIncome)
-                                        .withValues(alpha: 0.18),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color:
-                                      (summary.isDeficit
-                                              ? colors.onHeroExpense
-                                              : colors.onHeroIncome)
-                                          .withValues(alpha: 0.4),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    summary.isDeficit
-                                        ? Icons.warning_rounded
-                                        : Icons.trending_up_rounded,
-                                    size: 14,
-                                    color: summary.isDeficit
-                                        ? colors.onHeroExpense
-                                        : colors.onHeroIncome,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    summary.isDeficit
-                                        ? context.tr('Deficit')
-                                        : context.tr('Surplus'),
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: summary.isDeficit
-                                          ? colors.onHeroExpense
-                                          : colors.onHeroIncome,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              '${summary.netBalance >= 0 ? '+' : ''}${rupiah(summary.netBalance)}',
-                              style: context.moneyStyle(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          summary.totalIncome > 0 && !summary.isDeficit
-                              ? context.tr(
-                                  '{pct}% of income left for savings',
-                                  {
-                                    'pct': summary.savingsRate.toStringAsFixed(
-                                      1,
-                                    ),
-                                  },
-                                )
-                              : (summary.isDeficit
-                                    ? context.tr(
-                                        'Spending exceeded income this period',
-                                      )
-                                    : context.tr(
-                                        'Net difference between income and expenses',
-                                      )),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.75),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Container(
-                          height: 1,
-                          color: Colors.white.withValues(alpha: 0.12),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _SummarySubBox(
-                                label: context.tr('Income'),
-                                amount: rupiah(summary.totalIncome),
-                                icon: Icons.arrow_downward_rounded,
-                                iconColor: colors.onHeroIncome,
-                                bgColor: colors.isDark
-                                    ? const Color(0xFF0F221B)
-                                          .withValues(alpha: 0.65)
-                                    : Colors.black.withValues(alpha: 0.22),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _SummarySubBox(
-                                label: context.tr('Expense'),
-                                amount: rupiah(summary.totalExpense),
-                                icon: Icons.arrow_upward_rounded,
-                                iconColor: colors.onHeroExpense,
-                                bgColor: colors.isDark
-                                    ? const Color(0xFF0F221B)
-                                          .withValues(alpha: 0.65)
-                                    : Colors.black.withValues(alpha: 0.22),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  _HarvestRecapBanner(
-                    periodLabel: _completedRecapPeriod(period.type).label(),
-                    isWeekly: isWeekly,
-                    hasUnread: _isRecapUnseen(period.type),
-                    onTap: () => _openRecapSheet(context, period.type),
-                  ),
-                  const SizedBox(height: 12),
-                  _NetWorthVitalityCard(
-                    netWorth: netWorth,
-                    vitality: vitality,
-                    onTap: () =>
-                        _openVitalitySheet(context, netWorth, vitality),
-                  ),
-                  const SizedBox(height: 12),
-                  _PeriodComparisonCard(
-                    summary: summary,
-                    prevPeriodName: prevPeriodName,
-                    isWeekly: isWeekly,
-                  ),
-                  if (summary.isLowData) ...[
-                    const SizedBox(height: 20),
-                    _LowDataCard(
-                      onAddTransaction: () => showTransactionForm(context),
-                    ),
-                  ] else ...[
-                    SectionHeader(
-                      title: isWeekly
-                          ? context.tr('Daily Expense Chart')
-                          : context.tr('Monthly Expense Chart'),
-                    ),
-                    AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                isWeekly
-                                    ? context.tr('7-day spending trend')
-                                    : context.tr(
-                                        'Weekly spending distribution',
-                                      ),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.textMuted,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                rupiah(summary.totalExpense),
-                                style: context.moneyStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: colors.expense,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          PeriodExpenseBarChart(
-                            points: chartPoints,
-                            totalExpense: summary.totalExpense,
-                          ),
-                          const SizedBox(height: 10),
-                          Divider(
-                            color: colors.borderOutline.withValues(alpha: 0.3),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                isWeekly
-                                    ? context.tr('Daily average:')
-                                    : context.tr('Weekly average:'),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.textMuted,
-                                ),
-                              ),
-                              Text(
-                                isWeekly
-                                    ? rupiah(summary.totalExpense ~/ 7)
-                                    : rupiah(
-                                        summary.totalExpense ~/
-                                            (chartPoints.isEmpty
-                                                ? 1
-                                                : chartPoints.length),
-                                      ),
-                                style: context.moneyStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: colors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (smartInsights.isNotEmpty) ...[
-                      SectionHeader(title: context.tr('Financial Insights')),
-                      for (final item in smartInsights)
-                        _SmartInsightCard(
-                          item: item,
-                          onTap: item.hasDrillDown
-                              ? () => _openSmartInsightDrillDown(
-                                  context: context,
-                                  item: item,
-                                  period: period,
-                                  periodTxs: currentTxs,
-                                )
-                              : null,
-                        ),
-                    ],
-                    SectionHeader(title: context.tr('Top Categories')),
-                    if (categories.isEmpty)
-                      AppCard(
-                        child: Text(context.tr('No expenses in this period.')),
-                      )
-                    else
-                      AppCard(
+                    StaggeredFadeSlide(
+                      delay: const Duration(milliseconds: 80),
+                      child: AppCard(
                         child: Column(
                           children: [
-                            for (int i = 0; i < categories.length && i < 3; i++)
+                            for (int i = 0; i < categories.length; i++) ...[
+                              if (i > 0)
+                                Divider(
+                                  height: 1,
+                                  indent: 54,
+                                  color: colors.borderOutline.withValues(alpha: 0.45),
+                                ),
                               _TopCategoryRow(
                                 rank: i + 1,
                                 category: categories[i],
@@ -877,7 +569,368 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                                   periodTxs: currentTxs,
                                 ),
                               ),
+                            ],
                           ],
+                        ),
+                      ),
+                    ),
+                  if (categories.isNotEmpty) ...[
+                    SectionHeader(title: context.tr('Expense Composition')),
+                    StaggeredFadeSlide(
+                      delay: const Duration(milliseconds: 150),
+                      child: AppCard(
+                        child: ExpensePieChart(
+                          spent: {
+                            for (final c in categories) c.categoryId: c.amount,
+                          },
+                          cats: cats,
+                          onCategoryTap: (catId) {
+                            final match = categories
+                                .where((c) => c.categoryId == catId)
+                                .firstOrNull;
+                            if (match != null) {
+                              _openCategoryDrillDown(
+                                context: context,
+                                category: match,
+                                period: period,
+                                periodTxs: currentTxs,
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ];
+                break;
+              case 2:
+                content = [
+                  SectionHeader(title: trendTitle),
+                  StaggeredFadeSlide(
+                    child: AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.tr('Income vs Expense Comparison'),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colors.textMuted,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          TrendBarChart(txs: trendTxs, period: period),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  StaggeredFadeSlide(
+                    delay: const Duration(milliseconds: 90),
+                    child: _TrendTable(txs: trendTxs, period: period),
+                  ),
+                ];
+                break;
+              default:
+                content = [
+                  StaggeredFadeSlide(
+                    child: HeroCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                periodLabel,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: Colors.white70,
+                                  letterSpacing: 0.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.26),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.14),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      summary.isDeficit
+                                          ? Icons.warning_rounded
+                                          : Icons.trending_up_rounded,
+                                      size: 14,
+                                      color: summary.isDeficit
+                                          ? const Color(0xFFFECDD3)
+                                          : const Color(0xFF6EE7B7),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      summary.isDeficit
+                                          ? context.tr('Deficit')
+                                          : context.tr('Surplus'),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: summary.isDeficit
+                                            ? const Color(0xFFFECDD3)
+                                            : const Color(0xFF6EE7B7),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          AnimatedMoneyCounter(
+                            amount: summary.netBalance,
+                            prefix: summary.netBalance >= 0 ? '+' : '',
+                            style: context.moneyStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.6,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            summary.totalIncome > 0 && !summary.isDeficit
+                                ? context.tr(
+                                    '{pct}% of income left for savings',
+                                    {
+                                      'pct': summary.savingsRate.toStringAsFixed(
+                                        1,
+                                      ),
+                                    },
+                                  )
+                                : (summary.isDeficit
+                                      ? context.tr(
+                                          'Spending exceeded income this period',
+                                        )
+                                      : context.tr(
+                                          'Net difference between income and expenses',
+                                        )),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.78),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Container(
+                            height: 1,
+                            color: Colors.white.withValues(alpha: 0.14),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _SummarySubBox(
+                                  label: context.tr('Income'),
+                                  amount: summary.totalIncome,
+                                  icon: Icons.arrow_downward_rounded,
+                                  iconColor: const Color(0xFF6EE7B7),
+                                  bgColor: Colors.black.withValues(alpha: 0.20),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _SummarySubBox(
+                                  label: context.tr('Expense'),
+                                  amount: summary.totalExpense,
+                                  icon: Icons.arrow_upward_rounded,
+                                  iconColor: const Color(0xFFFECDD3),
+                                  bgColor: Colors.black.withValues(alpha: 0.20),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  StaggeredFadeSlide(
+                    delay: const Duration(milliseconds: 55),
+                    child: _HarvestRecapBanner(
+                      periodLabel: _completedRecapPeriod(period.type).label(),
+                      isWeekly: isWeekly,
+                      hasUnread: _isRecapUnseen(period.type),
+                      onTap: () => _openRecapSheet(context, period.type),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  StaggeredFadeSlide(
+                    delay: const Duration(milliseconds: 105),
+                    child: _NetWorthVitalityCard(
+                      netWorth: netWorth,
+                      vitality: vitality,
+                      onTap: () =>
+                          _openVitalitySheet(context, netWorth, vitality),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  StaggeredFadeSlide(
+                    delay: const Duration(milliseconds: 155),
+                    child: _PeriodComparisonCard(
+                      summary: summary,
+                      prevPeriodName: prevPeriodName,
+                      isWeekly: isWeekly,
+                    ),
+                  ),
+                  if (summary.isLowData) ...[
+                    const SizedBox(height: 20),
+                    StaggeredFadeSlide(
+                      delay: const Duration(milliseconds: 200),
+                      child: _LowDataCard(
+                        onAddTransaction: () => showTransactionForm(context),
+                      ),
+                    ),
+                  ] else ...[
+                    SectionHeader(
+                      title: isWeekly
+                          ? context.tr('Daily Expense Chart')
+                          : context.tr('Monthly Expense Chart'),
+                    ),
+                    StaggeredFadeSlide(
+                      delay: const Duration(milliseconds: 200),
+                      child: AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  isWeekly
+                                      ? context.tr('7-day spending trend')
+                                      : context.tr(
+                                          'Weekly spending distribution',
+                                        ),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colors.textMuted,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  rupiah(summary.totalExpense),
+                                  style: context.moneyStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: colors.expense,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            PeriodExpenseBarChart(
+                              points: chartPoints,
+                              totalExpense: summary.totalExpense,
+                            ),
+                            const SizedBox(height: 10),
+                            Divider(
+                              color: colors.borderOutline.withValues(alpha: 0.3),
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  isWeekly
+                                      ? context.tr('Daily average:')
+                                      : context.tr('Weekly average:'),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colors.textMuted,
+                                  ),
+                                ),
+                                Text(
+                                  isWeekly
+                                      ? rupiah(summary.totalExpense ~/ 7)
+                                      : rupiah(
+                                          summary.totalExpense ~/
+                                              (chartPoints.isEmpty
+                                                  ? 1
+                                                  : chartPoints.length),
+                                        ),
+                                  style: context.moneyStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (smartInsights.isNotEmpty) ...[
+                      SectionHeader(title: context.tr('Financial Insights')),
+                      for (int i = 0; i < smartInsights.length; i++)
+                        StaggeredFadeSlide(
+                          delay: Duration(
+                            milliseconds: 220 + i.clamp(0, 3) * 45,
+                          ),
+                          child: _SmartInsightCard(
+                            item: smartInsights[i],
+                            onTap: smartInsights[i].hasDrillDown
+                                ? () => _openSmartInsightDrillDown(
+                                    context: context,
+                                    item: smartInsights[i],
+                                    period: period,
+                                    periodTxs: currentTxs,
+                                  )
+                                : null,
+                          ),
+                        ),
+                    ],
+                    SectionHeader(title: context.tr('Top Categories')),
+                    if (categories.isEmpty)
+                      StaggeredFadeSlide(
+                        delay: const Duration(milliseconds: 240),
+                        child: AppCard(
+                          child: Text(context.tr('No expenses in this period.')),
+                        ),
+                      )
+                    else
+                      StaggeredFadeSlide(
+                        delay: const Duration(milliseconds: 240),
+                        child: AppCard(
+                          child: Column(
+                            children: [
+                              for (int i = 0; i < categories.length && i < 3; i++) ...[
+                                if (i > 0)
+                                  Divider(
+                                    height: 1,
+                                    indent: 54,
+                                    color: colors.borderOutline.withValues(alpha: 0.45),
+                                  ),
+                                _TopCategoryRow(
+                                  rank: i + 1,
+                                  category: categories[i],
+                                  prevPeriodName: prevPeriodName,
+                                  onTap: () => _openCategoryDrillDown(
+                                    context: context,
+                                    category: categories[i],
+                                    period: period,
+                                    periodTxs: currentTxs,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ),
                   ],
@@ -885,62 +938,129 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                 break;
             }
 
+            final disableAnimations = MediaQuery.disableAnimationsOf(context);
             return ListView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
               children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<int>(
-                    showSelectedIcon: false,
-                    style: SegmentedButton.styleFrom(
-                      selectedBackgroundColor: colors.isDark
-                          ? AppColors.dewMint.withValues(alpha: 0.22)
-                          : colors.primary,
-                      selectedForegroundColor: colors.isDark
-                          ? AppColors.dewMint
-                          : colors.onPrimary,
-                      foregroundColor: colors.isDark
-                          ? AppColors.freshSage
-                          : colors.textPrimary,
-                      side: BorderSide(
-                        color: colors.isDark
-                            ? AppColors.dewMint.withValues(alpha: 0.25)
-                            : colors.inputBorder,
-                      ),
-                    ),
-                    segments: [
-                      ButtonSegment(
-                        value: 0,
-                        label: Text(
-                          context.tr('Overview'),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      ButtonSegment(
-                        value: 1,
-                        label: Text(
-                          context.tr('Categories'),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      ButtonSegment(
-                        value: 2,
-                        label: Text(
-                          context.tr('Trend'),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
+                StaggeredFadeSlide(
+                  child: _GlassTabBar(
+                    selectedIndex: _tab,
+                    labels: [
+                      context.tr('Overview'),
+                      context.tr('Categories'),
+                      context.tr('Trend'),
                     ],
-                    selected: {_tab},
-                    onSelectionChanged: (s) => setState(() => _tab = s.first),
+                    onChanged: (idx) => setState(() => _tab = idx),
                   ),
                 ),
-                const SizedBox(height: 12),
-                ...content,
+                const SizedBox(height: 14),
+                AnimatedSwitcher(
+                  duration: disableAnimations
+                      ? Duration.zero
+                      : const Duration(milliseconds: 300),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, anim) {
+                    if (disableAnimations) return child;
+                    return FadeTransition(
+                      opacity: anim,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.03),
+                          end: Offset.zero,
+                        ).animate(anim),
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: 0.96, end: 1.0).animate(anim),
+                          child: child,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Column(
+                    key: ValueKey('insights-tab-$_tab'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: content,
+                  ),
+                ),
               ],
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _GlassTabBar extends StatelessWidget {
+  const _GlassTabBar({
+    required this.selectedIndex,
+    required this.labels,
+    required this.onChanged,
+  });
+
+  final int selectedIndex;
+  final List<String> labels;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.themeColors;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colors.glassSurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.glassBorder),
+      ),
+      child: Row(
+        children: [
+          for (int i = 0; i < labels.length; i++)
+            Expanded(
+              child: TactilePressSurface(
+                pressedScale: 0.96,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged(i),
+                  child: AnimatedContainer(
+                    duration: disableAnimations
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    decoration: BoxDecoration(
+                      color: selectedIndex == i
+                          ? (colors.isDark
+                              ? colors.featuredSurface
+                              : colors.primary)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
+                      border: selectedIndex == i
+                          ? Border.all(
+                              color: colors.primary.withValues(alpha: 0.5),
+                            )
+                          : null,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      labels[i],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: selectedIndex == i
+                            ? (colors.isDark
+                                ? colors.textPrimary
+                                : colors.onPrimary)
+                            : colors.textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -956,23 +1076,20 @@ class _SummarySubBox extends StatelessWidget {
   });
 
   final String label;
-  final String amount;
+  final int amount;
   final IconData icon;
   final Color iconColor;
   final Color bgColor;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.themeColors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: colors.isDark
-              ? AppColors.dewMint.withValues(alpha: 0.18)
-              : Colors.white.withValues(alpha: 0.22),
+          color: Colors.white.withValues(alpha: 0.14),
           width: 1,
         ),
       ),
@@ -1009,10 +1126,9 @@ class _SummarySubBox extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  amount,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                AnimatedMoneyCounter(
+                  amount: amount,
+                  duration: const Duration(milliseconds: 680),
                   style: context.moneyStyle(
                     fontSize: 13,
                     color: Colors.white,
@@ -1045,26 +1161,8 @@ class _PeriodComparisonCard extends StatelessWidget {
     final colors = context.themeColors;
 
     if (summary.prevTotalExpense == 0) {
-      return Container(
+      return AppCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: colors.cardSurface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: colors.borderOutline.withValues(
-              alpha: colors.isDark ? 0.4 : 0.7,
-            ),
-          ),
-          boxShadow: colors.isDark
-              ? null
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-        ),
         child: Row(
           children: [
             AppDuotoneIcon(
@@ -1134,27 +1232,8 @@ class _PeriodComparisonCard extends StatelessWidget {
                   },
                 ));
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: colors.isDark
-            ? AppColors.cardSurface.withValues(alpha: 0.95)
-            : colors.cardSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: badgeColor.withValues(alpha: colors.isDark ? 0.35 : 0.45),
-          width: 1,
-        ),
-        boxShadow: colors.isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1214,12 +1293,12 @@ class _TopCategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final rankAccent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final rankAccent = colors.primary;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1231,15 +1310,13 @@ class _TopCategoryRow extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: rank <= 3
-                        ? (colors.isDark
-                              ? AppColors.emeraldLeaf.withValues(alpha: 0.35)
-                              : colors.primary.withValues(alpha: 0.14))
-                        : colors.cardSurface,
+                        ? rankAccent.withValues(alpha: colors.isDark ? 0.20 : 0.12)
+                        : colors.surfaceContainer,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: rank <= 3
-                          ? rankAccent.withValues(alpha: 0.3)
-                          : colors.borderOutline.withValues(alpha: 0.3),
+                          ? rankAccent.withValues(alpha: 0.32)
+                          : colors.borderOutline.withValues(alpha: 0.5),
                       width: 0.8,
                     ),
                   ),
@@ -1347,119 +1424,94 @@ class _SmartInsightCard extends StatelessWidget {
     final colors = context.themeColors;
     final accent = colors.resolveAccent(item.accentColor);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: colors.cardSurface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.borderOutline.withValues(
-            alpha: colors.isDark ? 0.45 : 0.7,
-          ),
-        ),
-        boxShadow: colors.isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: AppCard(
+        padding: const EdgeInsets.all(16),
+        onTap: onTap,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.35),
+                  width: 1,
                 ),
-              ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: accent.withValues(alpha: 0.35),
-                      width: 1,
-                    ),
-                  ),
-                  child: AppDuotoneIcon(
-                    phosphorForIcon(item.icon) ?? PhosphorIconsDuotone.chartBar,
-                    color: accent,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              child: AppDuotoneIcon(
+                phosphorForIcon(item.icon) ?? PhosphorIconsDuotone.chartBar,
+                color: accent,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              item.title,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
-                                color: colors.textPrimary,
-                              ),
-                            ),
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            color: colors.textPrimary,
                           ),
-                          if (item.badge != null)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: accent.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: accent.withValues(alpha: 0.35),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Text(
-                                item.badge!,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: accent,
-                                ),
-                              ),
-                            ),
-                          if (onTap != null) ...[
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              size: 16,
-                              color: colors.textMuted,
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        item.description,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.textMuted,
-                          height: 1.4,
                         ),
                       ),
+                      if (item.badge != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: accent.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: accent.withValues(alpha: 0.35),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            item.badge!,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: accent,
+                            ),
+                          ),
+                        ),
+                      if (onTap != null) ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: colors.textMuted,
+                        ),
+                      ],
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    item.description,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.textMuted,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -1476,26 +1528,8 @@ class _LowDataCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.themeColors;
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: colors.cardSurface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: colors.borderOutline.withValues(
-            alpha: colors.isDark ? 0.45 : 0.7,
-          ),
-        ),
-        boxShadow: colors.isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-      ),
       child: Column(
         children: [
           Image.asset(
@@ -1777,39 +1811,12 @@ class _HarvestRecapBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final badgeAccent = colors.isDark ? AppColors.dewMint : colors.primary;
-    return InkWell(
+    final badgeAccent = colors.primary;
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: colors.isDark
-                ? [
-                    AppColors.emeraldLeaf.withValues(alpha: 0.24),
-                    AppColors.cardSurface.withValues(alpha: 0.96),
-                  ]
-                : [colors.primary.withValues(alpha: 0.08), colors.cardSurface],
-          ),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: badgeAccent.withValues(alpha: hasUnread ? 0.55 : 0.26),
-          ),
-          boxShadow: colors.isDark
-              ? null
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-        ),
-        child: Row(
-          children: [
+      child: Row(
+        children: [
             Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
@@ -1885,8 +1892,7 @@ class _HarvestRecapBanner extends StatelessWidget {
             Icon(Icons.chevron_right_rounded, color: badgeAccent, size: 20),
           ],
         ),
-      ),
-    );
+      );
   }
 }
 
@@ -2166,7 +2172,7 @@ class _FinancialRecapSheetState extends ConsumerState<_FinancialRecapSheet> {
                                     Expanded(
                                       child: _SummarySubBox(
                                         label: context.tr('Income'),
-                                        amount: rupiah(recap.totalIncome),
+                                        amount: recap.totalIncome,
                                         icon: Icons.arrow_downward_rounded,
                                         iconColor: colors.onHeroIncome,
                                         bgColor: colors.isDark
@@ -2181,7 +2187,7 @@ class _FinancialRecapSheetState extends ConsumerState<_FinancialRecapSheet> {
                                     Expanded(
                                       child: _SummarySubBox(
                                         label: context.tr('Expense'),
-                                        amount: rupiah(recap.totalExpense),
+                                        amount: recap.totalExpense,
                                         icon: Icons.arrow_upward_rounded,
                                         iconColor: colors.onHeroExpense,
                                         bgColor: colors.isDark
@@ -2462,6 +2468,7 @@ class _NetWorthVitalityCard extends StatelessWidget {
     final colors = context.themeColors;
     final (tierKey, tierColor) = _vitalityTierMeta(context, vitality.tier);
     return AppCard(
+      featured: true,
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2494,8 +2501,9 @@ class _NetWorthVitalityCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      rupiah(netWorth.netWorth),
+                    AnimatedMoneyCounter(
+                      amount: netWorth.netWorth,
+                      duration: const Duration(milliseconds: 720),
                       style: context.moneyStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -2507,50 +2515,38 @@ class _NetWorthVitalityCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: tierColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: tierColor.withValues(alpha: 0.38)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppDuotoneIcon(
-                      PhosphorIconsDuotone.plant,
-                      size: 16,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SemiCircleGauge(
+                    progress: vitality.hasEnoughData
+                        ? (vitality.score / 100).clamp(0.0, 1.0)
+                        : 0.0,
+                    color: tierColor,
+                    trackColor: colors.glassBorder,
+                    width: 92,
+                    strokeWidth: 7.5,
+                    centerBuilder: (val) => Text(
+                      vitality.hasEnoughData
+                          ? '${(val * 100).round()}/100'
+                          : '--/100',
+                      style: context.moneyStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: tierColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    context.tr(tierKey),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
                       color: tierColor,
                     ),
-                    const SizedBox(width: 6),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          vitality.hasEnoughData
-                              ? '${vitality.score}/100'
-                              : '--/100',
-                          style: context.moneyStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: tierColor,
-                          ),
-                        ),
-                        Text(
-                          context.tr(tierKey),
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: tierColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -2720,25 +2716,29 @@ class _VitalityDetailsSheet extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        vitality.hasEnoughData
-                            ? '${vitality.score} / 100'
-                            : '-- / 100',
-                        style: context.moneyStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                      const SizedBox(height: 12),
+                      Center(
+                        child: SemiCircleGauge(
+                          progress: vitality.hasEnoughData
+                              ? (vitality.score / 100.0).clamp(0.0, 1.0)
+                              : 0.0,
+                          color: tierColor,
+                          trackColor: Colors.white.withValues(alpha: 0.20),
+                          width: 176,
+                          strokeWidth: 11,
+                          centerBuilder: (val) => Text(
+                            vitality.hasEnoughData
+                                ? '${(val * 100).round()} / 100'
+                                : '-- / 100',
+                            style: context.moneyStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      AppProgressBar(
-                        value: vitality.hasEnoughData
-                            ? vitality.score / 100.0
-                            : 0.0,
-                        color: tierColor,
-                        backgroundColor: Colors.white.withValues(alpha: 0.14),
-                      ),
+                      const SizedBox(height: 6),
                     ],
                   ),
                 ),

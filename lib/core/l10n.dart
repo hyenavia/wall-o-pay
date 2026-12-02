@@ -596,6 +596,7 @@ const Map<String, String> _id = {
   'This is not a Wall o\' Pay backup file.': 'Ini bukan file cadangan Wall o\' Pay.',
   'This username is already taken.': 'Username ini sudah dipakai.',
   'Today, {date}': 'Hari ini, {date}',
+  'Toggle sidebar': 'Alihkan bilah sisi',
   'Total Budget': 'Total Anggaran',
   'Transactions': 'Transaksi',
   'Transport': 'Transportasi',

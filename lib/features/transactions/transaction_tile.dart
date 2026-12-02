@@ -71,7 +71,7 @@ class TransactionTile extends StatelessWidget {
           onTap: onTap,
           onLongPress: onLongPress,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
             CategoryBadge(
@@ -89,7 +89,7 @@ class TransactionTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: colors.textPrimary,
                     ),
                   ),
@@ -113,7 +113,7 @@ class TransactionTile extends StatelessWidget {
                       : '${isIncome ? '+' : '-'}${rupiah(entry.amount)}',
                   style: context.moneyStyle(
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: isTransfer
                         ? colors.transfer
                         : (isIncome ? colors.income : colors.expense),
@@ -159,8 +159,8 @@ class TransactionGroupCard extends StatelessWidget {
     final colors = context.themeColors;
     final divider = Divider(
       height: 1,
-      indent: 70,
-      color: colors.borderOutline.withValues(alpha: colors.isDark ? 0.55 : 0.90),
+      indent: 72,
+      color: colors.borderOutline.withValues(alpha: colors.isDark ? 0.45 : 0.75),
     );
     return AppCard(
       padding: EdgeInsets.zero,

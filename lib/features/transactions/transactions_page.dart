@@ -214,26 +214,22 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
         bottom: Center(
           child: _range != null
               ? InputChip(
-                  avatar: AppDuotoneIcon(
+                  avatar: const AppDuotoneIcon(
                     PhosphorIconsDuotone.calendarDots,
                     size: 17,
-                    color: colors.isDark ? AppColors.dewMint : Colors.white,
+                    color: Colors.white,
                   ),
                   label: Text(
                     '${shortDate(_range!.start)} - ${shortDate(_range!.end)}',
-                    style: TextStyle(
-                      color: colors.isDark ? AppColors.dewMint : Colors.white,
+                    style: const TextStyle(
+                      color: Colors.white,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  deleteIconColor: (colors.isDark ? AppColors.dewMint : Colors.white)
-                      .withValues(alpha: 0.85),
-                  backgroundColor: colors.isDark
-                      ? AppColors.emeraldLeaf.withValues(alpha: 0.35)
-                      : Colors.white.withValues(alpha: 0.18),
+                  deleteIconColor: Colors.white.withValues(alpha: 0.85),
+                  backgroundColor: Colors.white.withValues(alpha: 0.16),
                   side: BorderSide(
-                    color: (colors.isDark ? AppColors.dewMint : Colors.white)
-                        .withValues(alpha: 0.40),
+                    color: Colors.white.withValues(alpha: 0.30),
                   ),
                   onDeleted: () => setState(() => _range = null),
                 )
@@ -241,28 +237,25 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                   ? Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: colors.isDark
-                            ? AppColors.emeraldLeaf.withValues(alpha: 0.28)
-                            : Colors.white.withValues(alpha: 0.18),
+                        color: Colors.white.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: (colors.isDark ? AppColors.dewMint : Colors.white)
-                              .withValues(alpha: 0.35),
+                          color: Colors.white.withValues(alpha: 0.30),
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.history_rounded,
                             size: 15,
-                            color: colors.isDark ? AppColors.dewMint : Colors.white,
+                            color: Colors.white,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             context.tr('Searching across all dates'),
-                            style: TextStyle(
-                              color: colors.isDark ? AppColors.dewMint : Colors.white,
+                            style: const TextStyle(
+                              color: Colors.white,
                               fontWeight: FontWeight.w700,
                               fontSize: 12.5,
                             ),
@@ -327,439 +320,249 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        TextField(
-                          controller: _searchController,
-                          onChanged: _onSearchChanged,
-                          decoration: appInput(
-                            context,
-                            hint: context.tr('Search transaction...'),
-                            prefixIcon: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: AppDuotoneIcon(
-                                PhosphorIconsDuotone.magnifyingGlass,
-                                size: 20,
-                                color: colors.textMuted,
-                              ),
-                            ),
-                            suffixIcon: (_query.isNotEmpty || _searchController.text.isNotEmpty)
-                                ? IconButton(
-                                    tooltip: context.tr('Clear search'),
-                                    icon: Icon(Icons.close_rounded, color: colors.textMuted, size: 18),
-                                    onPressed: () {
-                                      _searchDebounce?.cancel();
-                                      _searchController.clear();
-                                      setState(() => _query = '');
-                                    },
-                                  )
-                                : null,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
+                        StaggeredFadeSlide(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              for (final f in <(String, TxType?, PhosphorDuotoneIconData)>[
-                                (context.tr('All'), null, PhosphorIconsDuotone.funnel),
-                                (context.tr('Expense'), TxType.expense, PhosphorIconsDuotone.trendDown),
-                                (context.tr('Income'), TxType.income, PhosphorIconsDuotone.trendUp),
-                                (context.tr('Transfer'), TxType.transfer, PhosphorIconsDuotone.arrowsLeftRight),
-                              ])
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 8),
-                                  child: AppChip(
-                                    label: f.$1,
-                                    duotoneIcon: f.$3,
-                                    selected: _filter == f.$2,
-                                    onSelected: () => setState(() => _filter = f.$2),
+                              TextField(
+                                controller: _searchController,
+                                onChanged: _onSearchChanged,
+                                decoration: appInput(
+                                  context,
+                                  hint: context.tr('Search transaction...'),
+                                  prefixIcon: Padding(
+                                    padding: const EdgeInsets.all(12),
+                                    child: AppDuotoneIcon(
+                                      PhosphorIconsDuotone.magnifyingGlass,
+                                      size: 20,
+                                      color: colors.textMuted,
+                                    ),
                                   ),
+                                  suffixIcon: (_query.isNotEmpty || _searchController.text.isNotEmpty)
+                                      ? IconButton(
+                                          tooltip: context.tr('Clear search'),
+                                          icon: Icon(Icons.close_rounded, color: colors.textMuted, size: 18),
+                                          onPressed: () {
+                                            _searchDebounce?.cancel();
+                                            _searchController.clear();
+                                            setState(() => _query = '');
+                                          },
+                                        )
+                                      : null,
                                 ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              // Account filter button
-                              PopupMenuButton<String?>(
-                                tooltip: context.tr('Filter by account'),
-                                onSelected: (val) => setState(() => _selectedWalletId = val),
-                                itemBuilder: (context) => [
-                                  PopupMenuItem<String?>(
-                                    value: null,
-                                    child: Text(context.tr('All Accounts')),
-                                  ),
-                                  for (final w in wallets.values)
-                                    PopupMenuItem<String?>(
-                                      value: w.id,
-                                      child: Row(
-                                        children: [
-                                          if (w.id == _selectedWalletId)
-                                            Icon(Icons.check, size: 16, color: colors.income)
-                                          else
-                                            const SizedBox(width: 16),
-                                          const SizedBox(width: 8),
-                                          Text(context.tr(w.name)),
-                                        ],
+                              ),
+                              const SizedBox(height: 12),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    for (final f in <(String, TxType?, PhosphorDuotoneIconData)>[
+                                      (context.tr('All'), null, PhosphorIconsDuotone.funnel),
+                                      (context.tr('Expense'), TxType.expense, PhosphorIconsDuotone.trendDown),
+                                      (context.tr('Income'), TxType.income, PhosphorIconsDuotone.trendUp),
+                                      (context.tr('Transfer'), TxType.transfer, PhosphorIconsDuotone.arrowsLeftRight),
+                                    ])
+                                      Padding(
+                                        padding: const EdgeInsets.only(right: 8),
+                                        child: AppChip(
+                                          label: f.$1,
+                                          duotoneIcon: f.$3,
+                                          selected: _filter == f.$2,
+                                          onSelected: () => setState(() => _filter = f.$2),
+                                        ),
                                       ),
-                                    ),
-                                ],
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                                  decoration: BoxDecoration(
-                                    color: _selectedWalletId != null
-                                        ? colors.primary.withValues(alpha: colors.isDark ? 0.25 : 0.12)
-                                        : colors.cardSurface.withValues(
-                                            alpha: colors.isDark ? 0.85 : 1.0,
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    // Account filter button
+                                    PopupMenuButton<String?>(
+                                      tooltip: context.tr('Filter by account'),
+                                      onSelected: (val) => setState(() => _selectedWalletId = val),
+                                      itemBuilder: (context) => [
+                                        PopupMenuItem<String?>(
+                                          value: null,
+                                          child: Text(context.tr('All Accounts')),
+                                        ),
+                                        for (final w in wallets.values)
+                                          PopupMenuItem<String?>(
+                                            value: w.id,
+                                            child: Row(
+                                              children: [
+                                                if (w.id == _selectedWalletId)
+                                                  Icon(Icons.check, size: 16, color: colors.income)
+                                                else
+                                                  const SizedBox(width: 16),
+                                                const SizedBox(width: 8),
+                                                Text(context.tr(w.name)),
+                                              ],
+                                            ),
                                           ),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: _selectedWalletId != null
-                                          ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                          : (colors.isDark
-                                              ? AppColors.dewMint.withValues(alpha: 0.22)
-                                              : colors.inputBorder),
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      AppDuotoneIcon(
-                                        PhosphorIconsDuotone.wallet,
-                                        size: 15,
-                                        color: _selectedWalletId != null
-                                            ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                            : colors.accentSecondary,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        _selectedWalletId == null
+                                      ],
+                                      child: _FilterDropdownChip(
+                                        icon: PhosphorIconsDuotone.wallet,
+                                        active: _selectedWalletId != null,
+                                        label: _selectedWalletId == null
                                             ? context.tr('All Accounts')
                                             : (wallets[_selectedWalletId] != null
                                                 ? context.tr(wallets[_selectedWalletId]!.name)
                                                 : context.tr('All Accounts')),
-                                        style: TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: _selectedWalletId != null
-                                              ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                              : colors.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    // Category filter button
+                                    PopupMenuButton<String?>(
+                                      tooltip: context.tr('Filter by category'),
+                                      onSelected: (val) => setState(() => _selectedCategoryId = val),
+                                      itemBuilder: (context) => [
+                                        PopupMenuItem<String?>(
+                                          value: null,
+                                          child: Text(context.tr('All Categories')),
                                         ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        Icons.arrow_drop_down,
-                                        size: 16,
-                                        color: _selectedWalletId != null
-                                            ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                            : colors.textMuted,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              // Category filter button
-                              PopupMenuButton<String?>(
-                                tooltip: context.tr('Filter by category'),
-                                onSelected: (val) => setState(() => _selectedCategoryId = val),
-                                itemBuilder: (context) => [
-                                  PopupMenuItem<String?>(
-                                    value: null,
-                                    child: Text(context.tr('All Categories')),
-                                  ),
-                                  for (final c in cats.values)
-                                    PopupMenuItem<String?>(
-                                      value: c.id,
-                                      child: Row(
-                                        children: [
-                                          if (c.id == _selectedCategoryId)
-                                            Icon(Icons.check, size: 16, color: colors.income)
-                                          else
-                                            const SizedBox(width: 16),
-                                          const SizedBox(width: 8),
-                                          Text(context.tr(c.name)),
-                                        ],
-                                      ),
-                                    ),
-                                ],
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                                  decoration: BoxDecoration(
-                                    color: _selectedCategoryId != null
-                                        ? colors.primary.withValues(alpha: colors.isDark ? 0.25 : 0.12)
-                                        : colors.cardSurface.withValues(
-                                            alpha: colors.isDark ? 0.85 : 1.0,
+                                        for (final c in cats.values)
+                                          PopupMenuItem<String?>(
+                                            value: c.id,
+                                            child: Row(
+                                              children: [
+                                                if (c.id == _selectedCategoryId)
+                                                  Icon(Icons.check, size: 16, color: colors.income)
+                                                else
+                                                  const SizedBox(width: 16),
+                                                const SizedBox(width: 8),
+                                                Text(context.tr(c.name)),
+                                              ],
+                                            ),
                                           ),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: _selectedCategoryId != null
-                                          ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                          : (colors.isDark
-                                              ? AppColors.dewMint.withValues(alpha: 0.22)
-                                              : colors.inputBorder),
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      AppDuotoneIcon(
-                                        PhosphorIconsDuotone.tag,
-                                        size: 15,
-                                        color: _selectedCategoryId != null
-                                            ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                            : colors.accentSecondary,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        _selectedCategoryId == null
+                                      ],
+                                      child: _FilterDropdownChip(
+                                        icon: PhosphorIconsDuotone.tag,
+                                        active: _selectedCategoryId != null,
+                                        label: _selectedCategoryId == null
                                             ? context.tr('All Categories')
                                             : (cats[_selectedCategoryId] != null
                                                 ? context.tr(cats[_selectedCategoryId]!.name)
                                                 : context.tr('All Categories')),
-                                        style: TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: _selectedCategoryId != null
-                                              ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                              : colors.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    // Need / Want filter button
+                                    PopupMenuButton<NeedWant?>(
+                                      tooltip: context.tr('Filter by Need / Want'),
+                                      onSelected: (val) => setState(() => _needWant = val),
+                                      itemBuilder: (context) => [
+                                        PopupMenuItem<NeedWant?>(
+                                          value: null,
+                                          child: Text(context.tr('All Needs & Wants')),
                                         ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        Icons.arrow_drop_down,
-                                        size: 16,
-                                        color: _selectedCategoryId != null
-                                            ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                            : colors.textMuted,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              // Need / Want filter button
-                              PopupMenuButton<NeedWant?>(
-                                tooltip: context.tr('Filter by Need / Want'),
-                                onSelected: (val) => setState(() => _needWant = val),
-                                itemBuilder: (context) => [
-                                  PopupMenuItem<NeedWant?>(
-                                    value: null,
-                                    child: Text(context.tr('All Needs & Wants')),
-                                  ),
-                                  PopupMenuItem<NeedWant?>(
-                                    value: NeedWant.need,
-                                    child: Row(
-                                      children: [
-                                        if (_needWant == NeedWant.need)
-                                          Icon(Icons.check, size: 16, color: colors.income)
-                                        else
-                                          const SizedBox(width: 16),
-                                        const SizedBox(width: 8),
-                                        Text(context.tr('Needs')),
-                                      ],
-                                    ),
-                                  ),
-                                  PopupMenuItem<NeedWant?>(
-                                    value: NeedWant.want,
-                                    child: Row(
-                                      children: [
-                                        if (_needWant == NeedWant.want)
-                                          Icon(Icons.check, size: 16, color: colors.income)
-                                        else
-                                          const SizedBox(width: 16),
-                                        const SizedBox(width: 8),
-                                        Text(context.tr('Wants')),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                                  decoration: BoxDecoration(
-                                    color: _needWant != null
-                                        ? colors.primary.withValues(alpha: colors.isDark ? 0.25 : 0.12)
-                                        : colors.cardSurface.withValues(
-                                            alpha: colors.isDark ? 0.85 : 1.0,
+                                        PopupMenuItem<NeedWant?>(
+                                          value: NeedWant.need,
+                                          child: Row(
+                                            children: [
+                                              if (_needWant == NeedWant.need)
+                                                Icon(Icons.check, size: 16, color: colors.income)
+                                              else
+                                                const SizedBox(width: 16),
+                                              const SizedBox(width: 8),
+                                              Text(context.tr('Needs')),
+                                            ],
                                           ),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: _needWant != null
-                                          ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                          : (colors.isDark
-                                              ? AppColors.dewMint.withValues(alpha: 0.22)
-                                              : colors.inputBorder),
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      AppDuotoneIcon(
-                                        PhosphorIconsDuotone.chartPieSlice,
-                                        size: 15,
-                                        color: _needWant != null
-                                            ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                            : colors.accentSecondary,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        _needWant == null
+                                        ),
+                                        PopupMenuItem<NeedWant?>(
+                                          value: NeedWant.want,
+                                          child: Row(
+                                            children: [
+                                              if (_needWant == NeedWant.want)
+                                                Icon(Icons.check, size: 16, color: colors.income)
+                                              else
+                                                const SizedBox(width: 16),
+                                              const SizedBox(width: 8),
+                                              Text(context.tr('Wants')),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                      child: _FilterDropdownChip(
+                                        icon: PhosphorIconsDuotone.chartPieSlice,
+                                        active: _needWant != null,
+                                        label: _needWant == null
                                             ? context.tr('Need / Want')
                                             : context.tr(_needWant == NeedWant.need ? 'Needs' : 'Wants'),
-                                        style: TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: _needWant != null
-                                              ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                              : colors.textPrimary,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        Icons.arrow_drop_down,
-                                        size: 16,
-                                        color: _needWant != null
-                                            ? (colors.isDark ? AppColors.dewMint : colors.primary)
-                                            : colors.textMuted,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              if (_hasAnyFilter) ...[
-                                const SizedBox(width: 8),
-                                InkWell(
-                                  onTap: _clearAllFilters,
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: colors.expense.withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(
-                                        color: colors.expense.withValues(alpha: 0.38),
-                                        width: 0.9,
                                       ),
                                     ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(Icons.close_rounded, size: 14, color: colors.expense),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          context.tr('Clear filters'),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: colors.expense,
-                                            fontWeight: FontWeight.w600,
+                                    if (_hasAnyFilter) ...[
+                                      const SizedBox(width: 8),
+                                      TactilePressSurface(
+                                        pressedScale: 0.95,
+                                        child: InkWell(
+                                          onTap: _clearAllFilters,
+                                          borderRadius: BorderRadius.circular(16),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                            decoration: BoxDecoration(
+                                              color: colors.expense.withValues(alpha: 0.12),
+                                              borderRadius: BorderRadius.circular(16),
+                                              border: Border.all(
+                                                color: colors.expense.withValues(alpha: 0.38),
+                                                width: 0.9,
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(Icons.close_rounded, size: 14, color: colors.expense),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  context.tr('Clear filters'),
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: colors.expense,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
-                              ],
+                              ),
                             ],
                           ),
                         ),
                         if (_showCalendar) ...[
                           const SizedBox(height: 12),
-                          _CashflowCalendarCard(
-                            period: period,
-                            txs: txs,
-                            selectedDay: _selectedDay,
-                            onSelectDay: (day) => setState(() {
-                              if (_selectedDay != null &&
-                                  day != null &&
-                                  _selectedDay!.year == day.year &&
-                                  _selectedDay!.month == day.month &&
-                                  _selectedDay!.day == day.day) {
-                                _selectedDay = null;
-                              } else {
-                                _selectedDay = day;
-                              }
-                            }),
+                          StaggeredFadeSlide(
+                            delay: const Duration(milliseconds: 50),
+                            child: _CashflowCalendarCard(
+                              period: period,
+                              txs: txs,
+                              selectedDay: _selectedDay,
+                              onSelectDay: (day) => setState(() {
+                                if (_selectedDay != null &&
+                                    day != null &&
+                                    _selectedDay!.year == day.year &&
+                                    _selectedDay!.month == day.month &&
+                                    _selectedDay!.day == day.day) {
+                                  _selectedDay = null;
+                                } else {
+                                  _selectedDay = day;
+                                }
+                              }),
+                            ),
                           ),
                         ],
                         const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _SummaryTile(
-                                label: context.tr('Total Income'),
-                                value: rupiah(totalIncome),
-                                color: colors.income,
-                                icon: Icons.arrow_downward_rounded,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _SummaryTile(
-                                label: context.tr('Total Expense'),
-                                value: rupiah(totalExpense),
-                                color: colors.expense,
-                                icon: Icons.arrow_upward_rounded,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: colors.cardSurface.withValues(
-                              alpha: colors.isDark ? 0.72 : 1.0,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: colors.isDark
-                                  ? AppColors.dewMint.withValues(alpha: 0.14)
-                                  : colors.borderOutline,
-                              width: 1,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              AppDuotoneIcon(
-                                PhosphorIconsDuotone.receipt,
-                                size: 16,
-                                color: colors.textMuted,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                shown.length == 1
-                                    ? context.tr('1 transaction')
-                                    : context.tr('{count} transactions', {'count': shown.length}),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.textMuted,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                '${context.tr('Net flow')}: ',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.textMuted,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                '${netFlow >= 0 ? '+' : '-'}${rupiah(netFlow.abs())}',
-                                style: context.moneyStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: netFlow >= 0 ? colors.income : colors.expense,
-                                ),
-                              ),
-                            ],
-                          ),
+                        _PeriodFlowSummaryCard(
+                          totalIncome: totalIncome,
+                          totalExpense: totalExpense,
+                          netFlow: netFlow,
+                          txCount: shown.length,
                         ),
                       ],
                     ),
@@ -769,13 +572,16 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
                     sliver: SliverToBoxAdapter(
-                      child: EmptyStateCard(
-                        title: context.tr('Start recording your first transaction!'),
-                        subtitle: context.tr(
-                          'Every small transaction brings you closer to your financial goals.',
+                      child: StaggeredFadeSlide(
+                        delay: const Duration(milliseconds: 160),
+                        child: EmptyStateCard(
+                          title: context.tr('Start recording your first transaction!'),
+                          subtitle: context.tr(
+                            'Every small transaction brings you closer to your financial goals.',
+                          ),
+                          actionLabel: context.tr('Add transaction'),
+                          onAction: () => showTransactionForm(context),
                         ),
-                        actionLabel: context.tr('Add transaction'),
-                        onAction: () => showTransactionForm(context),
                       ),
                     ),
                   )
@@ -783,15 +589,18 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
                     sliver: SliverToBoxAdapter(
-                      child: EmptyStateCard(
-                        illustrationAsset: 'assets/new_asset/poses/pose_08.png',
-                        icon: Icons.search_off_rounded,
-                        title: context.tr('No matching transactions.'),
-                        subtitle: context.tr(
-                          'Try adjusting your search keywords or active filters.',
+                      child: StaggeredFadeSlide(
+                        delay: const Duration(milliseconds: 160),
+                        child: EmptyStateCard(
+                          illustrationAsset: 'assets/new_asset/poses/pose_08.png',
+                          icon: Icons.search_off_rounded,
+                          title: context.tr('No matching transactions.'),
+                          subtitle: context.tr(
+                            'Try adjusting your search keywords or active filters.',
+                          ),
+                          actionLabel: context.tr('Clear filters'),
+                          onAction: _clearAllFilters,
                         ),
-                        actionLabel: context.tr('Clear filters'),
-                        onAction: _clearAllFilters,
                       ),
                     ),
                   )
@@ -810,62 +619,61 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                             .fold<int>(0, (s, t) => s + t.amount);
                         final hasDayNet = dayIncome > 0 || dayExpense > 0;
                         final netDay = dayIncome - dayExpense;
+                        final staggerMs = 120 + index.clamp(0, 4) * 55;
 
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(top: 20, bottom: 8),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    dayHeader(entry.key),
-                                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                          fontWeight: FontWeight.w700,
-                                          color: colors.textPrimary.withValues(alpha: 0.88),
-                                        ),
-                                  ),
-                                  const Spacer(),
-                                  if (hasDayNet)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: (netDay >= 0 ? colors.income : colors.expense)
-                                            .withValues(alpha: 0.13),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
+                        return StaggeredFadeSlide(
+                          delay: Duration(milliseconds: staggerMs),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 20, bottom: 8),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      dayHeader(entry.key),
+                                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.textMuted,
+                                          ),
+                                    ),
+                                    const Spacer(),
+                                    if (hasDayNet)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        decoration: BoxDecoration(
                                           color: (netDay >= 0 ? colors.income : colors.expense)
-                                              .withValues(alpha: 0.35),
-                                          width: 0.8,
+                                              .withValues(alpha: 0.10),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          '${netDay >= 0 ? '+' : '-'}${rupiah(netDay.abs())}',
+                                          style: context.moneyStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: netDay >= 0 ? colors.income : colors.expense,
+                                          ),
                                         ),
                                       ),
-                                      child: Text(
-                                        '${netDay >= 0 ? '+' : '-'}${rupiah(netDay.abs())}',
-                                        style: context.moneyStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          color: netDay >= 0 ? colors.income : colors.expense,
-                                        ),
-                                      ),
+                                  ],
+                                ),
+                              ),
+                              TransactionGroupCard(
+                                children: [
+                                  for (final t in entry.value)
+                                    TransactionTile(
+                                      entry: t,
+                                      category: cats[t.categoryId],
+                                      wallet: t.walletId != null ? wallets[t.walletId!] : null,
+                                      toWallet: t.toWalletId != null ? wallets[t.toWalletId!] : null,
+                                      trailingNote: timeLabel(t.createdAt),
+                                      onTap: () => showTransactionForm(context, entry: t),
+                                      onLongPress: () => showDuplicateTransactionForm(context, t),
                                     ),
                                 ],
                               ),
-                            ),
-                            TransactionGroupCard(
-                              children: [
-                                for (final t in entry.value)
-                                  TransactionTile(
-                                    entry: t,
-                                    category: cats[t.categoryId],
-                                    wallet: t.walletId != null ? wallets[t.walletId!] : null,
-                                    toWallet: t.toWalletId != null ? wallets[t.toWalletId!] : null,
-                                    trailingNote: timeLabel(t.createdAt),
-                                    onTap: () => showTransactionForm(context, entry: t),
-                                    onLongPress: () => showDuplicateTransactionForm(context, t),
-                                  ),
-                              ],
-                            ),
-                          ],
+                            ],
+                          ),
                         );
                       },
                     ),
@@ -879,78 +687,226 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
   }
 }
 
-class _SummaryTile extends StatelessWidget {
-  const _SummaryTile({
-    required this.label,
-    required this.value,
-    required this.color,
+class _FilterDropdownChip extends StatelessWidget {
+  const _FilterDropdownChip({
     required this.icon,
+    required this.label,
+    required this.active,
   });
 
+  final PhosphorDuotoneIconData icon;
   final String label;
-  final String value;
-  final Color color;
-  final IconData icon;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.themeColors;
+    final fgColor = active ? colors.primary : colors.textPrimary;
+    return TactilePressSurface(
+      pressedScale: 0.95,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? colors.featuredSurface : colors.glassSurface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: active ? colors.primary : colors.glassBorder,
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppDuotoneIcon(
+              icon,
+              size: 15,
+              color: active ? colors.primary : colors.accentSecondary,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: fgColor,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              Icons.arrow_drop_down,
+              size: 16,
+              color: active ? colors.primary : colors.textMuted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PeriodFlowSummaryCard extends StatelessWidget {
+  const _PeriodFlowSummaryCard({
+    required this.totalIncome,
+    required this.totalExpense,
+    required this.netFlow,
+    required this.txCount,
+  });
+
+  final int totalIncome;
+  final int totalExpense;
+  final int netFlow;
+  final int txCount;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.themeColors;
-    return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.16),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: color.withValues(alpha: 0.35),
-                width: 1,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: StaggeredFadeSlide(
+                child: AppCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: colors.income,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              context.tr('Total Income'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colors.textMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      AnimatedMoneyCounter(
+                        amount: totalIncome,
+                        duration: const Duration(milliseconds: 700),
+                        style: context.moneyStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                          color: colors.income,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-            child: Center(
-              child: AppDuotoneIcon(
-                (icon == Icons.arrow_downward_rounded || icon == Icons.arrow_downward)
-                    ? PhosphorIconsDuotone.trendUp
-                    : PhosphorIconsDuotone.trendDown,
-                size: 20,
-                color: color,
+            const SizedBox(width: 10),
+            Expanded(
+              child: StaggeredFadeSlide(
+                delay: const Duration(milliseconds: 80),
+                child: AppCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: colors.expense,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              context.tr('Total Expense'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colors.textMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      AnimatedMoneyCounter(
+                        amount: totalExpense,
+                        duration: const Duration(milliseconds: 700),
+                        style: context.moneyStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                          color: colors.expense,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ],
+        ),
+        const SizedBox(height: 10),
+        StaggeredFadeSlide(
+          delay: const Duration(milliseconds: 150),
+          child: AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
               children: [
+                AppDuotoneIcon(
+                  PhosphorIconsDuotone.receipt,
+                  size: 15,
+                  color: colors.textMuted,
+                ),
+                const SizedBox(width: 6),
                 Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
+                  txCount == 1
+                      ? context.tr('1 transaction')
+                      : context.tr('{count} transactions', {'count': txCount}),
+                  style: TextStyle(
+                    fontSize: 12,
                     color: colors.textMuted,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const Spacer(),
                 Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  '${context.tr('Net flow')}: ',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colors.textMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  '${netFlow >= 0 ? '+' : '-'}${rupiah(netFlow.abs())}',
                   style: context.moneyStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: color,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: netFlow >= 0 ? colors.income : colors.expense,
                   ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

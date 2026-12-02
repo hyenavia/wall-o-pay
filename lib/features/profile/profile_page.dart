@@ -6,7 +6,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -81,7 +80,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Future<void> _confirmRemovePhoto() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
+      builder: (dialogCtx) => GlassDialog(
         title: Text(dialogCtx.tr('Remove photo?')),
         content: Text(
           dialogCtx.tr('Are you sure you want to remove your profile photo?'),
@@ -109,19 +108,95 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   void _showPhotoBottomSheet(BuildContext context) {
+    final hasPhoto = ref.read(profileProvider).photo != null;
+
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (sheetCtx) => _ProfileCustomizeSheet(
-        onPickCamera: () => _pickPhoto(ImageSource.camera),
-        onPickGallery: () => _pickPhoto(ImageSource.gallery),
-        onViewPhoto: _viewPhoto,
-        onRemovePhoto: _confirmRemovePhoto,
-        onApplied: (msg) {
-          if (mounted) _toast(msg);
-        },
-      ),
+      builder: (sheetCtx) {
+        final sheetTheme = Theme.of(sheetCtx);
+        final colors = sheetCtx.themeColors;
+        return GlassSheetContainer(
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 12),
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: colors.textMuted.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 16, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          sheetCtx.tr('Profile Photo'),
+                          style: sheetTheme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (hasPhoto)
+                        IconButton(
+                          icon: Icon(
+                            Icons.delete_outline_rounded,
+                            color: sheetTheme.colorScheme.error,
+                          ),
+                          tooltip: sheetCtx.tr('Remove photo'),
+                          onPressed: () {
+                            Navigator.of(sheetCtx).pop();
+                            _confirmRemovePhoto();
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _PhotoActionItem(
+                        icon: Icons.photo_camera_rounded,
+                        label: sheetCtx.tr('Camera'),
+                        onTap: () {
+                          Navigator.of(sheetCtx).pop();
+                          _pickPhoto(ImageSource.camera);
+                        },
+                      ),
+                      _PhotoActionItem(
+                        icon: Icons.photo_library_rounded,
+                        label: sheetCtx.tr('Gallery'),
+                        onTap: () {
+                          Navigator.of(sheetCtx).pop();
+                          _pickPhoto(ImageSource.gallery);
+                        },
+                      ),
+                      if (hasPhoto)
+                        _PhotoActionItem(
+                          icon: Icons.visibility_rounded,
+                          label: sheetCtx.tr('View Photo'),
+                          onTap: () {
+                            Navigator.of(sheetCtx).pop();
+                            _viewPhoto();
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -132,7 +207,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<String?>(profileProvider.select((s) => s.nickname), (prev, next) {
+    ref.listen<String?>(profileProvider.select((s) => s.nickname), (
+      prev,
+      next,
+    ) {
       final expectedPrev = prev ?? '';
       if (_nickname.text == expectedPrev && _nickname.text != (next ?? '')) {
         _nickname.text = next ?? '';
@@ -142,654 +220,182 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final colors = context.themeColors;
     final user = ref.watch(currentUserProvider);
     final username = ref.watch(usernameProvider);
+    final hasPhoto = ref.watch(profileProvider.select((s) => s.photo != null));
 
     return Scaffold(
       appBar: secondaryAppBar(context, title: Text(context.tr('Profile'))),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 20),
-            child: Column(
-              children: [
-                UserAvatar(
-                  size: 104,
-                  withGlassFrame: false,
-                  heroTag: 'profile_photo_hero',
-                  onTap: () => _showPhotoBottomSheet(context),
-                ),
-                const SizedBox(height: 36),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 44),
-                    foregroundColor: colors.textPrimary,
-                    side: BorderSide(
-                      color: colors.accentSecondary.withValues(alpha: 0.45),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 10,
-                    ),
-                  ),
-                  icon: Icon(
-                    Icons.auto_fix_high_rounded,
-                    size: 18,
-                    color: colors.accentSecondary,
-                  ),
-                  onPressed: () => _showPhotoBottomSheet(context),
-                  label: Text(context.tr('Customize Avatar & Frame')),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: _nickname,
-                  textCapitalization: TextCapitalization.words,
-                  maxLength: 30,
-                  decoration: appInput(
-                    context,
-                    label: context.tr('Nickname'),
-                    helper: context.tr(
-                      'Shown in your greeting on the Home screen.',
-                    ),
-                  ),
-                ),
-                if (username != null) ...[
-                  const SizedBox(height: 8),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      Icons.alternate_email,
-                      color: colors.textMuted,
-                    ),
-                    title: Text(
-                      username,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.tr('Username'),
-                      style: TextStyle(color: colors.textMuted),
-                    ),
-                  ),
-                ],
-                if (user?.email != null) ...[
-                  const SizedBox(height: 4),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      Icons.mail_outline,
-                      color: colors.textMuted,
-                    ),
-                    title: Text(
-                      user!.email!,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.tr('Email'),
-                      style: TextStyle(color: colors.textMuted),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 8),
-                Text(
-                  context.tr(
-                    user == null
-                        ? 'You are in Guest mode. Your profile is saved locally on this device.'
-                        : 'Your username is used to log in and cannot be changed.',
-                  ),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: colors.textMuted,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.isDark
-                        ? AppColors.glasshouseGreen
-                        : colors.primary,
-                    foregroundColor: colors.isDark
-                        ? AppColors.softIvory
-                        : colors.onPrimary,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(
-                        color: colors.isDark
-                            ? AppColors.dewMint.withValues(alpha: 0.35)
-                            : colors.primary,
-                        width: 1,
-                      ),
-                    ),
-                  ),
-                  onPressed: _save,
-                  child: Text(
-                    context.tr('Save'),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Item aksi foto bergaya bundar seperti WhatsApp.
-class _ProfileCustomizeSheet extends ConsumerStatefulWidget {
-  const _ProfileCustomizeSheet({
-    required this.onPickCamera,
-    required this.onPickGallery,
-    required this.onViewPhoto,
-    required this.onRemovePhoto,
-    required this.onApplied,
-  });
-
-  final VoidCallback onPickCamera;
-  final VoidCallback onPickGallery;
-  final VoidCallback onViewPhoto;
-  final VoidCallback onRemovePhoto;
-  final void Function(String message) onApplied;
-
-  @override
-  ConsumerState<_ProfileCustomizeSheet> createState() =>
-      _ProfileCustomizeSheetState();
-}
-
-class _ProfileCustomizeSheetState
-    extends ConsumerState<_ProfileCustomizeSheet> {
-  int _tab = 0; // 0 = Avatar, 1 = Profile Frame
-  String? _pendingChibiAsset;
-  late String? _pendingFrameId = ref.read(profileProvider).frameId;
-  bool _saving = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.themeColors;
-    final selBorder = colors.isDark ? AppColors.goldenYellow : colors.primary;
-    final profile = ref.watch(profileProvider);
-    final hasPhoto = profile.photo != null;
-    final currentFrameId = profile.frameId;
-    final frameChanged = _pendingFrameId != currentFrameId;
-    final avatarChanged = _pendingChibiAsset != null;
-    final hasPendingChanges = avatarChanged || frameChanged;
-    final maxH = MediaQuery.of(context).size.height * 0.78;
-
-    final previewFrameAsset = profileFrameAssetPath(_pendingFrameId);
-    final Widget previewAvatarCore = CircleAvatar(
-      radius: 34,
-      backgroundColor: colors.surfaceContainer,
-      child: _pendingChibiAsset != null
-          ? ClipOval(
-              child: Image.asset(
-                _pendingChibiAsset!,
-                width: 68,
-                height: 68,
-                fit: BoxFit.cover,
-              ),
-            )
-          : (profile.photoImage != null
-              ? ClipOval(
-                  child: Image(
-                    image: profile.photoImage!,
-                    width: 68,
-                    height: 68,
-                    fit: BoxFit.cover,
-                  ),
-                )
-              : const UserAvatar(size: 68)),
-    );
-
-    final Widget previewWithFrame = previewFrameAsset == null
-        ? previewAvatarCore
-        : SizedBox(
-            width: 68,
-            height: 68,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                previewAvatarCore,
-                Positioned.fill(
-                  child: ExcludeSemantics(
-                    child: IgnorePointer(
-                      child: Transform.scale(
-                        scale: profileFrameScale(_pendingFrameId),
-                        child: FractionalTranslation(
-                          translation: profileFrameOffset(_pendingFrameId),
-                          child: Image.asset(
-                            previewFrameAsset,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxH),
-        child: Container(
-          decoration: BoxDecoration(
-            color: colors.isDark ? AppColors.midnightNavy : colors.bg,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(
-              top: BorderSide(
-                color: colors.borderOutline.withValues(alpha: 0.9),
-                width: 1.2,
-              ),
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 10),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: colors.textMuted.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
-                child: Row(
+      body: AmbientGlassCanvas(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          children: [
+            StaggeredFadeSlide(
+              delay: Duration.zero,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Column(
                   children: [
-                    Expanded(
-                      child: Text(
-                        context.tr('Customize Avatar & Frame'),
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    if (hasPhoto)
-                      IconButton(
-                        icon: Icon(
-                          Icons.delete_outline_rounded,
-                          color: colors.expense,
-                        ),
-                        tooltip: context.tr('Remove photo'),
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                          widget.onRemovePhoto();
-                        },
-                      ),
-                    IconButton(
-                      icon: Icon(
-                        Icons.close_rounded,
-                        color: colors.textPrimary,
-                      ),
-                      tooltip: context.tr('Close'),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: SegmentedButton<int>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment<int>(
-                      value: 0,
-                      label: Text(context.tr('Avatar')),
-                      icon: const Icon(Icons.face_retouching_natural_rounded, size: 18),
-                    ),
-                    ButtonSegment<int>(
-                      value: 1,
-                      label: Text(context.tr('Profile Frame')),
-                      icon: const Icon(Icons.filter_frames_rounded, size: 18),
-                    ),
-                  ],
-                  selected: {_tab},
-                  onSelectionChanged: (s) => setState(() => _tab = s.first),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Expanded(
-                child: _tab == 0
-                    ? GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                        gridDelegate:
-                            const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 92,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
-                          childAspectRatio: 1.0,
-                        ),
-                        itemCount: 12,
-                        itemBuilder: (ctx, index) {
-                          if (index == 0) {
-                            return _CustomizeActionTile(
-                              icon: Icons.photo_camera_rounded,
-                              label: context.tr('Camera'),
-                              onTap: () {
-                                Navigator.of(context).pop();
-                                widget.onPickCamera();
-                              },
-                            );
-                          }
-                          if (index == 1) {
-                            return _CustomizeActionTile(
-                              icon: Icons.photo_library_rounded,
-                              label: context.tr('Gallery'),
-                              onTap: () {
-                                Navigator.of(context).pop();
-                                widget.onPickGallery();
-                              },
-                            );
-                          }
-                          final avatarNum =
-                              (index - 1).toString().padLeft(2, '0');
-                          final assetPath =
-                              'assets/new_asset/profile_avatar/avatar_$avatarNum.png';
-                          final isSelected = _pendingChibiAsset == assetPath;
-                          return Semantics(
-                            button: true,
-                            selected: isSelected,
-                            label: 'Avatar ${index - 1}',
-                            child: ExcludeSemantics(
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(16),
-                                onTap: () => setState(
-                                  () => _pendingChibiAsset = assetPath,
-                                ),
-                                child: Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? colors.primary.withValues(alpha: 0.14)
-                                        : colors.cardSurface,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? selBorder
-                                          : colors.isDark
-                                              ? AppColors.neonCyan
-                                                  .withValues(alpha: 0.30)
-                                              : colors.borderOutline,
-                                      width: isSelected ? 2.0 : 1.0,
-                                    ),
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Image.asset(
-                                      assetPath,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      )
-                    : GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                        gridDelegate:
-                            const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 120,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 0.92,
-                        ),
-                        itemCount: profileFrameIds.length + 1,
-                        itemBuilder: (ctx, i) {
-                          final isNone = i == 0;
-                          final id = isNone ? null : profileFrameIds[i - 1];
-                          final isSelected = _pendingFrameId == id;
-                          final label = isNone
-                              ? context.tr('None')
-                              : context.tr('Frame {n}', {'n': '$i'});
-                          return Semantics(
-                            button: true,
-                            selected: isSelected,
-                            label: label,
-                            child: ExcludeSemantics(
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(16),
-                                onTap: () =>
-                                    setState(() => _pendingFrameId = id),
-                                child: Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? colors.primary.withValues(alpha: 0.14)
-                                        : colors.cardSurface,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? selBorder
-                                          : colors.borderOutline,
-                                      width: isSelected ? 2.0 : 1.0,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Expanded(
-                                        child: isNone
-                                            ? Icon(
-                                                Icons.block_rounded,
-                                                size: 32,
-                                                color: isSelected
-                                                    ? selBorder
-                                                    : colors.textMuted,
-                                              )
-                                            : Image.asset(
-                                                profileFrameAssetPath(id)!,
-                                                fit: BoxFit.contain,
-                                              ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: isSelected
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          color: isSelected
-                                              ? colors.textPrimary
-                                              : colors.textMuted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-              ),
-              Container(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
-                decoration: BoxDecoration(
-                  color: colors.cardSurface,
-                  border: Border(
-                    top: BorderSide(
-                      color: colors.borderOutline.withValues(alpha: 0.8),
-                    ),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    previewWithFrame,
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
+                    Center(
+                      child: Stack(
                         children: [
-                          Text(
-                            _pendingFrameId == null
-                                ? context.tr('None')
-                                : context.tr('Frame {n}', {
-                                    'n':
-                                        '${profileFrameIds.indexOf(_pendingFrameId!) + 1}',
-                                  }),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: colors.textPrimary,
-                            ),
+                          UserAvatar(
+                            size: 112,
+                            heroTag: 'profile_photo_hero',
+                            onTap: () {
+                              if (hasPhoto) {
+                                _viewPhoto();
+                              } else {
+                                _showPhotoBottomSheet(context);
+                              }
+                            },
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            hasPendingChanges
-                                ? context.tr('Ready to apply')
-                                : context.tr('In Use'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: hasPendingChanges
-                                  ? colors.accentSecondary
-                                  : colors.textMuted,
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: Material(
+                              color: colors.primary,
+                              shape: CircleBorder(
+                                side: BorderSide(
+                                  color: colors.isDark
+                                      ? AppColors.midnightNavy
+                                      : colors.bg,
+                                  width: 2.5,
+                                ),
+                              ),
+                              elevation: 3,
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () => _showPhotoBottomSheet(context),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(9),
+                                  child: Icon(
+                                    Icons.photo_camera_outlined,
+                                    size: 20,
+                                    color: colors.onPrimary,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    if (hasPhoto && !hasPendingChanges) ...[
-                      IconButton(
-                        tooltip: context.tr('View Photo'),
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                          widget.onViewPhoto();
-                        },
-                        icon: Icon(
-                          Icons.visibility_outlined,
-                          color: colors.accentSecondary,
-                        ),
+                    const SizedBox(height: 10),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.accentSecondary,
                       ),
-                      const SizedBox(width: 4),
-                    ],
-                    FilledButton(
-                      onPressed: !hasPendingChanges || _saving
-                          ? null
-                          : () async {
-                              setState(() => _saving = true);
-                              try {
-                                final notifier =
-                                    ref.read(profileProvider.notifier);
-                                if (_pendingChibiAsset != null) {
-                                  final data =
-                                      await rootBundle.load(_pendingChibiAsset!);
-                                  await notifier
-                                      .setPhoto(data.buffer.asUint8List());
-                                }
-                                if (frameChanged) {
-                                  await notifier.setFrame(_pendingFrameId);
-                                }
-                                if (context.mounted) {
-                                  final msg = context.tr(
-                                    _pendingChibiAsset != null
-                                        ? 'Wendy avatar selected!'
-                                        : 'Profile frame updated.',
-                                  );
-                                  Navigator.of(context).pop();
-                                  widget.onApplied(msg);
-                                }
-                              } finally {
-                                if (mounted) setState(() => _saving = false);
-                              }
-                            },
-                      child: _saving
-                          ? SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: colors.onPrimary,
-                              ),
-                            )
-                          : Text(
-                              hasPendingChanges
-                                  ? context.tr('Apply')
-                                  : context.tr('In Use'),
-                            ),
+                      icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                      onPressed: () => _showPhotoBottomSheet(context),
+                      label: Text(
+                        context.tr('Change photo'),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CustomizeActionTile extends StatelessWidget {
-  const _CustomizeActionTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.themeColors;
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: colors.surfaceContainer.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: colors.borderOutline),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 24, color: colors.accentSecondary),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: colors.textPrimary,
+            ),
+            const SizedBox(height: 16),
+            StaggeredFadeSlide(
+              delay: const Duration(milliseconds: 80),
+              child: AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _nickname,
+                      textCapitalization: TextCapitalization.words,
+                      maxLength: 30,
+                      decoration: appInput(
+                        context,
+                        label: context.tr('Nickname'),
+                        helper: context.tr(
+                          'Shown in your greeting on the Home screen.',
+                        ),
+                      ),
+                    ),
+                    if (username != null) ...[
+                      const SizedBox(height: 8),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                          Icons.alternate_email,
+                          color: colors.textMuted,
+                        ),
+                        title: Text(
+                          username,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        subtitle: Text(
+                          context.tr('Username'),
+                          style: TextStyle(color: colors.textMuted),
+                        ),
+                      ),
+                    ],
+                    if (user?.email != null) ...[
+                      const SizedBox(height: 4),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                          Icons.mail_outline,
+                          color: colors.textMuted,
+                        ),
+                        title: Text(
+                          user!.email!,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        subtitle: Text(
+                          context.tr('Email'),
+                          style: TextStyle(color: colors.textMuted),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    Text(
+                      context.tr(
+                        user == null
+                            ? 'You are in Guest mode. Your profile is saved locally on this device.'
+                            : 'Your username is used to log in and cannot be changed.',
+                      ),
+                      style: TextStyle(fontSize: 12, color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 18),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: colors.isDark
+                            ? AppColors.glasshouseGreen
+                            : colors.primary,
+                        foregroundColor: colors.isDark
+                            ? AppColors.softIvory
+                            : colors.onPrimary,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: BorderSide(
+                            color: colors.isDark
+                                ? AppColors.dewMint.withValues(alpha: 0.35)
+                                : colors.primary,
+                            width: 1,
+                          ),
+                        ),
+                      ),
+                      onPressed: _save,
+                      child: Text(
+                        context.tr('Save'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -799,6 +405,7 @@ class _CustomizeActionTile extends StatelessWidget {
   }
 }
 
+/// Item aksi foto bergaya bundar seperti WhatsApp.
 class _PhotoActionItem extends StatelessWidget {
   const _PhotoActionItem({
     required this.icon,
@@ -1332,57 +939,58 @@ class ProfilePhotoViewPage extends ConsumerWidget {
   Future<void> _showPicker(BuildContext context, WidgetRef ref) async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetCtx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 12),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Theme.of(sheetCtx).colorScheme.onSurface
-                    .withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(2),
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) => GlassSheetContainer(
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: sheetCtx.themeColors.textMuted.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      sheetCtx.tr('Change photo'),
-                      style: Theme.of(sheetCtx).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.bold),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        sheetCtx.tr('Change photo'),
+                        style: Theme.of(sheetCtx).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _PhotoActionItem(
-                    icon: Icons.photo_camera_rounded,
-                    label: sheetCtx.tr('Camera'),
-                    onTap: () => Navigator.of(sheetCtx).pop(ImageSource.camera),
-                  ),
-                  _PhotoActionItem(
-                    icon: Icons.photo_library_rounded,
-                    label: sheetCtx.tr('Gallery'),
-                    onTap: () =>
-                        Navigator.of(sheetCtx).pop(ImageSource.gallery),
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _PhotoActionItem(
+                      icon: Icons.photo_camera_rounded,
+                      label: sheetCtx.tr('Camera'),
+                      onTap: () =>
+                          Navigator.of(sheetCtx).pop(ImageSource.camera),
+                    ),
+                    _PhotoActionItem(
+                      icon: Icons.photo_library_rounded,
+                      label: sheetCtx.tr('Gallery'),
+                      onTap: () =>
+                          Navigator.of(sheetCtx).pop(ImageSource.gallery),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1428,7 +1036,7 @@ class ProfilePhotoViewPage extends ConsumerWidget {
   Future<void> _confirmRemove(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
+      builder: (dialogCtx) => GlassDialog(
         title: Text(dialogCtx.tr('Remove photo?')),
         content: Text(
           dialogCtx.tr('Are you sure you want to remove your profile photo?'),
