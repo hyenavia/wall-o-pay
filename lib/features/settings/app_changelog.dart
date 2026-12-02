@@ -46,17 +46,37 @@ class ReleaseEntry {
 class AppChangelog {
   static const List<ReleaseEntry> releases = [
     ReleaseEntry(
-      version: '3.10.1',
+      version: '3.10.2',
       dateEn: 'December 2, 2026',
       dateId: '2 Desember 2026',
       isCurrent: true,
       changes: [
         ChangeItem(
-          type: ChangeType.added,
+          type: ChangeType.changed,
           textEn:
-              'Added a GPU-friendly Glassy Rise & Emerge transition (16% slide + 0.95->1.0 scale + fade, 300ms) for the Add/Edit Transaction page, releasing transition layers at rest for 60fps scrolling.',
+              'Major 60/120fps Android rendering optimization: froze AmbientGlassCanvas orbs in a static RepaintBoundary, unified AppCard/HeroCard/rail blur to a single sigma:12 GPU pass, and added cacheWidth wallpaper hints while preserving 100% True Glassy V24 aesthetics.',
           textId:
-              'Menambahkan transisi Glassy Rise & Emerge ramah GPU (slide 16% + scale 0.95->1.0 + fade, 300ms) untuk halaman Tambah/Ubah Transaksi yang melepas layer transisi saat diam agar scroll tetap 60fps.',
+              'Optimasi performa rendering 60/120fps di Android: membekukan orb AmbientGlassCanvas di dalam RepaintBoundary statis, menyeragamkan blur AppCard/HeroCard/rail ke 1 GPU pass sigma:12, serta menambah cacheWidth wallpaper tanpa mengurangi estetika True Glassy V24.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn:
+              'Eliminated scroll-start jitter and tab-switch stutter by scoping TactilePressSurface to tappable cards only, releasing Opacity/Transform layers after animation settles, removing full-screen tab replay saveLayers, and switching Add Transaction to a pure GPU slide transition.',
+          textId:
+              'Menghilangkan jeda saat mulai scroll dan patah-patah saat pindah tab/buka Tambah Transaksi dengan membatasi TactilePressSurface hanya pada kartu yang bisa diklik, melepas layer Opacity/Transform saat diam, menghapus saveLayer replay tab, dan memakai transisi slide murni.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.10.1',
+      dateEn: 'December 2, 2026',
+      dateId: '2 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn: 'Added a GPU-friendly Glassy Rise & Emerge transition (16% slide + 0.95->1.0 scale + fade, 300ms) for the Add/Edit Transaction page, releasing transition layers at rest for 60fps scrolling.',
+          textId: 'Menambahkan transisi Glassy Rise & Emerge ramah GPU (slide 16% + scale 0.95->1.0 + fade, 300ms) untuk halaman Tambah/Ubah Transaksi yang melepas layer transisi saat diam agar scroll tetap 60fps.',
         ),
         ChangeItem(
           type: ChangeType.added,

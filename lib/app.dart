@@ -181,8 +181,6 @@ class HomeShell extends ConsumerStatefulWidget {
 class _HomeShellState extends ConsumerState<HomeShell>
     with WidgetsBindingObserver {
   final Set<int> _visitedTabs = {0};
-  final Map<int, int> _tabEpochs = {0: 0, 1: 0, 2: 0, 3: 0};
-  int _lastIndex = 0;
   bool? _railExtendedOverride;
 
   static const _pages = <Widget>[
@@ -273,13 +271,6 @@ class _HomeShellState extends ConsumerState<HomeShell>
     );
     final rawIndex = ref.watch(tabIndexProvider);
     final index = (!budgetEnabled && rawIndex == 2) ? 0 : rawIndex;
-    final wasVisited = _visitedTabs.contains(index);
-    if (index != _lastIndex) {
-      if (wasVisited) {
-        _tabEpochs[index] = (_tabEpochs[index] ?? 0) + 1;
-      }
-      _lastIndex = index;
-    }
     _visitedTabs.add(index);
     final notifier = ref.read(tabIndexProvider.notifier);
 
@@ -686,16 +677,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
       index: index,
       children: [
         for (int i = 0; i < _pages.length; i++)
-          _visitedTabs.contains(i)
-              ? TabReplayScope(
-                  epoch: _tabEpochs[i] ?? 0,
-                  child: _TabFocusTransition(
-                    active: i == index,
-                    epoch: _tabEpochs[i] ?? 0,
-                    child: _pages[i],
-                  ),
-                )
-              : const SizedBox.shrink(),
+          _visitedTabs.contains(i) ? _pages[i] : const SizedBox.shrink(),
       ],
     );
 
@@ -744,8 +726,8 @@ class _HomeShellState extends ConsumerState<HomeShell>
                                 borderRadius: railBorderRadius,
                                 child: BackdropFilter.grouped(
                                   filter: ImageFilter.blur(
-                                    sigmaX: 22,
-                                    sigmaY: 22,
+                                    sigmaX: 12,
+                                    sigmaY: 12,
                                     tileMode: TileMode.clamp,
                                   ),
                                   child: CustomPaint(
@@ -1005,8 +987,8 @@ class _HomeShellState extends ConsumerState<HomeShell>
                     borderRadius: BorderRadius.circular(28),
                     child: BackdropFilter(
                       filter: ImageFilter.blur(
-                        sigmaX: 22,
-                        sigmaY: 22,
+                        sigmaX: 14,
+                        sigmaY: 14,
                         tileMode: TileMode.clamp,
                       ),
                       child: CustomPaint(
@@ -1081,77 +1063,6 @@ class _GroundedCenterDockedFabLocation extends FloatingActionButtonLocation {
       scaffoldGeometry,
     );
     return Offset(base.dx, base.dy + verticalOffset);
-  }
-}
-
-/// Transisi tab ringan bergaya Dashboard V35 (subtle scale + fade emerge)
-/// yang bekerja di dalam [IndexedStack] tanpa mereset state halaman maupun posisi gulir.
-class _TabFocusTransition extends StatefulWidget {
-  const _TabFocusTransition({
-    required this.active,
-    required this.epoch,
-    required this.child,
-  });
-
-  final bool active;
-  final int epoch;
-  final Widget child;
-
-  @override
-  State<_TabFocusTransition> createState() => _TabFocusTransitionState();
-}
-
-class _TabFocusTransitionState extends State<_TabFocusTransition>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 260),
-    value: 1.0,
-  );
-  late final Animation<double> _curve = CurvedAnimation(
-    parent: _controller,
-    curve: Curves.easeOutCubic,
-  );
-
-  @override
-  void didUpdateWidget(covariant _TabFocusTransition oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.active &&
-        (!oldWidget.active || widget.epoch != oldWidget.epoch)) {
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _controller.value = 1.0;
-      } else {
-        _controller.forward(from: 0.0);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      return widget.child;
-    }
-    return AnimatedBuilder(
-      animation: _curve,
-      child: widget.child,
-      builder: (context, child) {
-        final v = _curve.value;
-        return Opacity(
-          opacity: (0.25 + 0.75 * v).clamp(0.0, 1.0),
-          child: Transform.scale(
-            scale: 0.985 + 0.015 * v,
-            alignment: Alignment.center,
-            child: child,
-          ),
-        );
-      },
-    );
   }
 }
 

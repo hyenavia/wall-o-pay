@@ -4,6 +4,17 @@ All notable changes to the **Wall o' Pay** modern & offline-first personal finan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.10.2] - 2026-12-02
+
+### Changed
+
+- **App-Wide 60/120fps True Glassy Performance Optimization (`lib/core/widgets.dart`, `lib/app.dart`, `lib/features/transactions/transaction_form.dart`)**:
+  - Froze `AmbientGlassCanvas` wallpaper, scrim, and 3 ambient orbs inside a static `RepaintBoundary` (removing per-pixel scroll orb repaints and the 900ms entrance animation behind `BackdropGroup`) so `BackdropFilter.grouped` keeps its GPU cache intact during scrolling while preserving the exact True Glassy V24 aesthetic.
+  - Unified `AppCard`, `HeroCard`, and tablet `NavigationRail` blur kernels to `sigma: 12` so all frosted cards share a single `BackdropFilter.grouped` GPU pass, and tuned portrait `BottomAppBar` blur from `22` to `14` and AppBar wallpaper blur from `14` to `10`.
+  - Restricted `TactilePressSurface` on `AppCard` strictly to tappable cards (`onTap != null`) and removed it from static `HeroCard`, eliminating scroll-start shrink jitter and unnecessary `setState` rebuilds on touch.
+  - Eliminated permanent offscreen `saveLayer` overhead by releasing `Opacity`/`Transform` in `StaggeredFadeSlide` once settled (`>= 1.0`), removing full-screen `Opacity`/`Transform.scale` tab-switch replay (`_TabFocusTransition`), and switching `showTransactionForm` to a pure GPU-friendly bottom-to-top `FractionalTranslation` (`250ms` / `200ms`) over a `RepaintBoundary` without competing card fade wrappers.
+  - Added `cacheWidth` decoding hints to wallpaper `Image.asset` layers (`AmbientGlassCanvas`, `HeroCard`, `gradientAppBar`, `secondaryAppBar`) to reduce GPU texture memory footprint.
+
 ## [3.10.1] - 2026-12-02
 
 ### Added

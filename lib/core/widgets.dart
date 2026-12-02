@@ -56,14 +56,15 @@ PreferredSizeWidget pageAppBar(
                   opacity: colors.isDark ? 0.50 : 0.42,
                   child: ImageFiltered(
                     imageFilter: ImageFilter.blur(
-                      sigmaX: 14,
-                      sigmaY: 14,
+                      sigmaX: 10,
+                      sigmaY: 10,
                       tileMode: TileMode.clamp,
                     ),
                     child: Image.asset(
                       colors.verticalBgAsset,
                       fit: BoxFit.cover,
                       alignment: Alignment.topCenter,
+                      cacheWidth: 420,
                       gaplessPlayback: true,
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
@@ -152,14 +153,15 @@ PreferredSizeWidget secondaryAppBar(
                   opacity: colors.isDark ? 0.44 : 0.36,
                   child: ImageFiltered(
                     imageFilter: ImageFilter.blur(
-                      sigmaX: 14,
-                      sigmaY: 14,
+                      sigmaX: 10,
+                      sigmaY: 10,
                       tileMode: TileMode.clamp,
                     ),
                     child: Image.asset(
                       colors.verticalBgAsset,
                       fit: BoxFit.cover,
                       alignment: Alignment.topCenter,
+                      cacheWidth: 420,
                       gaplessPlayback: true,
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
@@ -432,8 +434,8 @@ class AppCard extends StatelessWidget {
         borderRadius: borderRadius,
         child: BackdropFilter.grouped(
           filter: ImageFilter.blur(
-            sigmaX: 16,
-            sigmaY: 16,
+            sigmaX: 12,
+            sigmaY: 12,
             tileMode: TileMode.clamp,
           ),
           child: CustomPaint(
@@ -502,10 +504,13 @@ class AppCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    InkWell(
-                      onTap: onTap,
-                      child: Padding(padding: padding, child: child),
-                    ),
+                    if (onTap != null)
+                      InkWell(
+                        onTap: onTap,
+                        child: Padding(padding: padding, child: child),
+                      )
+                    else
+                      Padding(padding: padding, child: child),
                   ],
                 ),
               ),
@@ -515,6 +520,7 @@ class AppCard extends StatelessWidget {
       ),
     );
 
+    if (onTap == null) return card;
     return TactilePressSurface(child: card);
   }
 }
@@ -537,139 +543,137 @@ class HeroCard extends StatelessWidget {
     const radius = 26.0;
     final borderRadius = BorderRadius.circular(radius);
 
-    return TactilePressSurface(
-      pressedScale: 0.985,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: borderRadius,
-          boxShadow: [
-            BoxShadow(
-              color: colors.accentHeroStart.withValues(
-                alpha: colors.isDark ? 0.30 : 0.24,
-              ),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: [
+          BoxShadow(
+            color: colors.accentHeroStart.withValues(
+              alpha: colors.isDark ? 0.30 : 0.24,
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: borderRadius,
-          child: BackdropFilter.grouped(
-            filter: ImageFilter.blur(
-              sigmaX: 20,
-              sigmaY: 20,
-              tileMode: TileMode.clamp,
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: BackdropFilter.grouped(
+          filter: ImageFilter.blur(
+            sigmaX: 12,
+            sigmaY: 12,
+            tileMode: TileMode.clamp,
+          ),
+          child: CustomPaint(
+            foregroundPainter: GlassRimBorderPainter(
+              radius: radius,
+              isDark: true,
+              featured: true,
+              strokeWidth: 1.25,
+              accentColor: Colors.white,
             ),
-            child: CustomPaint(
-              foregroundPainter: GlassRimBorderPainter(
-                radius: radius,
-                isDark: true,
-                featured: true,
-                strokeWidth: 1.25,
-                accentColor: Colors.white,
-              ),
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: borderRadius,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      colors.accentHeroStart.withValues(
-                        alpha: colors.isDark ? 0.80 : 0.84,
-                      ),
-                      colors.accentHeroEnd.withValues(
-                        alpha: colors.isDark ? 0.64 : 0.74,
-                      ),
-                    ],
-                  ),
+            child: Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: borderRadius,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    colors.accentHeroStart.withValues(
+                      alpha: colors.isDark ? 0.80 : 0.84,
+                    ),
+                    colors.accentHeroEnd.withValues(
+                      alpha: colors.isDark ? 0.64 : 0.74,
+                    ),
+                  ],
                 ),
-                child: Stack(
-                  children: [
-                    // Tekstur ilustrasi hero sesuai tema aktif di bawah lapisan kristal
-                    Positioned.fill(
-                      child: ExcludeSemantics(
-                        child: IgnorePointer(
-                          child: Opacity(
-                            opacity: colors.isDark ? 0.14 : 0.18,
-                            child: Image.asset(
-                              colors.heroBgAsset,
-                              fit: BoxFit.cover,
-                              alignment: Alignment.center,
-                              gaplessPlayback: true,
-                              errorBuilder: (_, _, _) =>
-                                  const SizedBox.shrink(),
-                            ),
+              ),
+              child: Stack(
+                children: [
+                  // Tekstur ilustrasi hero sesuai tema aktif di bawah lapisan kristal
+                  Positioned.fill(
+                    child: ExcludeSemantics(
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: colors.isDark ? 0.14 : 0.18,
+                          child: Image.asset(
+                            colors.heroBgAsset,
+                            fit: BoxFit.cover,
+                            alignment: Alignment.center,
+                            cacheWidth: 640,
+                            gaplessPlayback: true,
+                            errorBuilder: (_, _, _) =>
+                                const SizedBox.shrink(),
                           ),
                         ),
                       ),
                     ),
-                    // Pantulan kaca diagonal & sorotan akrilik di sudut kanan atas
-                    const Positioned.fill(
-                      child: ExcludeSemantics(
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                stops: [0.0, 0.40, 1.0],
-                                colors: [
-                                  Color(0x36FFFFFF),
-                                  Color(0x00FFFFFF),
-                                  Color(0x14FFFFFF),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const Positioned.fill(
-                      child: ExcludeSemantics(
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: RadialGradient(
-                                center: Alignment(0.85, -0.75),
-                                radius: 1.15,
-                                colors: [Color(0x2EFFFFFF), Color(0x00FFFFFF)],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    // Kilau spekular tipis di tepi atas kartu
-                    const Positioned(
-                      top: 0,
-                      left: 24,
-                      right: 24,
-                      height: 1.2,
+                  ),
+                  // Pantulan kaca diagonal & sorotan akrilik di sudut kanan atas
+                  const Positioned.fill(
+                    child: ExcludeSemantics(
                       child: IgnorePointer(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              stops: [0.0, 0.40, 1.0],
                               colors: [
+                                Color(0x36FFFFFF),
                                 Color(0x00FFFFFF),
-                                Color(0x88FFFFFF),
-                                Color(0x00FFFFFF),
+                                Color(0x14FFFFFF),
                               ],
                             ),
                           ),
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: padding,
-                      child: DefaultTextStyle.merge(
-                        style: const TextStyle(color: Colors.white),
-                        child: child,
+                  ),
+                  const Positioned.fill(
+                    child: ExcludeSemantics(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              center: Alignment(0.85, -0.75),
+                              radius: 1.15,
+                              colors: [Color(0x2EFFFFFF), Color(0x00FFFFFF)],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  // Kilau spekular tipis di tepi atas kartu
+                  const Positioned(
+                    top: 0,
+                    left: 24,
+                    right: 24,
+                    height: 1.2,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Color(0x00FFFFFF),
+                              Color(0x88FFFFFF),
+                              Color(0x00FFFFFF),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: padding,
+                    child: DefaultTextStyle.merge(
+                      style: const TextStyle(color: Colors.white),
+                      child: child,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1443,55 +1447,14 @@ class TabReplayScope extends InheritedWidget {
 
 /// Kanvas latar belakang Glassy Dashboard V24 dengan wallpaper tema ter-blur ringan,
 /// lapisan scrim kontras, dan tiga orb cahaya ambient dengan parallax saat daftar digulirkan.
-class AmbientGlassCanvas extends StatefulWidget {
+class AmbientGlassCanvas extends StatelessWidget {
   const AmbientGlassCanvas({super.key, required this.child});
 
   final Widget child;
 
   @override
-  State<AmbientGlassCanvas> createState() => _AmbientGlassCanvasState();
-}
-
-class _AmbientGlassCanvasState extends State<AmbientGlassCanvas>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _entrance = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
-  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0.0);
-  bool _started = false;
-  int _lastEpoch = 0;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final epoch = TabReplayScope.epochOf(context);
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    if (disableAnimations) {
-      _entrance.value = 1.0;
-      _started = true;
-      _lastEpoch = epoch;
-    } else if (!_started) {
-      _started = true;
-      _lastEpoch = epoch;
-      _entrance.forward();
-    } else if (epoch != _lastEpoch) {
-      _lastEpoch = epoch;
-      _entrance.forward(from: 0.0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _entrance.dispose();
-    _scrollProgress.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -1505,80 +1468,54 @@ class _AmbientGlassCanvasState extends State<AmbientGlassCanvas>
       child: Stack(
         fit: StackFit.expand,
         children: [
+          // Seluruh lapisan background (wallpaper + scrim + 3 orb ambient)
+          // dibekukan dalam 1 RepaintBoundary statis agar cache BackdropGroup
+          // tidak hancur saat user melakukan scroll.
           Positioned.fill(
             child: ExcludeSemantics(
               child: IgnorePointer(
                 child: RepaintBoundary(
-                  child: Image.asset(
-                    colors.verticalBgAsset,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.center,
-                    gaplessPlayback: true,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        colors.verticalBgAsset,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                        cacheWidth: 640,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: colors.isDark
+                                ? const [
+                                    Color(0x520A0418),
+                                    Color(0x6E120726),
+                                    Color(0x8A090415),
+                                  ]
+                                : const [
+                                    Color(0x5CEBE5F4),
+                                    Color(0x73EFEBF8),
+                                    Color(0x88E5DFF0),
+                                  ],
+                          ),
+                        ),
+                      ),
+                      CustomPaint(
+                        isComplex: true,
+                        painter: _AmbientOrbPainter(isDark: colors.isDark),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
-          Positioned.fill(
-            child: ExcludeSemantics(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: colors.isDark
-                          ? const [
-                              Color(0x520A0418),
-                              Color(0x6E120726),
-                              Color(0x8A090415),
-                            ]
-                          : const [
-                              Color(0x5CEBE5F4),
-                              Color(0x73EFEBF8),
-                              Color(0x88E5DFF0),
-                            ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: ExcludeSemantics(
-              child: IgnorePointer(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    isComplex: true,
-                    painter: _AmbientOrbPainter(
-                      isDark: colors.isDark,
-                      entrance: _entrance,
-                      scrollProgress: _scrollProgress,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          BackdropGroup(
-            child: NotificationListener<ScrollNotification>(
-              onNotification: (notification) {
-                if (!disableAnimations &&
-                    notification.metrics.axis == Axis.vertical) {
-                  final next = (notification.metrics.pixels / 480.0).clamp(
-                    0.0,
-                    1.0,
-                  );
-                  if ((next - _scrollProgress.value).abs() > 0.004) {
-                    _scrollProgress.value = next;
-                  }
-                }
-                return false;
-              },
-              child: widget.child,
-            ),
-          ),
+          BackdropGroup(child: child),
         ],
       ),
     );
@@ -1586,24 +1523,14 @@ class _AmbientGlassCanvasState extends State<AmbientGlassCanvas>
 }
 
 class _AmbientOrbPainter extends CustomPainter {
-  _AmbientOrbPainter({
-    required this.isDark,
-    required this.entrance,
-    required this.scrollProgress,
-  }) : super(repaint: Listenable.merge([entrance, scrollProgress]));
+  const _AmbientOrbPainter({required this.isDark});
 
   final bool isDark;
-  final Animation<double> entrance;
-  final ValueNotifier<double> scrollProgress;
 
   @override
   void paint(Canvas canvas, Size size) {
     final maxDim = math.max(size.width, size.height);
     if (maxDim <= 0) return;
-
-    final entranceShift =
-        (1.0 - Curves.easeOutCubic.transform(entrance.value)) * 26.0;
-    final scrollShift = scrollProgress.value * 26.0;
 
     void drawOrb(Offset center, double radius, Color color, double alpha) {
       final rect = Rect.fromCircle(center: center, radius: radius);
@@ -1618,28 +1545,19 @@ class _AmbientOrbPainter extends CustomPainter {
     }
 
     drawOrb(
-      Offset(
-        size.width * 0.90 - scrollShift * 0.4,
-        size.height * 0.08 - entranceShift - scrollShift * 0.8,
-      ),
+      Offset(size.width * 0.90, size.height * 0.08),
       maxDim * 0.62,
       AppColors.sunsetMagenta,
       isDark ? 0.24 : 0.11,
     );
     drawOrb(
-      Offset(
-        size.width * 0.10 + entranceShift * 0.5 + scrollShift * 0.6,
-        size.height * 0.42 + scrollShift * 0.5,
-      ),
+      Offset(size.width * 0.10, size.height * 0.42),
       maxDim * 0.55,
       AppColors.neonCyan,
       isDark ? 0.14 : 0.08,
     );
     drawOrb(
-      Offset(
-        size.width * 0.85 - scrollShift * 0.5,
-        size.height * 0.88 + entranceShift * 0.6 - scrollShift * 0.9,
-      ),
+      Offset(size.width * 0.85, size.height * 0.88),
       maxDim * 0.58,
       AppColors.neonPurple,
       isDark ? 0.18 : 0.07,
@@ -1648,9 +1566,7 @@ class _AmbientOrbPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _AmbientOrbPainter oldDelegate) =>
-      oldDelegate.isDark != isDark ||
-      oldDelegate.entrance != entrance ||
-      oldDelegate.scrollProgress != scrollProgress;
+      oldDelegate.isDark != isDark;
 }
 
 /// Efek kemunculan berurutan (staggered scale + fade + slide) satu-arah berbasis [Interval]
@@ -1742,6 +1658,9 @@ class _StaggeredFadeSlideState extends State<StaggeredFadeSlide>
       animation: _controller,
       child: widget.child,
       builder: (context, child) {
+        // Lepas Opacity & Transform begitu animasi selesai agar tidak menahan
+        // offscreen saveLayer pada kartu BackdropFilter saat diam/scroll.
+        if (_controller.value >= 1.0) return child!;
         final f = _fade.value.clamp(0.0, 1.0);
         final m = _motion.value;
         final scale = widget.beginScale + (1.0 - widget.beginScale) * m;
@@ -2035,10 +1954,7 @@ class _SemiCircleGaugePainter extends CustomPainter {
       ..shader = SweepGradient(
         startAngle: math.pi,
         endAngle: math.pi * 2,
-        colors: [
-          color.withValues(alpha: 0.72),
-          color,
-        ],
+        colors: [color.withValues(alpha: 0.72), color],
       ).createShader(rect)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth

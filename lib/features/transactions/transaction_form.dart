@@ -66,8 +66,8 @@ Future<void> showDuplicateTransactionForm(
 }
 
 /// Buka halaman penuh tambah transaksi, atau ubah jika [entry] diisi.
-/// Memakai transisi Glassy Rise & Emerge (slide naik 16% + scale 0.95 -> 1.0 + fade)
-/// yang ramah GPU di Android dan langsung melepas layer transisi saat halaman diam.
+/// Memakai transisi slide murni berbasis [RepaintBoundary] tanpa offscreen
+/// [Opacity]/[Transform.scale] agar mulus 60/120fps di perangkat Android.
 Future<void> showTransactionForm(
   BuildContext context, {
   TransactionEntry? entry,
@@ -86,22 +86,24 @@ Future<void> showTransactionForm(
     PageRouteBuilder<_TxFormAction>(
       transitionDuration: disableAnimations
           ? Duration.zero
-          : const Duration(milliseconds: 300),
+          : const Duration(milliseconds: 250),
       reverseTransitionDuration: disableAnimations
           ? Duration.zero
-          : const Duration(milliseconds: 220),
-      pageBuilder: (_, _, _) => TransactionForm(
-        asFullPage: true,
-        entry: entry,
-        initialType: initialType,
-        initialAmount: initialAmount,
-        initialCategoryId: initialCategoryId,
-        initialNote: initialNote,
-        initialReceiptPath: initialReceiptPath,
-        initialWalletId: initialWalletId,
-        initialToWalletId: initialToWalletId,
-        initialNeedWant: initialNeedWant,
-        initialDate: initialDate,
+          : const Duration(milliseconds: 200),
+      pageBuilder: (_, _, _) => RepaintBoundary(
+        child: TransactionForm(
+          asFullPage: true,
+          entry: entry,
+          initialType: initialType,
+          initialAmount: initialAmount,
+          initialCategoryId: initialCategoryId,
+          initialNote: initialNote,
+          initialReceiptPath: initialReceiptPath,
+          initialWalletId: initialWalletId,
+          initialToWalletId: initialToWalletId,
+          initialNeedWant: initialNeedWant,
+          initialDate: initialDate,
+        ),
       ),
       transitionsBuilder: (_, animation, _, child) {
         if (disableAnimations) return child;
@@ -110,24 +112,13 @@ Future<void> showTransactionForm(
           child: child,
           builder: (_, routeChild) {
             final value = animation.value;
-            // Lepas Opacity & Transform saat transisi selesai agar scroll tetap 60fps.
             if (value >= 1.0) return routeChild!;
             final isReverse = animation.status == AnimationStatus.reverse;
             final t = (isReverse ? Curves.easeInCubic : Curves.easeOutCubic)
                 .transform(value);
-            final opacity = Curves.easeOut.transform(
-              (value / 0.7).clamp(0.0, 1.0),
-            );
-            return Opacity(
-              opacity: opacity,
-              child: FractionalTranslation(
-                translation: Offset(0, 0.16 * (1.0 - t)),
-                child: Transform.scale(
-                  scale: 0.95 + (0.05 * t),
-                  alignment: Alignment.bottomCenter,
-                  child: routeChild,
-                ),
-              ),
+            return FractionalTranslation(
+              translation: Offset(0, 1.0 - t),
+              child: routeChild,
             );
           },
         );
@@ -911,872 +902,843 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
         ],
 
         // Card 1: Transaction Type + Amount + Slim Quick Chips
-        StaggeredFadeSlide(
-          delay: const Duration(milliseconds: 40),
-          duration: const Duration(milliseconds: 300),
-          offsetY: 12,
-          beginScale: 0.97,
-          child: AppCard(
-            featured: true,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _TxTypePillBar(
-                  selected: _type,
-                  showTransfer: showTransferSegment,
-                  onChanged: (next) => setState(() {
-                    _type = next;
-                    _categoryId = null;
-                    _error = null;
-                  }),
+        AppCard(
+          featured: true,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _TxTypePillBar(
+                selected: _type,
+                showTransfer: showTransferSegment,
+                onChanged: (next) => setState(() {
+                  _type = next;
+                  _categoryId = null;
+                  _error = null;
+                }),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _amount,
+                keyboardType: TextInputType.number,
+                inputFormatters: amountFormatters(),
+                style: context.moneyStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  color: accentColor,
                 ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _amount,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: amountFormatters(),
-                  style: context.moneyStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    color: accentColor,
-                  ),
-                  decoration: appInput(
-                    context,
-                    label: context.tr('Amount'),
-                    prefixText: currencyInputPrefix,
-                    suffixIcon: IconButton(
-                      icon: AppDuotoneIcon(
-                        PhosphorIconsDuotone.calculator,
-                        size: 22,
-                        color: colors.accentSecondary,
-                      ),
-                      tooltip: context.tr('Calculator'),
-                      onPressed: _openCalculator,
+                decoration: appInput(
+                  context,
+                  label: context.tr('Amount'),
+                  prefixText: currencyInputPrefix,
+                  suffixIcon: IconButton(
+                    icon: AppDuotoneIcon(
+                      PhosphorIconsDuotone.calculator,
+                      size: 22,
+                      color: colors.accentSecondary,
                     ),
+                    tooltip: context.tr('Calculator'),
+                    onPressed: _openCalculator,
                   ),
                 ),
-                const SizedBox(height: 10),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
+              ),
+              const SizedBox(height: 10),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _QuickAmountChip(
+                      label: '+000',
+                      onTap: () {
+                        final cur = parseAmount(_amount.text);
+                        if (cur == 0) {
+                          _amount.text = formatThousands(1000);
+                        } else if (cur <= 999999999) {
+                          _amount.text = formatThousands(cur * 1000);
+                        }
+                        setState(() => _error = null);
+                      },
+                    ),
+                    for (final chip in currencyQuickChips()) ...[
+                      const SizedBox(width: 6),
                       _QuickAmountChip(
-                        label: '+000',
+                        label: chip.label,
                         onTap: () {
                           final cur = parseAmount(_amount.text);
-                          if (cur == 0) {
-                            _amount.text = formatThousands(1000);
-                          } else if (cur <= 999999999) {
-                            _amount.text = formatThousands(cur * 1000);
-                          }
+                          _amount.text = formatThousands(cur + chip.amount);
                           setState(() => _error = null);
                         },
                       ),
-                      for (final chip in currencyQuickChips()) ...[
-                        const SizedBox(width: 6),
-                        _QuickAmountChip(
-                          label: chip.label,
-                          onTap: () {
-                            final cur = parseAmount(_amount.text);
-                            _amount.text = formatThousands(cur + chip.amount);
-                            setState(() => _error = null);
-                          },
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
 
         // Card 2: Category & Wallet (Clean Horizontal Rows — Zero Clutter)
-        StaggeredFadeSlide(
-          delay: const Duration(milliseconds: 95),
-          duration: const Duration(milliseconds: 300),
-          offsetY: 12,
-          beginScale: 0.97,
-          child: AppCard(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_type == TxType.transfer) ...[
-                  Text(
-                    context.tr('From Wallet / Account'),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.textMuted,
-                      fontWeight: FontWeight.w700,
-                    ),
+        AppCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_type == TxType.transfer) ...[
+                Text(
+                  context.tr('From Wallet / Account'),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.textMuted,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: 8),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < wallets.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 8),
-                          AppChip(
-                            icon: iconFor(wallets[i].icon),
-                            categoryKey: wallets[i].icon,
-                            label: context.tr(wallets[i].name),
-                            subtitle: hideBalance
-                                ? null
-                                : compactRupiah(
-                                    walletBalances[wallets[i].id] ?? 0,
-                                  ),
-                            selected: resolvedTransfer.fromId == wallets[i].id,
-                            onSelected: () => setState(() {
-                              _walletId = wallets[i].id;
-                              _error = null;
-                            }),
-                          ),
-                        ],
+                ),
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < wallets.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        AppChip(
+                          icon: iconFor(wallets[i].icon),
+                          categoryKey: wallets[i].icon,
+                          label: context.tr(wallets[i].name),
+                          subtitle: hideBalance
+                              ? null
+                              : compactRupiah(
+                                  walletBalances[wallets[i].id] ?? 0,
+                                ),
+                          selected: resolvedTransfer.fromId == wallets[i].id,
+                          onSelected: () => setState(() {
+                            _walletId = wallets[i].id;
+                            _error = null;
+                          }),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  Divider(
-                    height: 1,
-                    color: colors.glassBorder.withValues(alpha: 0.45),
+                ),
+                const SizedBox(height: 12),
+                Divider(
+                  height: 1,
+                  color: colors.glassBorder.withValues(alpha: 0.45),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  context.tr('To Wallet / Account'),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.textMuted,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    context.tr('To Wallet / Account'),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.textMuted,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < wallets.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 8),
-                          AppChip(
-                            icon: iconFor(wallets[i].icon),
-                            categoryKey: wallets[i].icon,
-                            label: context.tr(wallets[i].name),
-                            subtitle: hideBalance
-                                ? null
-                                : compactRupiah(
-                                    walletBalances[wallets[i].id] ?? 0,
-                                  ),
-                            selected: resolvedTransfer.toId == wallets[i].id,
-                            onSelected: () => setState(() {
-                              _toWalletId = wallets[i].id;
-                              _error = null;
-                            }),
-                          ),
-                        ],
+                ),
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < wallets.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        AppChip(
+                          icon: iconFor(wallets[i].icon),
+                          categoryKey: wallets[i].icon,
+                          label: context.tr(wallets[i].name),
+                          subtitle: hideBalance
+                              ? null
+                              : compactRupiah(
+                                  walletBalances[wallets[i].id] ?? 0,
+                                ),
+                          selected: resolvedTransfer.toId == wallets[i].id,
+                          onSelected: () => setState(() {
+                            _toWalletId = wallets[i].id;
+                            _error = null;
+                          }),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                  if (!isEdit) ...[
-                    const SizedBox(height: 10),
-                    if (!_showAdminFee && parseAmount(_fee.text) == 0)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
+                ),
+                if (!isEdit) ...[
+                  const SizedBox(height: 10),
+                  if (!_showAdminFee && parseAmount(_fee.text) == 0)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                        ),
+                        onPressed: () => setState(() => _showAdminFee = true),
+                        icon: Icon(
+                          Icons.add_circle_outline,
+                          size: 16,
+                          color: colors.accentSecondary,
+                        ),
+                        label: Text(
+                          context.tr('+ Add admin fee'),
+                          style: TextStyle(
+                            color: colors.accentSecondary,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    )
+                  else ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          context.tr('Admin Fee (Optional)'),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colors.textMuted,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        TextButton(
                           style: TextButton.styleFrom(
                             visualDensity: VisualDensity.compact,
                             padding: EdgeInsets.zero,
                           ),
-                          onPressed: () => setState(() => _showAdminFee = true),
-                          icon: Icon(
-                            Icons.add_circle_outline,
-                            size: 16,
-                            color: colors.accentSecondary,
-                          ),
-                          label: Text(
-                            context.tr('+ Add admin fee'),
-                            style: TextStyle(
-                              color: colors.accentSecondary,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          onPressed: () => setState(() {
+                            _fee.clear();
+                            _showAdminFee = false;
+                          }),
+                          child: Text(
+                            parseAmount(_fee.text) > 0
+                                ? context.tr('Free / {zero}', {
+                                    'zero': rupiah(0),
+                                  })
+                                : context.tr('Hide admin fee'),
+                            style: const TextStyle(fontSize: 12),
                           ),
                         ),
-                      )
-                    else ...[
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: _fee,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: amountFormatters(),
+                      onChanged: (_) => setState(() {}),
+                      decoration: appInput(
+                        context,
+                        prefixText: currencyInputPrefix,
+                        hint: '0',
+                        helper: context.tr(
+                          'Deducted from source wallet as an admin fee expense',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
                         children: [
-                          Text(
-                            context.tr('Admin Fee (Optional)'),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: colors.textMuted,
-                              fontWeight: FontWeight.w700,
+                          for (final opt in [
+                            (
+                              amount: 0,
+                              label: context.tr('Free ({zero})', {
+                                'zero': rupiah(0),
+                              }),
                             ),
-                          ),
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              padding: EdgeInsets.zero,
-                            ),
-                            onPressed: () => setState(() {
-                              _fee.clear();
-                              _showAdminFee = false;
-                            }),
-                            child: Text(
-                              parseAmount(_fee.text) > 0
-                                  ? context.tr('Free / {zero}', {
-                                      'zero': rupiah(0),
-                                    })
-                                  : context.tr('Hide admin fee'),
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _fee,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: amountFormatters(),
-                        onChanged: (_) => setState(() {}),
-                        decoration: appInput(
-                          context,
-                          prefixText: currencyInputPrefix,
-                          hint: '0',
-                          helper: context.tr(
-                            'Deducted from source wallet as an admin fee expense',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            for (final opt in [
-                              (
-                                amount: 0,
-                                label: context.tr('Free ({zero})', {
-                                  'zero': rupiah(0),
+                            for (final fee in AppCurrency.current.adminFees)
+                              (amount: fee, label: rupiah(fee)),
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: _QuickAmountChip(
+                                label: opt.label,
+                                onTap: () => setState(() {
+                                  if (opt.amount == 0) {
+                                    _fee.clear();
+                                  } else {
+                                    _fee.text = formatThousands(opt.amount);
+                                  }
                                 }),
                               ),
-                              for (final fee in AppCurrency.current.adminFees)
-                                (amount: fee, label: rupiah(fee)),
-                            ])
-                              Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: _QuickAmountChip(
-                                  label: opt.label,
-                                  onTap: () => setState(() {
-                                    if (opt.amount == 0) {
-                                      _fee.clear();
-                                    } else {
-                                      _fee.text = formatThousands(opt.amount);
-                                    }
-                                  }),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ] else ...[
-                  Row(
-                    children: [
-                      Text(
-                        context.tr('Category'),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colors.textMuted,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (hasExtraCats)
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          onPressed: () => _openAllCategoriesPicker(cats),
-                          child: Text(
-                            context.tr('All Categories'),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: colors.accentSecondary,
                             ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ] else ...[
+                Row(
+                  children: [
+                    Text(
+                      context.tr('Category'),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.textMuted,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (hasExtraCats)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () => _openAllCategoriesPicker(cats),
+                        child: Text(
+                          context.tr('All Categories'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: colors.accentSecondary,
                           ),
                         ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < featuredCats.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        AppChip(
+                          icon: iconFor(featuredCats[i].icon),
+                          categoryKey: featuredCats[i].icon,
+                          label: context.tr(featuredCats[i].name),
+                          selected: _categoryId == featuredCats[i].id,
+                          onSelected: () => setState(() {
+                            _categoryId = featuredCats[i].id;
+                            _error = null;
+                          }),
+                        ),
+                      ],
+                      if (hasExtraCats) ...[
+                        const SizedBox(width: 8),
+                        AppChip(
+                          icon: Icons.grid_view_rounded,
+                          label: context.tr('More'),
+                          selected: false,
+                          onSelected: () => _openAllCategoriesPicker(cats),
+                        ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < featuredCats.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 8),
-                          AppChip(
-                            icon: iconFor(featuredCats[i].icon),
-                            categoryKey: featuredCats[i].icon,
-                            label: context.tr(featuredCats[i].name),
-                            selected: _categoryId == featuredCats[i].id,
-                            onSelected: () => setState(() {
-                              _categoryId = featuredCats[i].id;
-                              _error = null;
-                            }),
-                          ),
-                        ],
-                        if (hasExtraCats) ...[
-                          const SizedBox(width: 8),
-                          AppChip(
-                            icon: Icons.grid_view_rounded,
-                            label: context.tr('More'),
-                            selected: false,
-                            onSelected: () => _openAllCategoriesPicker(cats),
-                          ),
-                        ],
+                ),
+                const SizedBox(height: 12),
+                Divider(
+                  height: 1,
+                  color: colors.glassBorder.withValues(alpha: 0.45),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  _type == TxType.expense
+                      ? context.tr('Pay from (Wallet / Account)')
+                      : context.tr('Deposit to (Wallet / Account)'),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.textMuted,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < wallets.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        AppChip(
+                          icon: iconFor(wallets[i].icon),
+                          categoryKey: wallets[i].icon,
+                          label: context.tr(wallets[i].name),
+                          subtitle: hideBalance
+                              ? null
+                              : compactRupiah(
+                                  walletBalances[wallets[i].id] ?? 0,
+                                ),
+                          selected:
+                              (_walletId ??
+                                  (wallets.isNotEmpty
+                                      ? wallets.first.id
+                                      : '')) ==
+                              wallets[i].id,
+                          onSelected: () => setState(() {
+                            _walletId = wallets[i].id;
+                            _fundRole = wallets[i].fundRole;
+                          }),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  Divider(
-                    height: 1,
-                    color: colors.glassBorder.withValues(alpha: 0.45),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _type == TxType.expense
-                        ? context.tr('Pay from (Wallet / Account)')
-                        : context.tr('Deposit to (Wallet / Account)'),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.textMuted,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < wallets.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 8),
-                          AppChip(
-                            icon: iconFor(wallets[i].icon),
-                            categoryKey: wallets[i].icon,
-                            label: context.tr(wallets[i].name),
-                            subtitle: hideBalance
-                                ? null
-                                : compactRupiah(
-                                    walletBalances[wallets[i].id] ?? 0,
-                                  ),
-                            selected:
-                                (_walletId ??
-                                    (wallets.isNotEmpty
-                                        ? wallets.first.id
-                                        : '')) ==
-                                wallets[i].id,
-                            onSelected: () => setState(() {
-                              _walletId = wallets[i].id;
-                              _fundRole = wallets[i].fundRole;
-                            }),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
 
         // Card 3: Note + Collapsible Extra Details + Save as Template
-        StaggeredFadeSlide(
-          delay: const Duration(milliseconds: 150),
-          duration: const Duration(milliseconds: 300),
-          offsetY: 12,
-          beginScale: 0.97,
-          child: AppCard(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: _note,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: appInput(
-                    context,
-                    label: context.tr('Note (optional)'),
-                  ),
+        AppCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _note,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: appInput(
+                  context,
+                  label: context.tr('Note (optional)'),
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    TactilePressSurface(
-                      pressedScale: 0.96,
-                      child: InkWell(
-                        onTap: () => setState(
-                          () => _showMoreDetails = !_showMoreDetails,
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  TactilePressSurface(
+                    pressedScale: 0.96,
+                    child: InkWell(
+                      onTap: () =>
+                          setState(() => _showMoreDetails = !_showMoreDetails),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
                         ),
-                        borderRadius: BorderRadius.circular(999),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
+                        decoration: BoxDecoration(
+                          color: _showMoreDetails
+                              ? colors.primary.withValues(alpha: 0.14)
+                              : colors.glassSurface,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
                             color: _showMoreDetails
-                                ? colors.primary.withValues(alpha: 0.14)
-                                : colors.glassSurface,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: _showMoreDetails
-                                  ? colors.primary.withValues(alpha: 0.45)
-                                  : colors.glassBorder,
-                            ),
+                                ? colors.primary.withValues(alpha: 0.45)
+                                : colors.glassBorder,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _showMoreDetails
-                                    ? Icons.expand_less_rounded
-                                    : Icons.tune_rounded,
-                                size: 16,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              _showMoreDetails
+                                  ? Icons.expand_less_rounded
+                                  : Icons.tune_rounded,
+                              size: 16,
+                              color: _showMoreDetails
+                                  ? colors.primary
+                                  : colors.accentSecondary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              _showMoreDetails
+                                  ? context.tr('Hide extra details')
+                                  : context.tr(
+                                      'More details (Date, receipt...)',
+                                    ),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
                                 color: _showMoreDetails
                                     ? colors.primary
-                                    : colors.accentSecondary,
+                                    : colors.textPrimary,
                               ),
-                              const SizedBox(width: 6),
-                              Text(
-                                _showMoreDetails
-                                    ? context.tr('Hide extra details')
-                                    : context.tr(
-                                        'More details (Date, receipt...)',
-                                      ),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: _showMoreDetails
-                                      ? colors.primary
-                                      : colors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    if (!isEdit && _type != TxType.transfer)
-                      TextButton.icon(
-                        onPressed: _saveAsTemplate,
-                        style: TextButton.styleFrom(
-                          foregroundColor: colors.accentSecondary,
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  if (!isEdit && _type != TxType.transfer)
+                    TextButton.icon(
+                      onPressed: _saveAsTemplate,
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.accentSecondary,
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
                         ),
-                        icon: const Icon(Icons.bolt_rounded, size: 16),
-                        label: Text(
-                          context.tr('Save as template'),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: const Icon(Icons.bolt_rounded, size: 16),
+                      label: Text(
+                        context.tr('Save as template'),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                  ],
-                ),
-                AnimatedSize(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: _showMoreDetails
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const SizedBox(height: 14),
-                            Divider(
-                              height: 1,
-                              color: colors.glassBorder.withValues(alpha: 0.45),
+                    ),
+                ],
+              ),
+              AnimatedSize(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: _showMoreDetails
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 14),
+                          Divider(
+                            height: 1,
+                            color: colors.glassBorder.withValues(alpha: 0.45),
+                          ),
+                          const SizedBox(height: 12),
+                          // Date picker row
+                          Material(
+                            color: colors.isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : colors.surfaceContainer.withValues(
+                                    alpha: 0.65,
+                                  ),
+                            borderRadius: BorderRadius.circular(14),
+                            clipBehavior: Clip.antiAlias,
+                            child: ListTile(
+                              dense: true,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              leading: AppDuotoneIcon(
+                                PhosphorIconsDuotone.calendarBlank,
+                                size: 20,
+                                color: colors.primary,
+                              ),
+                              title: Text(
+                                dateLabel(_date),
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              trailing: Icon(
+                                Icons.chevron_right_rounded,
+                                color: colors.textMuted,
+                              ),
+                              onTap: _pickDate,
                             ),
-                            const SizedBox(height: 12),
-                            // Date picker row
-                            Material(
-                              color: colors.isDark
-                                  ? Colors.white.withValues(alpha: 0.05)
-                                  : colors.surfaceContainer.withValues(
-                                      alpha: 0.65,
-                                    ),
-                              borderRadius: BorderRadius.circular(14),
-                              clipBehavior: Clip.antiAlias,
-                              child: ListTile(
-                                dense: true,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
+                          ),
+                          if (_type != TxType.transfer) ...[
+                            const SizedBox(height: 14),
+                            Text(
+                              context.tr('Fund Mark'),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: colors.textMuted,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            SegmentedButton<FundRole>(
+                              showSelectedIcon: false,
+                              segments: [
+                                ButtonSegment(
+                                  value: FundRole.cashflow,
+                                  icon: const Icon(
+                                    Icons.sync_alt_rounded,
+                                    size: 16,
+                                  ),
+                                  label: Text(context.tr('Cashflow')),
                                 ),
-                                leading: AppDuotoneIcon(
-                                  PhosphorIconsDuotone.calendarBlank,
-                                  size: 20,
-                                  color: colors.primary,
-                                ),
-                                title: Text(
-                                  dateLabel(_date),
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textPrimary,
+                                ButtonSegment(
+                                  value: FundRole.savings,
+                                  icon: const Icon(
+                                    Icons.savings_outlined,
+                                    size: 16,
+                                  ),
+                                  label: Text(
+                                    context.tr('Savings / Emergency'),
                                   ),
                                 ),
-                                trailing: Icon(
-                                  Icons.chevron_right_rounded,
-                                  color: colors.textMuted,
-                                ),
-                                onTap: _pickDate,
+                              ],
+                              selected: {_effectiveFundRole(wallets)},
+                              onSelectionChanged: (s) =>
+                                  setState(() => _fundRole = s.first),
+                            ),
+                          ],
+                          if (_type == TxType.expense) ...[
+                            const SizedBox(height: 14),
+                            Text(
+                              context.tr('Need or want?'),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: colors.textMuted,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            if (_type != TxType.transfer) ...[
-                              const SizedBox(height: 14),
-                              Text(
-                                context.tr('Fund Mark'),
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: colors.textMuted,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              SegmentedButton<FundRole>(
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              width: double.infinity,
+                              child: SegmentedButton<NeedWant>(
+                                emptySelectionAllowed: true,
                                 showSelectedIcon: false,
                                 segments: [
                                   ButtonSegment(
-                                    value: FundRole.cashflow,
+                                    value: NeedWant.need,
                                     icon: const Icon(
-                                      Icons.sync_alt_rounded,
+                                      Icons.check_circle_outline,
                                       size: 16,
                                     ),
-                                    label: Text(context.tr('Cashflow')),
+                                    label: Text(context.tr('Need')),
                                   ),
                                   ButtonSegment(
-                                    value: FundRole.savings,
+                                    value: NeedWant.want,
                                     icon: const Icon(
-                                      Icons.savings_outlined,
+                                      Icons.favorite_border,
                                       size: 16,
                                     ),
-                                    label: Text(
-                                      context.tr('Savings / Emergency'),
-                                    ),
+                                    label: Text(context.tr('Want')),
                                   ),
                                 ],
-                                selected: {_effectiveFundRole(wallets)},
-                                onSelectionChanged: (s) =>
-                                    setState(() => _fundRole = s.first),
+                                selected: _needWant == null ? {} : {_needWant!},
+                                onSelectionChanged: (s) => setState(
+                                  () => _needWant = s.isEmpty ? null : s.first,
+                                ),
+                              ),
+                            ),
+                            if (!isEdit) ...[
+                              const SizedBox(height: 14),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    context.tr('Admin Fee (Optional)'),
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(
+                                          color: colors.textMuted,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                  if (parseAmount(_fee.text) > 0)
+                                    TextButton(
+                                      style: TextButton.styleFrom(
+                                        visualDensity: VisualDensity.compact,
+                                        padding: EdgeInsets.zero,
+                                      ),
+                                      onPressed: () =>
+                                          setState(() => _fee.clear()),
+                                      child: Text(
+                                        context.tr('Free / {zero}', {
+                                          'zero': rupiah(0),
+                                        }),
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              TextField(
+                                controller: _fee,
+                                keyboardType: TextInputType.number,
+                                inputFormatters: amountFormatters(),
+                                onChanged: (_) => setState(() {}),
+                                decoration: appInput(
+                                  context,
+                                  prefixText: currencyInputPrefix,
+                                  hint: '0',
+                                  helper: context.tr(
+                                    'Recorded as an additional admin fee expense',
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    for (final opt in [
+                                      (
+                                        amount: 0,
+                                        label: context.tr('Free ({zero})', {
+                                          'zero': rupiah(0),
+                                        }),
+                                      ),
+                                      for (final fee
+                                          in AppCurrency
+                                              .current
+                                              .expenseAdminFees)
+                                        (amount: fee, label: rupiah(fee)),
+                                    ])
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 6,
+                                        ),
+                                        child: _QuickAmountChip(
+                                          label: opt.label,
+                                          onTap: () => setState(() {
+                                            if (opt.amount == 0) {
+                                              _fee.clear();
+                                            } else {
+                                              _fee.text = formatThousands(
+                                                opt.amount,
+                                              );
+                                            }
+                                          }),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ],
-                            if (_type == TxType.expense) ...[
-                              const SizedBox(height: 14),
+                          ],
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              AppDuotoneIcon(
+                                PhosphorIconsDuotone.notePencil,
+                                size: 17,
+                                color: colors.accentSecondary,
+                              ),
+                              const SizedBox(width: 6),
                               Text(
-                                context.tr('Need or want?'),
+                                context.tr('Receipt / Struk (Optional)'),
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   color: colors.textMuted,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                width: double.infinity,
-                                child: SegmentedButton<NeedWant>(
-                                  emptySelectionAllowed: true,
-                                  showSelectedIcon: false,
-                                  segments: [
-                                    ButtonSegment(
-                                      value: NeedWant.need,
-                                      icon: const Icon(
-                                        Icons.check_circle_outline,
-                                        size: 16,
-                                      ),
-                                      label: Text(context.tr('Need')),
-                                    ),
-                                    ButtonSegment(
-                                      value: NeedWant.want,
-                                      icon: const Icon(
-                                        Icons.favorite_border,
-                                        size: 16,
-                                      ),
-                                      label: Text(context.tr('Want')),
-                                    ),
-                                  ],
-                                  selected: _needWant == null
-                                      ? {}
-                                      : {_needWant!},
-                                  onSelectionChanged: (s) => setState(
-                                    () =>
-                                        _needWant = s.isEmpty ? null : s.first,
-                                  ),
-                                ),
-                              ),
-                              if (!isEdit) ...[
-                                const SizedBox(height: 14),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      context.tr('Admin Fee (Optional)'),
-                                      style: theme.textTheme.labelMedium
-                                          ?.copyWith(
-                                            color: colors.textMuted,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                    if (parseAmount(_fee.text) > 0)
-                                      TextButton(
-                                        style: TextButton.styleFrom(
-                                          visualDensity: VisualDensity.compact,
-                                          padding: EdgeInsets.zero,
-                                        ),
-                                        onPressed: () =>
-                                            setState(() => _fee.clear()),
-                                        child: Text(
-                                          context.tr('Free / {zero}', {
-                                            'zero': rupiah(0),
-                                          }),
-                                          style: const TextStyle(fontSize: 12),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                TextField(
-                                  controller: _fee,
-                                  keyboardType: TextInputType.number,
-                                  inputFormatters: amountFormatters(),
-                                  onChanged: (_) => setState(() {}),
-                                  decoration: appInput(
-                                    context,
-                                    prefixText: currencyInputPrefix,
-                                    hint: '0',
-                                    helper: context.tr(
-                                      'Recorded as an additional admin fee expense',
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Row(
-                                    children: [
-                                      for (final opt in [
-                                        (
-                                          amount: 0,
-                                          label: context.tr('Free ({zero})', {
-                                            'zero': rupiah(0),
-                                          }),
-                                        ),
-                                        for (final fee
-                                            in AppCurrency
-                                                .current
-                                                .expenseAdminFees)
-                                          (amount: fee, label: rupiah(fee)),
-                                      ])
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 6,
-                                          ),
-                                          child: _QuickAmountChip(
-                                            label: opt.label,
-                                            onTap: () => setState(() {
-                                              if (opt.amount == 0) {
-                                                _fee.clear();
-                                              } else {
-                                                _fee.text = formatThousands(
-                                                  opt.amount,
-                                                );
-                                              }
-                                            }),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ],
                             ],
-                            const SizedBox(height: 14),
+                          ),
+                          const SizedBox(height: 8),
+                          if (_receiptPath != null &&
+                              File(_receiptPath!).existsSync()) ...[
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colors.isDark
+                                    ? Colors.white.withValues(alpha: 0.05)
+                                    : colors.surfaceContainer.withValues(
+                                        alpha: 0.72,
+                                      ),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: colors.glassBorder),
+                              ),
+                              child: Row(
+                                children: [
+                                  GestureDetector(
+                                    onTap: () => _showReceiptPreview(
+                                      context,
+                                      _receiptPath!,
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.file(
+                                        File(_receiptPath!),
+                                        width: 52,
+                                        height: 52,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          _isScanningReceipt
+                                              ? context.tr(
+                                                  'Scanning receipt...',
+                                                )
+                                              : context.tr('Receipt Attached'),
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                                color: colors.textPrimary,
+                                              ),
+                                        ),
+                                        GestureDetector(
+                                          onTap: () => _showReceiptPreview(
+                                            context,
+                                            _receiptPath!,
+                                          ),
+                                          child: Text(
+                                            context.tr('Tap to preview'),
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color: colors.accentSecondary,
+                                                ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: Icon(
+                                      Icons.delete_outline,
+                                      color: colors.expense,
+                                    ),
+                                    tooltip: context.tr('Remove receipt'),
+                                    onPressed: () =>
+                                        setState(() => _receiptPath = null),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ] else ...[
                             Row(
                               children: [
-                                AppDuotoneIcon(
-                                  PhosphorIconsDuotone.notePencil,
-                                  size: 17,
-                                  color: colors.accentSecondary,
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 11,
+                                      ),
+                                      side: BorderSide(
+                                        color: colors.glassBorder,
+                                      ),
+                                      foregroundColor: colors.textPrimary,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                    ),
+                                    onPressed: () =>
+                                        _pickReceipt(ImageSource.camera),
+                                    icon: const Icon(
+                                      Icons.camera_alt_outlined,
+                                      size: 18,
+                                    ),
+                                    label: Text(context.tr('Camera')),
+                                  ),
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  context.tr('Receipt / Struk (Optional)'),
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color: colors.textMuted,
-                                    fontWeight: FontWeight.w700,
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 11,
+                                      ),
+                                      side: BorderSide(
+                                        color: colors.glassBorder,
+                                      ),
+                                      foregroundColor: colors.textPrimary,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                    ),
+                                    onPressed: () =>
+                                        _pickReceipt(ImageSource.gallery),
+                                    icon: const Icon(
+                                      Icons.photo_library_outlined,
+                                      size: 18,
+                                    ),
+                                    label: Text(context.tr('Gallery')),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 8),
-                            if (_receiptPath != null &&
-                                File(_receiptPath!).existsSync()) ...[
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: colors.isDark
-                                      ? Colors.white.withValues(alpha: 0.05)
-                                      : colors.surfaceContainer.withValues(
-                                          alpha: 0.72,
-                                        ),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: colors.glassBorder),
-                                ),
-                                child: Row(
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () => _showReceiptPreview(
-                                        context,
-                                        _receiptPath!,
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: Image.file(
-                                          File(_receiptPath!),
-                                          width: 52,
-                                          height: 52,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            _isScanningReceipt
-                                                ? context.tr(
-                                                    'Scanning receipt...',
-                                                  )
-                                                : context.tr(
-                                                    'Receipt Attached',
-                                                  ),
-                                            style: theme.textTheme.bodyMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w700,
-                                                  color: colors.textPrimary,
-                                                ),
-                                          ),
-                                          GestureDetector(
-                                            onTap: () => _showReceiptPreview(
-                                              context,
-                                              _receiptPath!,
-                                            ),
-                                            child: Text(
-                                              context.tr('Tap to preview'),
-                                              style: theme.textTheme.bodySmall
-                                                  ?.copyWith(
-                                                    color:
-                                                        colors.accentSecondary,
-                                                  ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: Icon(
-                                        Icons.delete_outline,
-                                        color: colors.expense,
-                                      ),
-                                      tooltip: context.tr('Remove receipt'),
-                                      onPressed: () =>
-                                          setState(() => _receiptPath = null),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ] else ...[
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      style: OutlinedButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 11,
-                                        ),
-                                        side: BorderSide(
-                                          color: colors.glassBorder,
-                                        ),
-                                        foregroundColor: colors.textPrimary,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            14,
-                                          ),
-                                        ),
-                                      ),
-                                      onPressed: () =>
-                                          _pickReceipt(ImageSource.camera),
-                                      icon: const Icon(
-                                        Icons.camera_alt_outlined,
-                                        size: 18,
-                                      ),
-                                      label: Text(context.tr('Camera')),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: OutlinedButton.icon(
-                                      style: OutlinedButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 11,
-                                        ),
-                                        side: BorderSide(
-                                          color: colors.glassBorder,
-                                        ),
-                                        foregroundColor: colors.textPrimary,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            14,
-                                          ),
-                                        ),
-                                      ),
-                                      onPressed: () =>
-                                          _pickReceipt(ImageSource.gallery),
-                                      icon: const Icon(
-                                        Icons.photo_library_outlined,
-                                        size: 18,
-                                      ),
-                                      label: Text(context.tr('Gallery')),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
                           ],
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
           ),
         ),
 
