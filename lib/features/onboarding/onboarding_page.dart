@@ -142,7 +142,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 20),
                 child: Image.asset(
-                  'assets/new_asset/ui/onboarding_welcome.png',
+                  'assets/new_asset/expression/expression_01.png',
                   height: 120,
                   fit: BoxFit.contain,
                 ),
@@ -337,7 +337,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                           borderRadius: BorderRadius.circular(14),
                           side: BorderSide(
                             color: colors.isDark
-                                ? AppColors.goldenYellow.withValues(alpha: 0.45)
+                                ? AppColors.mistyDockActive.withValues(alpha: 0.45)
                                 : colors.primary,
                           ),
                         ),

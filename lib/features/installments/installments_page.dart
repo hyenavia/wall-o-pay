@@ -308,7 +308,7 @@ class _InstallmentCard extends ConsumerWidget {
               value: ratio,
               color: done ? colors.income : badgeColor,
               backgroundColor: colors.isDark
-                  ? AppColors.mossShadow.withValues(alpha: 0.6)
+                  ? AppColors.mistyCanopyTop.withValues(alpha: 0.6)
                   : colors.surfaceContainer,
             ),
             const SizedBox(height: 6),
@@ -508,7 +508,7 @@ class _InstallmentDetail extends ConsumerWidget {
                   context.tr('Payment History'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: colors.isDark ? AppColors.dewMint : colors.primary,
+                    color: colors.isDark ? AppColors.mistyDockActive : colors.primary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -526,7 +526,7 @@ class _InstallmentDetail extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: colors.isDark
-                            ? AppColors.dewMint.withValues(alpha: 0.14)
+                            ? AppColors.mistyDockActive.withValues(alpha: 0.14)
                             : colors.borderOutline,
                       ),
                     ),

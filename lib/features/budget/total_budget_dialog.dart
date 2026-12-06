@@ -70,7 +70,7 @@ Future<void> showTotalBudgetDialog(
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Image.asset(
-                    'assets/new_asset/poses/pose_06.png',
+                    'assets/new_asset/expression/expression_04.png',
                     fit: BoxFit.cover,
                     alignment: Alignment.topCenter,
                   ),
@@ -152,7 +152,7 @@ Future<void> showTotalBudgetDialog(
                     decoration: InputDecoration(
                       prefixText: currencyInputPrefix,
                       prefixStyle: TextStyle(
-                        color: colors.isDark ? AppColors.dewMint : colors.primary,
+                        color: colors.isDark ? AppColors.mistyDockActive : colors.primary,
                         fontWeight: FontWeight.w700,
                       ),
                       hintText: '0',
@@ -176,7 +176,7 @@ Future<void> showTotalBudgetDialog(
                       ),
                       filled: true,
                       fillColor: colors.isDark
-                          ? AppColors.deepForest.withValues(alpha: 0.6)
+                          ? AppColors.mistyHeroBg.withValues(alpha: 0.6)
                           : colors.surfaceContainer,
                     ),
                     onChanged: (_) => setState(() {}),

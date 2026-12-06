@@ -54,14 +54,13 @@ enum BudgetBucket {
       };
 
   Color get color => switch (this) {
-        BudgetBucket.needs => const Color(0xFF38B271), // Vibrant Emerald
-        BudgetBucket.wants => const Color(0xFFE8A33D), // Warm Amber
-        BudgetBucket.savings => const Color(0xFF5EEAD4), // Glowing Mint Teal
+        BudgetBucket.needs => AppColors.income,
+        BudgetBucket.wants => AppColors.warning,
+        BudgetBucket.savings => AppColors.mistyTransfer,
       };
 
   Color colorIn(BuildContext context) {
     final colors = context.themeColors;
-    if (colors.isDark) return color;
     return switch (this) {
       BudgetBucket.needs => colors.income,
       BudgetBucket.wants => colors.warning,

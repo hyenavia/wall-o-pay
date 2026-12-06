@@ -142,7 +142,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
               PhosphorIconsDuotone.calendarBlank,
               size: 22,
               color: (_showCalendar || _selectedDay != null)
-                  ? AppColors.goldenYellow
+                  ? AppColors.mistyDockActive
                   : Colors.white,
             ),
             onPressed: () => setState(() {
@@ -154,7 +154,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
             tooltip: context.tr('Filter by date range'),
             icon: Icon(
               Icons.date_range_rounded,
-              color: _range == null ? Colors.white : AppColors.goldenYellow,
+              color: _range == null ? Colors.white : AppColors.mistyDockActive,
             ),
             onPressed: _pickRange,
           ),
@@ -693,7 +693,7 @@ class _TransactionsPageState extends ConsumerState<TransactionsPage> {
                         delay: const Duration(milliseconds: 160),
                         child: EmptyStateCard(
                           illustrationAsset:
-                              'assets/new_asset/poses/pose_08.png',
+                              'assets/new_asset/expression/expression_08.png',
                           icon: Icons.search_off_rounded,
                           title: context.tr('No matching transactions.'),
                           subtitle: context.tr(
@@ -1129,7 +1129,7 @@ class _CashflowCalendarCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: colors.isDark
-                            ? AppColors.dewMint.withValues(alpha: 0.5)
+                            ? AppColors.mistyDockActive.withValues(alpha: 0.5)
                             : colors.primary,
                         width: 1,
                       ),
@@ -1143,7 +1143,7 @@ class _CashflowCalendarCard extends StatelessWidget {
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             color: colors.isDark
-                                ? AppColors.dewMint
+                                ? AppColors.mistyDockActive
                                 : colors.primary,
                           ),
                         ),
@@ -1152,7 +1152,7 @@ class _CashflowCalendarCard extends StatelessWidget {
                           Icons.close_rounded,
                           size: 12,
                           color: colors.isDark
-                              ? AppColors.dewMint
+                              ? AppColors.mistyDockActive
                               : colors.primary,
                         ),
                       ],
@@ -1230,7 +1230,7 @@ class _CashflowCalendarCard extends StatelessWidget {
                     border: isSelected
                         ? Border.all(
                             color: colors.isDark
-                                ? AppColors.dewMint
+                                ? AppColors.mistyDockActive
                                 : colors.primary,
                             width: 1.5,
                           )
@@ -1262,11 +1262,11 @@ class _CashflowCalendarCard extends StatelessWidget {
                               : FontWeight.w600,
                           color: isSelected
                               ? (colors.isDark
-                                    ? AppColors.dewMint
+                                    ? AppColors.mistyDockActive
                                     : colors.primary)
                               : isToday
                               ? (colors.isDark
-                                    ? AppColors.dewMint
+                                    ? AppColors.mistyDockActive
                                     : colors.accentSecondary)
                               : (inc > 0 || exp > 0)
                               ? colors.textPrimary

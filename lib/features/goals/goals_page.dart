@@ -310,7 +310,7 @@ class _GoalCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.themeColors;
-    final goalAccent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final goalAccent = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     final ratio = goal.targetAmount == 0 ? 0.0 : goal.currentAmount / goal.targetAmount;
     final left = _timeLeft(context, goal.targetDate);
     final periodType = ref.watch(appPrefsProvider.select((p) => p.periodType));
@@ -424,7 +424,7 @@ class _GoalCard extends ConsumerWidget {
             value: ratio,
             color: goalAccent,
             backgroundColor: colors.isDark
-                ? AppColors.mossShadow.withValues(alpha: 0.6)
+                ? AppColors.mistyCanopyTop.withValues(alpha: 0.6)
                 : colors.surfaceContainer,
           ),
           if (paceBadge != null && paceText != null) ...[
@@ -507,7 +507,7 @@ class _CompletedGoalCard extends StatelessWidget {
       child: Row(
         children: [
           Image.asset(
-            'assets/new_asset/ui/savings_achieved.png',
+            'assets/new_asset/expression/expression_10.png',
             width: 44,
             height: 44,
             fit: BoxFit.contain,
@@ -590,7 +590,7 @@ void _showGoalCelebrationSheet(BuildContext context, SavingsGoal goal) {
                     ],
                   ),
                   child: Image.asset(
-                    'assets/new_asset/props/prop_10.png',
+                    'assets/new_asset/expression/expression_09.png',
                     width: 84,
                     height: 84,
                     fit: BoxFit.contain,
@@ -826,7 +826,7 @@ class _GoalFundsDialogState extends ConsumerState<_GoalFundsDialog> {
                     Icons.bolt_rounded,
                     size: 16,
                     color: context.isDarkMode
-                        ? AppColors.dewMint
+                        ? AppColors.mistyDockActive
                         : context.themeColors.primary,
                   ),
                   label: Text(
@@ -837,7 +837,7 @@ class _GoalFundsDialogState extends ConsumerState<_GoalFundsDialog> {
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: context.isDarkMode
-                          ? AppColors.dewMint
+                          ? AppColors.mistyDockActive
                           : context.themeColors.primary,
                     ),
                   ),

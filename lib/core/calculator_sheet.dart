@@ -185,9 +185,9 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
     final opBg = colors.isDark
         ? const Color(0xFF1B4434).withValues(alpha: 0.85)
         : colors.primary.withValues(alpha: 0.12);
-    final opFg = colors.isDark ? AppColors.dewMint : colors.primary;
+    final opFg = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     final opBorder = colors.isDark
-        ? AppColors.dewMint.withValues(alpha: 0.30)
+        ? AppColors.mistyDockActive.withValues(alpha: 0.30)
         : colors.primary.withValues(alpha: 0.30);
 
     return SafeArea(
@@ -238,15 +238,13 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: colors.isDark
-                      ? AppColors.dewMint.withValues(alpha: 0.22)
+                      ? AppColors.mistyDockActive.withValues(alpha: 0.22)
                       : colors.borderOutline,
                   width: 1.0,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: colors.isDark
-                        ? Colors.black.withValues(alpha: 0.25)
-                        : const Color(0xFF1A0E33).withValues(alpha: 0.06),
+                    color: AppColors.mistyInk.withValues(alpha: 0.08),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
@@ -255,7 +253,7 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
               child: Row(
                 children: [
                   Image.asset(
-                    'assets/new_asset/poses/pose_07.png',
+                    'assets/new_asset/expression/expression_04.png',
                     height: 54,
                     fit: BoxFit.contain,
                   ),
@@ -393,10 +391,10 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
                     _calcBtn(
                       label: '=',
                       onPressed: _onEquals,
-                      color: colors.isDark ? AppColors.emeraldLeaf : colors.accentSecondary,
+                      color: colors.isDark ? AppColors.mistyPrimary : colors.accentSecondary,
                       textColor: Colors.white,
                       borderColor: colors.isDark
-                          ? AppColors.dewMint.withValues(alpha: 0.45)
+                          ? AppColors.mistyDockActive.withValues(alpha: 0.45)
                           : colors.accentSecondary,
                       isOperator: true,
                     ),
@@ -424,22 +422,17 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: colors.isDark
-                                  ? AppColors.dewMint.withValues(alpha: 0.45)
+                                  ? AppColors.mistyDockActive.withValues(alpha: 0.45)
                                   : colors.primary,
                               width: 1.2,
                             ),
-                            gradient: LinearGradient(
+                            gradient: const LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: colors.isDark
-                                  ? const [
-                                      Color(0xFF2E634D),
-                                      Color(0xFF1B4434),
-                                    ]
-                                  : [
-                                      colors.primary,
-                                      const Color(0xFF9C1048),
-                                    ],
+                              colors: [
+                                AppColors.mistyPrimary,
+                                AppColors.mistyHeroStart,
+                              ],
                             ),
                             boxShadow: [
                               BoxShadow(
@@ -462,7 +455,7 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
                                     Icon(
                                       Icons.check,
                                       size: 20,
-                                      color: colors.isDark ? AppColors.dewMint : Colors.white,
+                                      color: colors.isDark ? AppColors.mistyDockActive : Colors.white,
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
@@ -507,7 +500,7 @@ class _CalculatorSheetState extends State<CalculatorSheet> {
             : colors.cardSurface);
     final border = borderColor ??
         (colors.isDark
-            ? AppColors.dewMint.withValues(alpha: 0.14)
+            ? AppColors.mistyDockActive.withValues(alpha: 0.14)
             : colors.borderOutline);
     final fg = textColor ?? colors.textPrimary;
 

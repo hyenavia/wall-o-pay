@@ -56,7 +56,7 @@ class RecurringPage extends ConsumerWidget {
                   child: StaggeredFadeSlide(
                     delay: Duration.zero,
                     child: EmptyStateCard(
-                      illustrationAsset: 'assets/new_asset/poses/pose_02.png',
+                      illustrationAsset: 'assets/new_asset/expression/expression_07.png',
                       icon: Icons.repeat_rounded,
                       title: context.tr('No recurring schedules yet.'),
                       subtitle: context.tr(
@@ -171,8 +171,8 @@ class RecurringPage extends ConsumerWidget {
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
                                   color: colors.isDark
-                                      ? AppColors.dewMint
-                                      : AppColors.goldenYellow,
+                                      ? AppColors.mistyDockActive
+                                      : AppColors.mistyDockActive,
                                 ),
                               ),
                             ],
@@ -552,7 +552,7 @@ class _PendingCard extends StatelessWidget {
                     foregroundColor: colors.textMuted,
                     side: BorderSide(
                       color: colors.isDark
-                          ? AppColors.dewMint.withValues(alpha: 0.22)
+                          ? AppColors.mistyDockActive.withValues(alpha: 0.22)
                           : colors.inputBorder,
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -570,7 +570,7 @@ class _PendingCard extends StatelessWidget {
                   foregroundColor: colors.textPrimary,
                   side: BorderSide(
                     color: colors.isDark
-                        ? AppColors.dewMint.withValues(alpha: 0.25)
+                        ? AppColors.mistyDockActive.withValues(alpha: 0.25)
                         : colors.inputBorder,
                   ),
                   padding: const EdgeInsets.symmetric(
@@ -721,7 +721,7 @@ class _RuleCard extends StatelessWidget {
                   }),
                   style: TextStyle(
                     fontSize: 11,
-                    color: colors.isDark ? AppColors.dewMint : colors.primary,
+                    color: colors.isDark ? AppColors.mistyDockActive : colors.primary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

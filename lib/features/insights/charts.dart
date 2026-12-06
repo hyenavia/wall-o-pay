@@ -62,11 +62,13 @@ class _ExpensePieChartState extends State<ExpensePieChart> {
         _Slice(
           e.key,
           context.tr(widget.cats[e.key]?.name ?? 'Uncategorized'),
-          Color(widget.cats[e.key]?.colorValue ?? 0xFF607D8B),
+          widget.cats[e.key] != null
+              ? Color(widget.cats[e.key]!.colorValue)
+              : AppColors.mistyMuted,
           e.value,
         ),
       if (rest > 0)
-        _Slice(null, context.tr('Other categories'), Colors.blueGrey, rest),
+        _Slice(null, context.tr('Other categories'), AppColors.mistyMuted, rest),
     ];
 
     final activeIdx =
@@ -362,9 +364,7 @@ class _TrendBarChartState extends State<TrendBarChart> {
   }) {
     final colors = context.themeColors;
     const hidden = AxisTitles(sideTitles: SideTitles(showTitles: false));
-    final tooltipBg = colors.isDark
-        ? const Color(0xEB1E0E3B)
-        : const Color(0xF5FAF7FD);
+    final tooltipBg = const Color(0xF5D4E0E4);
 
     return BarChart(
       key: const ValueKey('trend-bar'),
@@ -515,9 +515,7 @@ class _TrendBarChartState extends State<TrendBarChart> {
   }) {
     final colors = context.themeColors;
     const hidden = AxisTitles(sideTitles: SideTitles(showTitles: false));
-    final tooltipBg = colors.isDark
-        ? const Color(0xEB1E0E3B)
-        : const Color(0xF5FAF7FD);
+    final tooltipBg = const Color(0xF5D4E0E4);
 
     LineChartBarData areaSeries(List<int> values, Color color) {
       return LineChartBarData(
@@ -536,7 +534,7 @@ class _TrendBarChartState extends State<TrendBarChart> {
             radius: 3.5,
             color: color,
             strokeWidth: 2,
-            strokeColor: colors.isDark ? AppColors.midnightNavy : colors.bg,
+            strokeColor: colors.isDark ? AppColors.mistyCanopyTop : colors.bg,
           ),
         ),
         belowBarData: BarAreaData(
@@ -782,9 +780,7 @@ class _PeriodExpenseBarChartState extends State<PeriodExpenseBarChart> {
         ? widget.points.indexWhere((p) => p.amount == maxAmount)
         : -1;
     final maxY = maxAmount == 0 ? 10000.0 : (maxAmount * 1.25).toDouble();
-    final tooltipBg = colors.isDark
-        ? const Color(0xEB1E0E3B)
-        : const Color(0xF5FAF7FD);
+    final tooltipBg = const Color(0xF5D4E0E4);
 
     const hidden = AxisTitles(sideTitles: SideTitles(showTitles: false));
 

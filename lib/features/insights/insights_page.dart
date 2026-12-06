@@ -184,7 +184,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
                               color: colors.isDark
-                                  ? AppColors.dewMint
+                                  ? AppColors.mistyDockActive
                                   : colors.primary,
                             ),
                           ),
@@ -436,8 +436,8 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                       height: 8,
                       decoration: BoxDecoration(
                         color: colors.isDark
-                            ? AppColors.dewMint
-                            : AppColors.goldenYellow,
+                            ? AppColors.mistyDockActive
+                            : AppColors.mistyDockActive,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -672,8 +672,8 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                                           : Icons.trending_up_rounded,
                                       size: 14,
                                       color: summary.isDeficit
-                                          ? const Color(0xFFFECDD3)
-                                          : const Color(0xFF6EE7B7),
+                                          ? AppColors.expenseOnDark
+                                          : AppColors.incomeOnDark,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
@@ -684,8 +684,8 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                         color: summary.isDeficit
-                                            ? const Color(0xFFFECDD3)
-                                            : const Color(0xFF6EE7B7),
+                                            ? AppColors.expenseOnDark
+                                            : AppColors.incomeOnDark,
                                       ),
                                     ),
                                   ],
@@ -739,7 +739,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                                   label: context.tr('Income'),
                                   amount: summary.totalIncome,
                                   icon: Icons.arrow_downward_rounded,
-                                  iconColor: const Color(0xFF6EE7B7),
+                                  iconColor: AppColors.incomeOnDark,
                                   bgColor: Colors.black.withValues(alpha: 0.20),
                                 ),
                               ),
@@ -749,7 +749,7 @@ class _InsightsPageState extends ConsumerState<InsightsPage> {
                                   label: context.tr('Expense'),
                                   amount: summary.totalExpense,
                                   icon: Icons.arrow_upward_rounded,
-                                  iconColor: const Color(0xFFFECDD3),
+                                  iconColor: AppColors.expenseOnDark,
                                   bgColor: Colors.black.withValues(alpha: 0.20),
                                 ),
                               ),
@@ -1402,7 +1402,7 @@ class _TopCategoryRow extends StatelessWidget {
               value: category.percentage / 100,
               color: category.color,
               backgroundColor: colors.isDark
-                  ? AppColors.mossShadow.withValues(alpha: 0.6)
+                  ? AppColors.mistyCanopyTop.withValues(alpha: 0.6)
                   : colors.surfaceContainer,
               height: 6,
             ),
@@ -1533,7 +1533,7 @@ class _LowDataCard extends StatelessWidget {
       child: Column(
         children: [
           Image.asset(
-            'assets/illustrations/empty_analytics.png',
+            'assets/new_asset/expression/expression_03.png',
             width: 120,
             height: 120,
             fit: BoxFit.contain,
@@ -1594,8 +1594,8 @@ class _NeedsWantsCard extends StatelessWidget {
     final needPct = total == 0 ? 0 : ((needTotal / total) * 100).round();
     final wantPct = total == 0 ? 0 : 100 - needPct;
 
-    final needColor = colors.isDark ? const Color(0xFF38B271) : colors.income;
-    final wantColor = colors.isDark ? const Color(0xFFE8A33D) : colors.warning;
+    final needColor = colors.income;
+    final wantColor = colors.warning;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1963,7 +1963,7 @@ class _FinancialRecapSheetState extends ConsumerState<_FinancialRecapSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.themeColors;
-    final recapAccent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final recapAccent = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     final maxH = MediaQuery.of(context).size.height * 0.85;
 
     return ConstrainedBox(
@@ -2052,7 +2052,7 @@ class _FinancialRecapSheetState extends ConsumerState<_FinancialRecapSheet> {
                         child: EmptyStateCard(
                           icon: Icons.insights_outlined,
                           illustrationAsset:
-                              'assets/illustrations/empty_analytics.png',
+                              'assets/new_asset/expression/expression_03.png',
                           title: context.tr('No recap activity yet'),
                           subtitle: context.tr(
                             'No transactions were recorded during this completed period.',
@@ -2387,7 +2387,7 @@ class _FinancialRecapSheetState extends ConsumerState<_FinancialRecapSheet> {
                                         : 0,
                                     color: recapAccent,
                                     backgroundColor: colors.isDark
-                                        ? AppColors.mossShadow.withValues(
+                                        ? AppColors.mistyCanopyTop.withValues(
                                             alpha: 0.6,
                                           )
                                         : colors.surfaceContainer,
@@ -2428,19 +2428,10 @@ class _FinancialRecapSheetState extends ConsumerState<_FinancialRecapSheet> {
   if (onHero) {
     return switch (tier) {
       VitalityTier.thriving => ('Thriving', colors.onHeroIncome),
-      VitalityTier.steadyGrowth => (
-        'Steady Growth',
-        colors.isDark ? AppColors.dewMint : AppColors.goldenYellow,
-      ),
-      VitalityTier.needsCare => (
-        'Needs Care',
-        colors.isDark ? AppColors.warning : const Color(0xFFFCD34D),
-      ),
+      VitalityTier.steadyGrowth => ('Steady Growth', AppColors.mistyDockActive),
+      VitalityTier.needsCare => ('Needs Care', AppColors.warningOnDark),
       VitalityTier.fragile => ('Fragile', colors.onHeroExpense),
-      VitalityTier.starter => (
-        'Starter',
-        colors.isDark ? AppColors.freshSage : Colors.white70,
-      ),
+      VitalityTier.starter => ('Starter', AppColors.mistyDockInactive),
     };
   }
   return switch (tier) {
@@ -2651,7 +2642,7 @@ class _VitalityDetailsSheet extends StatelessWidget {
       vitality.tier,
       onHero: true,
     );
-    final pillarAccent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final pillarAccent = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     final maxH = MediaQuery.of(context).size.height * 0.84;
 
     return ConstrainedBox(
@@ -2854,7 +2845,7 @@ class _VitalityDetailsSheet extends StatelessWidget {
                                         ? colors.warning
                                         : colors.expense),
                               backgroundColor: colors.isDark
-                                  ? AppColors.mossShadow.withValues(alpha: 0.6)
+                                  ? AppColors.mistyCanopyTop.withValues(alpha: 0.6)
                                   : colors.surfaceContainer,
                             ),
                             const SizedBox(height: 6),

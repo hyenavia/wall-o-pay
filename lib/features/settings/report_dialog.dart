@@ -48,7 +48,7 @@ Future<void> showReportDialog(BuildContext context) async {
                 Row(
                   children: [
                     Image.asset(
-                      'assets/new_asset/poses/pose_03.png',
+                      'assets/new_asset/expression/expression_03.png',
                       height: 52,
                       fit: BoxFit.contain,
                     ),

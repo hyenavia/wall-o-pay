@@ -42,38 +42,8 @@ void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
 
   group('Theme tokens & WCAG AA contrast', () {
-    test('Vice City Sunset (dark) meets WCAG AA contrast targets', () {
-      const c = AppThemeColors.viceCitySunset;
-      expect(_contrastRatio(c.textPrimary, c.bg), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.textPrimary, c.cardSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.textMuted, c.cardSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.textMuted, c.surfaceContainer), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.primary, c.cardSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.onPrimary, c.primary), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.accentSecondary, c.cardSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.highlightGold, c.cardSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.income, c.cardSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.expense, c.cardSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.warning, c.cardSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.transfer, c.cardSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.transfer, c.surfaceContainer), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.onHeroIncome, c.heroBackground), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.onHeroExpense, c.heroBackground), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.textPrimary, c.featuredSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.textMuted, c.featuredSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.primary, c.featuredSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.income, c.featuredSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.expense, c.featuredSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.warning, c.featuredSurface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(Colors.white, c.accentHeroStart), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(Colors.white, c.accentHeroEnd), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.inputBorder, c.cardSurface), greaterThanOrEqualTo(3.0));
-    });
-
-    test('Vice City Daylight (light) meets WCAG AA contrast targets', () {
-      const c = AppThemeColors.viceCityDaylight;
-      const sapphireTop = Color(0xFF0A4DA6);
-      const sapphireBottom = Color(0xFF082E6E);
+    test('Misty Pine Hybrid Mix meets WCAG AA contrast targets', () {
+      const c = AppThemeColors.mistyPineHybrid;
       expect(_contrastRatio(c.textPrimary, c.bg), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.textPrimary, c.cardSurface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.textMuted, c.bg), greaterThanOrEqualTo(4.5));
@@ -97,32 +67,36 @@ void main() {
       expect(_contrastRatio(c.warning, c.cardSurface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.transfer, c.cardSurface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.transfer, c.surfaceContainer), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.onHeroIncome, sapphireTop), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.onHeroIncome, sapphireBottom), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.onHeroExpense, sapphireTop), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(c.onHeroExpense, sapphireBottom), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.onHeroIncome, c.heroBackground), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.onHeroExpense, c.heroBackground), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.warningOnDark, c.heroBackground), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.onHeroIncome, c.accentHeroStart), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.onHeroExpense, c.accentHeroStart), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.warningOnDark, c.accentHeroStart), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(BudgetBucket.needs.color, c.cardSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(BudgetBucket.wants.color, c.cardSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(BudgetBucket.savings.color, c.cardSurface), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(c.inputBorder, c.cardSurface), greaterThanOrEqualTo(3.0));
     });
 
-    test('resolveAccent maps dark tokens to crisp Daylight tokens', () {
-      const dark = AppThemeColors.viceCitySunset;
-      const light = AppThemeColors.viceCityDaylight;
-      expect(light.resolveAccent(AppColors.neonCyan), light.accentSecondary);
-      expect(light.resolveAccent(AppColors.dewMint), light.highlightGold);
-      expect(light.resolveAccent(AppColors.incomeOnDark), light.income);
-      expect(light.resolveAccent(AppColors.expenseOnDark), light.expense);
-      expect(light.resolveAccent(AppColors.warning), light.warning);
-      expect(dark.resolveAccent(AppColors.dewMint), AppColors.dewMint);
+    test('resolveAccent maps dark tokens to Misty Pine Hybrid Mix tokens', () {
+      const hybrid = AppThemeColors.mistyPineHybrid;
+      expect(hybrid.resolveAccent(AppColors.mistySecondary), hybrid.accentSecondary);
+      expect(hybrid.resolveAccent(AppColors.mistyDockActive), hybrid.highlightGold);
+      expect(hybrid.resolveAccent(AppColors.incomeOnDark), hybrid.income);
+      expect(hybrid.resolveAccent(AppColors.expenseOnDark), hybrid.expense);
+      expect(hybrid.resolveAccent(AppColors.warningOnDark), hybrid.warning);
+      expect(hybrid.resolveAccent(AppColors.warning), hybrid.warning);
     });
 
-    test('buildLightTheme and buildDarkTheme return matching brightness and extension', () {
+    test('buildLightTheme and buildDarkTheme both resolve to unified Misty Pine Hybrid Mix', () {
       final dark = buildDarkTheme();
       final light = buildLightTheme();
-      expect(dark.brightness, Brightness.dark);
-      expect(dark.extension<AppThemeColors>()?.isDark, isTrue);
+      expect(dark.brightness, Brightness.light);
+      expect(dark.extension<AppThemeColors>(), AppThemeColors.mistyPineHybrid);
       expect(light.brightness, Brightness.light);
-      expect(light.extension<AppThemeColors>()?.isDark, isFalse);
-      expect(light.scaffoldBackgroundColor, AppThemeColors.viceCityDaylight.bg);
+      expect(light.extension<AppThemeColors>(), AppThemeColors.mistyPineHybrid);
+      expect(light.scaffoldBackgroundColor, AppThemeColors.mistyPineHybrid.bg);
     });
   });
 
@@ -143,8 +117,8 @@ void main() {
     });
   });
 
-  group('Phase 2 Light Mode widget smoke tests', () {
-    testWidgets('TransactionTile renders cleanly in Vice City Daylight', (tester) async {
+  group('Misty Pine widget smoke tests — core components', () {
+    testWidgets('TransactionTile renders cleanly in Misty Pine Hybrid Mix', (tester) async {
       final now = DateTime(2026, 11, 25);
       final category = Category(
         id: 'cat-food',
@@ -186,7 +160,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('CalculatorSheet renders cleanly in Vice City Daylight', (tester) async {
+    testWidgets('CalculatorSheet renders cleanly in Misty Pine Hybrid Mix', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: buildLightTheme(),
@@ -244,13 +218,13 @@ void main() {
       );
       await tester.pump();
 
-      expect(resolvedNeedsColor, AppThemeColors.viceCityDaylight.income);
+      expect(resolvedNeedsColor, AppThemeColors.mistyPineHybrid.income);
       expect(find.text('50%'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
 
-  group('Phase 3 Light Mode widget smoke tests', () {
+  group('Misty Pine widget smoke tests — screens & chrome', () {
     Widget wrapLight(Widget child) {
       return MaterialApp(
         theme: buildLightTheme(),
@@ -267,27 +241,27 @@ void main() {
       );
     }
 
-    testWidgets('SplashPage renders Ocean Sapphire Daylight mode cleanly', (tester) async {
+    testWidgets('SplashPage renders Misty Pine calmly', (tester) async {
       await tester.pumpWidget(wrapLight(const SplashPage()));
       await tester.pump();
 
       expect(find.byType(GlasshouseCombinationLogo), findsOneWidget);
-      expect(find.text('Grow Your Financial Habits.'), findsOneWidget);
+      expect(find.text('Clearer cashflow, calmer days.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('AboutWallOPaySheet renders in Vice City Daylight cleanly', (tester) async {
+    testWidgets('AboutWallOPaySheet renders in Misty Pine cleanly', (tester) async {
       await tester.pumpWidget(
         wrapLight(const Scaffold(body: AboutWallOPaySheet())),
       );
       await tester.pumpAndSettle();
 
       expect(find.text("About Wall o' Pay"), findsOneWidget);
-      expect(find.text('Your money, under your control.'), findsOneWidget);
+      expect(find.text('Clearer cashflow, calmer days.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('MorePage renders feature groups in Vice City Daylight cleanly', (tester) async {
+    testWidgets('MorePage renders feature groups in Misty Pine cleanly', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
 
@@ -304,7 +278,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('OnboardingPage renders Daylight coastal canvas cleanly', (tester) async {
+    testWidgets('OnboardingPage renders Misty Pine canvas cleanly', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
 
@@ -328,7 +302,7 @@ void main() {
           home: Scaffold(
             body: RadialProgressRing(
               progress: 0.65,
-              color: AppColors.sunsetMagenta,
+              color: AppColors.mistyPrimary,
               centerBuilder: (val) => Text('${(val * 100).round()}%'),
             ),
           ),
@@ -358,7 +332,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('AmbientGlassCanvas, HeroCard, and AppCard render cleanly in Dark and Daylight modes', (tester) async {
+    testWidgets('AmbientGlassCanvas, HeroCard, and AppCard render cleanly in Misty Pine', (tester) async {
       for (final theme in [buildDarkTheme(), buildLightTheme()]) {
         await tester.pumpWidget(
           MaterialApp(
@@ -472,7 +446,7 @@ void main() {
                                 const SizedBox(width: 12),
                                 RadialProgressRing(
                                   progress: 0.75,
-                                  color: AppColors.neonCyan,
+                                  color: AppColors.mistySecondary,
                                   centerBuilder: (v) =>
                                       Text('${(v * 100).round()}%'),
                                 ),

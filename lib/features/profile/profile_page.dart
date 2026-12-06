@@ -256,7 +256,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               shape: CircleBorder(
                                 side: BorderSide(
                                   color: colors.isDark
-                                      ? AppColors.midnightNavy
+                                      ? AppColors.mistyCanopyTop
                                       : colors.bg,
                                   width: 2.5,
                                 ),
@@ -369,17 +369,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: colors.isDark
-                            ? AppColors.glasshouseGreen
+                            ? AppColors.mistyHeroBg
                             : colors.primary,
                         foregroundColor: colors.isDark
-                            ? AppColors.softIvory
+                            ? AppColors.mistyOnPrimary
                             : colors.onPrimary,
                         minimumSize: const Size.fromHeight(48),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                           side: BorderSide(
                             color: colors.isDark
-                                ? AppColors.dewMint.withValues(alpha: 0.35)
+                                ? AppColors.mistyDockActive.withValues(alpha: 0.35)
                                 : colors.primary,
                             width: 1,
                           ),
@@ -420,7 +420,7 @@ class _PhotoActionItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final accent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final accent = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     return InkWell(
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,

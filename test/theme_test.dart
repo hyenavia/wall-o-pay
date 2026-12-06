@@ -18,15 +18,17 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       sp = await SharedPreferences.getInstance();
     });
-    test('Botanical theme tokens, color scheme, and organic rounded shapes are configured correctly', () {
+    test('Misty Pine Hybrid Mix tokens, color scheme, and rounded shapes are configured correctly', () {
       final theme = buildTheme();
       final colors = theme.extension<AppThemeColors>()!;
 
-      expect(colors, AppThemeColors.botanical);
-      expect(colors.primary, AppColors.sage);
-      expect(colors.heroBackground, AppColors.deepForest);
-      expect(colors.income, AppColors.incomeOnDark);
-      expect(colors.expense, AppColors.expenseOnDark);
+      expect(colors, AppThemeColors.mistyPineHybrid);
+      expect(colors.primary, AppColors.mistyPrimary);
+      expect(colors.heroBackground, AppColors.mistyHeroBg);
+      expect(colors.income, AppColors.income);
+      expect(colors.expense, AppColors.expense);
+      expect(colors.onHeroIncome, AppColors.incomeOnDark);
+      expect(colors.onHeroExpense, AppColors.expenseOnDark);
       expect(colors.warning, AppColors.warning);
       expect(theme.colorScheme.primary, colors.primary);
       expect(theme.colorScheme.secondary, colors.accentSecondary);
@@ -39,25 +41,25 @@ void main() {
     });
 
     test('budgetColor dynamically responds to ratio and theme colors', () {
-      const botanicalColors = AppThemeColors.botanical;
-      const scheme = ColorScheme.dark();
+      const mistyColors = AppThemeColors.mistyPineHybrid;
+      const scheme = ColorScheme.light();
 
-      expect(budgetColor(0.5, scheme, botanicalColors), scheme.primary);
-      expect(budgetColor(0.85, scheme, botanicalColors), botanicalColors.warning);
-      expect(budgetColor(1.2, scheme, botanicalColors), botanicalColors.expense);
+      expect(budgetColor(0.5, scheme, mistyColors), scheme.primary);
+      expect(budgetColor(0.85, scheme, mistyColors), mistyColors.warning);
+      expect(budgetColor(1.2, scheme, mistyColors), mistyColors.expense);
     });
 
     test('appMoneyStyle applies Outfit with tabular figures', () {
-      final botanicalStyle = appMoneyStyle(
+      final moneyStyle = appMoneyStyle(
         null,
         fontSize: 16,
         fontWeight: FontWeight.w700,
       );
-      expect(botanicalStyle.fontFamily, contains('Outfit'));
-      expect(botanicalStyle.fontFeatures, contains(const FontFeature.tabularFigures()));
+      expect(moneyStyle.fontFamily, contains('Outfit'));
+      expect(moneyStyle.fontFeatures, contains(const FontFeature.tabularFigures()));
     });
 
-    test('Botanical Switch and Slider theme styles are configured', () {
+    test('Misty Pine Switch and Slider theme styles are configured', () {
       final theme = buildTheme();
       final colors = theme.extension<AppThemeColors>()!;
 
@@ -78,7 +80,7 @@ void main() {
       expect(find.text('Rp 1.500.000'), findsOneWidget);
     });
 
-    testWidgets('UserAvatar renders CircleAvatar in Botanical theme', (tester) async {
+    testWidgets('UserAvatar renders CircleAvatar in Misty Pine theme', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [sharedPreferencesProvider.overrideWithValue(sp)],

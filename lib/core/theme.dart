@@ -1,78 +1,55 @@
-/// Konfigurasi sistem desain visual Wall o' Pay (Vice City Sunset — Balanced),
-/// perpaduan atmosfer kota pesisir tropis saat matahari terbenam, neon signage halus,
-/// dan estetika retro-modern berlatar gelap kontras tinggi.
+/// Konfigurasi sistem desain visual Wall o' Pay (Misty Pine — Hybrid Mix),
+/// memadukan kanopi & hero pinus berkabut gelap-lembut (#1C2D37 / #21343F) dengan
+/// area baca river-mist teduh tanpa silau (#C0CFD4 / #CDDADE) serta aksen eucalyptus tenang.
 /// Mencakup token warna ([AppColors]) dan konfigurasi Material 3 ([buildTheme]).
 library;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Palet dari desain Wall o' Pay (Vice City Sunset Edition — GTA VI Vibes, dikalibrasi).
+/// Palet utama Wall o' Pay — Misty Pine (Hybrid Mix), tersinkron dengan `DESIGN.md`.
 class AppColors {
-  // Palet Utama Vice City Sunset (berbasis assets/new_asset/color_pallete.png)
-  static const midnightNavy = Color(
-    0xFF14092B,
-  ); // Background utama (Deep Twilight Purple — bukan abu-abu kusam)
-  static const deepNavy = Color(
-    0xFF1F103D,
-  ); // Surface dan card (Rich Twilight Plum)
-  static const sunsetMagenta = Color(
-    0xFFFF4D8D,
-  ); // Primary accent (Sunset Pink / Fuchsia Pink)
-  static const coralPink = Color(
-    0xFFFF1AD9,
-  ); // Secondary neon accent (Hot Magenta)
-  static const sunsetOrange = Color(0xFFFF8A3D); // Highlight (Miami Orange)
-  static const goldenYellow = Color(
-    0xFFFFD166,
-  ); // Positive highlight (Sunset Yellow)
-  static const sunsetAmber = goldenYellow; // Alias Sunset Yellow
-  static const neonCyan = Color(
-    0xFF00D1D1,
-  ); // Aksen sekunder (Ocean Teal — seimbang, tidak silau)
-  static const tropicalBlue = Color(
-    0xFF00A6FF,
-  ); // Aksen biru tropis (Tropical Blue)
-  static const neonPurple = Color(0xFF7A00FF); // Aksen ungu neon (Neon Purple)
-  static const softWhite = Color(0xFFFAF5FF); // Teks utama (Warm Pearl White)
-  static const mutedBlueGray = Color(
-    0xFFC4B5E3,
-  ); // Teks sekunder (Soft Twilight Lavender — kontras tinggi)
+  // Token Kanonikal Misty Pine — Hybrid Mix
+  static const mistyCanopyTop = Color(0xFF1C2D37); // Header canopy top
+  static const mistyCanopyBottom = Color(0xFF243946); // Header canopy bottom
+  static const mistyHeroBg = Color(0xFF21343F); // Smoked pine hero surface
+  static const mistyHeroStart = Color(0xFF254451); // Hero smoked glass start
+  static const mistyHeroEnd = Color(0xFF19303A); // Hero smoked glass end
+  static const mistyDockStart = Color(0xEB223642); // Floating pine dock start
+  static const mistyDockEnd = Color(0xEB182832); // Floating pine dock end
+  static const mistyDockActive = Color(0xFF96ECE6); // Luminous eucalyptus mist
+  static const mistyDockInactive = Color(0xFFA8C2CE); // Soft mist inactive icon
+  static const mistyCanvas = Color(0xFFC0CFD4); // Shaded river-mist canvas
+  static const mistyCard = Color(0xFFCDDADE); // Soft stone card surface
+  static const mistyRecessed = Color(0xFFB4C5CA); // Recessed mist container
+  static const mistyBorder = Color(0xFF9BB1B8); // Structural hairline border
+  static const mistyInk = Color(0xFF13242C); // Deep pine ink
+  static const mistyMuted = Color(0xFF364F5B); // Muted slate-pine text (WCAG AA)
+  static const mistyPrimary = Color(0xFF155B58); // Deep Eucalyptus CTA (WCAG AA)
+  static const mistyOnPrimary = Color(0xFFE7F2F3); // Soft mist ink on CTA
+  static const mistySecondary = Color(0xFF204C74); // Alpine slate-blue accent (WCAG AA)
+  static const mistyTransfer = Color(0xFF155464); // Deep river-teal transfer accent (WCAG AA)
 
-  // Surface & Depth Tokens (Vice City Sunset)
-  static const bg = midnightNavy;
-  static const cardSurface = deepNavy;
-  static const surfaceContainer = Color(
-    0xFF2B1554,
-  ); // Midnight Purple (#2B0057 dikalibrasi)
-  static const borderOutline = Color(0xFF4A277A); // Garis Tepi Twilight Violet
+  // Surface & Depth Tokens (Misty Pine — Shaded Reading Zone)
+  static const bg = mistyCanvas;
+  static const cardSurface = mistyCard;
+  static const surfaceContainer = mistyRecessed;
+  static const borderOutline = mistyBorder;
 
-  // Semantik Finansial Universal & Ramah Mata
-  static const income = Color(0xFF10B981); // Emerald 500
-  static const expense = Color(0xFFFF4D8D); // Sunset Pink
-  static const warning = Color(0xFFFF8A3D); // Miami Orange
-  static const positiveHighlight = Color(0xFFFFD166); // Sunset Yellow
+  // Semantik Finansial Terkalibrasi WCAG AA (Misty Pine)
+  static const income = Color(0xFF125A48);
+  static const expense = Color(0xFF8B353E);
+  static const warning = Color(0xFF744D12);
+  static const positiveHighlight = Color(0xFF7CE4C5);
 
-  // High-contrast semantic tokens on dark card surfaces
-  static const incomeOnDark = Color(0xFF34D399); // Emerald 400
-  static const expenseOnDark = Color(0xFFFF6B9D); // Soft Sunset Pink
+  // High-contrast semantic tokens on dark Hero Card & dark pine surfaces
+  static const incomeOnDark = Color(0xFF7CE4C5);
+  static const expenseOnDark = Color(0xFFF3A3A7);
+  static const warningOnDark = Color(0xFFE8C57B);
 
   // Atmospheric Header Canopy Tokens
-  static const headerCanopyTop = Color(0xFF100624);
-  static const headerCanopyBottom = Color(0xFF1C0B3B);
-
-  // Alias kanonikal untuk kompatibilitas mundur
-  static const glasshouseGreen = deepNavy;
-  static const emeraldLeaf = sunsetMagenta;
-  static const freshSage = neonCyan;
-  static const dewMint = goldenYellow;
-  static const softIvory = softWhite;
-  static const mossShadow = midnightNavy;
-
-  static const deepForest = deepNavy;
-  static const sage = sunsetMagenta;
-  static const ivory = softWhite;
-  static const ink = midnightNavy;
+  static const headerCanopyTop = mistyCanopyTop;
+  static const headerCanopyBottom = mistyCanopyBottom;
 }
 
 /// Mengaktifkan fitur `tabularFigures` pada seluruh gaya teks agar digit angka memiliki lebar seragam.
@@ -97,27 +74,20 @@ TextTheme _applyTabularFigures(TextTheme textTheme) {
   );
 }
 
-/// Membangun objek [ThemeData] Material 3 untuk palet Vice City Sunset (gelap)
-/// atau Vice City Daylight (terang).
+/// Membangun objek [ThemeData] Material 3 untuk tema tunggal
+/// **Misty Pine — Hybrid Mix**.
 /// Menggunakan Google Fonts Outfit untuk heading/angka finansial dan Inter untuk body.
-ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
-  final colors = brightness == Brightness.dark
-      ? AppThemeColors.viceCitySunset
-      : AppThemeColors.viceCityDaylight;
-
-  final baseScheme = brightness == Brightness.dark
-      ? const ColorScheme.dark()
-      : const ColorScheme.light();
+ThemeData buildTheme([Brightness brightness = Brightness.light]) {
+  const colors = AppThemeColors.mistyPineHybrid;
+  const baseScheme = ColorScheme.light();
 
   final scheme = baseScheme.copyWith(
     primary: colors.primary,
     onPrimary: colors.onPrimary,
-    primaryContainer: colors.isDark
-        ? colors.heroBackground
-        : colors.surfaceContainer,
-    onPrimaryContainer: colors.isDark ? Colors.white : colors.textPrimary,
+    primaryContainer: colors.surfaceContainer,
+    onPrimaryContainer: colors.textPrimary,
     secondary: colors.accentSecondary,
-    onSecondary: colors.isDark ? colors.onPrimary : Colors.white,
+    onSecondary: colors.onPrimary,
     surface: colors.cardSurface,
     onSurface: colors.textPrimary,
     onSurfaceVariant: colors.textMuted,
@@ -125,12 +95,12 @@ ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
     outline: colors.inputBorder,
     outlineVariant: colors.borderOutline,
     error: colors.expense,
-    onError: Colors.white,
+    onError: colors.onPrimary,
   );
 
   final base = ThemeData(
     useMaterial3: true,
-    brightness: brightness,
+    brightness: Brightness.light,
     colorScheme: scheme,
   );
 
@@ -164,19 +134,12 @@ ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
     dividerColor: colors.borderOutline,
     dividerTheme: DividerThemeData(color: colors.borderOutline, thickness: 1),
     dialogTheme: DialogThemeData(
-      backgroundColor: colors.isDark
-          ? const Color(0xE01A0C36)
-          : const Color(0xEEF5F1FC),
+      backgroundColor: const Color(0xF0D2DEE2),
       surfaceTintColor: Colors.transparent,
       elevation: 16,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(
-          color: colors.isDark
-              ? Colors.white.withValues(alpha: 0.24)
-              : colors.glassBorder,
-          width: 1.1,
-        ),
+        side: BorderSide(color: colors.borderOutline, width: 1.1),
       ),
     ),
     textTheme: styledTextTheme,
@@ -193,60 +156,38 @@ ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
       ),
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor: colors.cardSurface,
-      selectedItemColor: colors.primary,
-      unselectedItemColor: colors.textMuted,
+      backgroundColor: AppColors.mistyDockStart,
+      selectedItemColor: AppColors.mistyDockActive,
+      unselectedItemColor: AppColors.mistyDockInactive,
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: colors.isDark
-          ? const Color(0xDC16092E)
-          : const Color(0xECF5F1FC),
-      modalBackgroundColor: colors.isDark
-          ? const Color(0xDC16092E)
-          : const Color(0xECF5F1FC),
-      modalBarrierColor: colors.isDark
-          ? Colors.black.withValues(alpha: 0.44)
-          : const Color(0x4D1A0E33),
+      backgroundColor: const Color(0xF2CEDBE0),
+      modalBackgroundColor: const Color(0xF2CEDBE0),
+      modalBarrierColor: const Color(0x5213242C),
       surfaceTintColor: Colors.transparent,
       constraints: const BoxConstraints(maxWidth: 640),
-      dragHandleColor: colors.textMuted.withValues(alpha: 0.38),
+      dragHandleColor: colors.textMuted.withValues(alpha: 0.45),
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        side: BorderSide(
-          color: colors.isDark
-              ? Colors.white.withValues(alpha: 0.22)
-              : colors.glassBorder,
-          width: 1.1,
-        ),
+        side: BorderSide(color: colors.borderOutline, width: 1.1),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: colors.isDark
-          ? const Color(0xE61F0E3E)
-          : const Color(0xF2F7F4FD),
+      color: const Color(0xF5D2DFE3),
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: colors.isDark
-              ? Colors.white.withValues(alpha: 0.20)
-              : colors.glassBorder,
-          width: 1.0,
-        ),
+        side: BorderSide(color: colors.borderOutline, width: 1.0),
       ),
       textStyle: TextStyle(color: colors.textPrimary),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: colors.isDark
-          ? const Color(0xEB221044)
-          : const Color(0xF2F4EFFB),
-      contentTextStyle: TextStyle(color: colors.textPrimary),
+      backgroundColor: const Color(0xF21E323D),
+      contentTextStyle: const TextStyle(color: AppColors.mistyOnPrimary),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(
-          color: colors.isDark
-              ? Colors.white.withValues(alpha: 0.22)
-              : colors.glassBorder,
+          color: AppColors.mistyDockActive.withValues(alpha: 0.28),
           width: 1.0,
         ),
       ),
@@ -259,9 +200,7 @@ ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(
-          color: colors.isDark
-              ? AppColors.goldenYellow.withValues(alpha: 0.45)
-              : colors.borderOutline,
+          color: AppColors.mistyDockActive.withValues(alpha: 0.35),
           width: 1.0,
         ),
       ),
@@ -289,7 +228,7 @@ ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
           if (states.contains(WidgetState.selected)) {
             return BorderSide(
               color: colors.isDark
-                  ? AppColors.goldenYellow.withValues(alpha: 0.55)
+                  ? AppColors.mistyDockActive.withValues(alpha: 0.55)
                   : colors.primary,
               width: 1.2,
             );
@@ -328,7 +267,7 @@ ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
         backgroundColor: colors.primary,
         foregroundColor: colors.onPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: GoogleFonts.dmSans(
+        textStyle: GoogleFonts.inter(
           fontWeight: FontWeight.w700,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
@@ -357,13 +296,13 @@ ThemeData buildTheme([Brightness brightness = Brightness.dark]) {
   );
 }
 
-/// Membangun tema gelap Vice City Sunset.
-ThemeData buildDarkTheme() => buildTheme(Brightness.dark);
+/// Membangun tema tunggal Misty Pine — Hybrid Mix (alias kompatibilitas mundur).
+ThemeData buildDarkTheme() => buildTheme(Brightness.light);
 
-/// Membangun tema terang Vice City Daylight.
+/// Membangun tema tunggal Misty Pine — Hybrid Mix.
 ThemeData buildLightTheme() => buildTheme(Brightness.light);
 
-/// Token warna adaptif untuk Vice City Sunset (gelap) dan Vice City Daylight (terang).
+/// Token warna terpadu untuk **Misty Pine — Hybrid Mix**.
 @immutable
 class AppThemeColors extends ThemeExtension<AppThemeColors> {
   const AppThemeColors({
@@ -436,84 +375,47 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   final String heroBgAsset;
   final String coastalBgAsset;
 
-  static const viceCitySunset = AppThemeColors(
-    isDark: true,
-    bg: AppColors.bg,
-    cardSurface: AppColors.cardSurface,
-    surfaceContainer: AppColors.surfaceContainer,
-    featuredSurface: Color(0xFF341245),
-    featuredBorder: Color(0xFF7D2E6B),
-    glassSurface: Color(0x18FFFFFF),
-    glassBorder: Color(0x28FFFFFF),
-    glassHighlight: Color(0x40FFFFFF),
-    accentHeroStart: Color(0xFFA6145A),
-    accentHeroEnd: Color(0xFF4A0E4E),
-    borderOutline: AppColors.borderOutline,
-    inputBorder: Color(0xFF8B6BB8),
-    primary: AppColors.sage,
-    onPrimary: AppColors.midnightNavy,
-    accentSecondary: AppColors.neonCyan,
-    highlightGold: AppColors.goldenYellow,
-    heroBackground: AppColors.deepForest,
-    fabBackground: AppColors.sage,
-    fabForeground: AppColors.midnightNavy,
-    income: AppColors.incomeOnDark,
-    expense: AppColors.expenseOnDark,
+  /// Tema tunggal kanonikal: **Misty Pine — Hybrid Mix** (`DESIGN.md`).
+  /// Kanopi header, HeroCard, dan dock memakai tone medium-dark pine (#1C2D37 / #21343F),
+  /// sementara area baca & kartu memakai river-mist teduh (#C0CFD4 / #CDDADE) tanpa silau.
+  static const mistyPineHybrid = AppThemeColors(
+    isDark: false,
+    bg: AppColors.mistyCanvas,
+    cardSurface: AppColors.mistyCard,
+    surfaceContainer: AppColors.mistyRecessed,
+    featuredSurface: Color(0xFFC5D7DC),
+    featuredBorder: Color(0xFF7FA6AE),
+    glassSurface: Color(0xD6D2DFE3),
+    glassBorder: Color(0xFF9BB1B8),
+    glassHighlight: Color(0xC2EBF4F6),
+    accentHeroStart: AppColors.mistyHeroStart,
+    accentHeroEnd: AppColors.mistyHeroEnd,
+    borderOutline: AppColors.mistyBorder,
+    inputBorder: Color(0xFF5A7682),
+    primary: AppColors.mistyPrimary,
+    onPrimary: AppColors.mistyOnPrimary,
+    accentSecondary: AppColors.mistySecondary,
+    highlightGold: AppColors.warning,
+    heroBackground: AppColors.mistyHeroBg,
+    fabBackground: AppColors.mistyPrimary,
+    fabForeground: AppColors.mistyOnPrimary,
+    income: AppColors.income,
+    expense: AppColors.expense,
     warning: AppColors.warning,
-    transfer: Color(0xFF5EEAD4),
+    transfer: AppColors.mistyTransfer,
     onHeroIncome: AppColors.incomeOnDark,
     onHeroExpense: AppColors.expenseOnDark,
-    textPrimary: AppColors.softWhite,
-    textMuted: AppColors.mutedBlueGray,
-    headerCanopyTop: AppColors.headerCanopyTop,
-    headerCanopyBottom: AppColors.headerCanopyBottom,
-    verticalBgAsset: 'assets/images/vice_city_vertical_bg.jpg',
-    heroBgAsset: 'assets/images/vice_city_bg.jpg',
-    coastalBgAsset: 'assets/images/coastal_sunset_bg.jpg',
+    textPrimary: AppColors.mistyInk,
+    textMuted: AppColors.mistyMuted,
+    headerCanopyTop: AppColors.mistyCanopyTop,
+    headerCanopyBottom: AppColors.mistyCanopyBottom,
+    verticalBgAsset: 'assets/images/misty_pine_vertical_bg.jpg',
+    heroBgAsset: 'assets/images/misty_pine_hero_bg.jpg',
+    coastalBgAsset: 'assets/images/misty_pine_hero_bg.jpg',
   );
 
-  static const viceCityDaylight = AppThemeColors(
-    isDark: false,
-    bg: Color(0xFFEBE5F4),
-    cardSurface: Color(0xFFF3EFFA),
-    surfaceContainer: Color(0xFFE3DCF0),
-    featuredSurface: Color(0xFFE5DBF5),
-    featuredBorder: Color(0xFFC396B8),
-    glassSurface: Color(0xD6F6F3FB),
-    glassBorder: Color(0xFFCFC2E3),
-    glassHighlight: Color(0xE6FFFFFF),
-    accentHeroStart: Color(0xFF0A4DA6),
-    accentHeroEnd: Color(0xFF1B2A73),
-    borderOutline: Color(0xFFCBBEE0),
-    inputBorder: Color(0xFF715C90),
-    primary: Color(0xFFB81455),
-    onPrimary: Color(0xFFFAF7FD),
-    accentSecondary: Color(0xFF00636B),
-    highlightGold: Color(0xFF855300),
-    heroBackground: Color(0xFF0A4DA6),
-    fabBackground: Color(0xFFB81455),
-    fabForeground: Color(0xFFFAF7FD),
-    income: Color(0xFF046C4E),
-    expense: Color(0xFFB51038),
-    warning: Color(0xFF994300),
-    transfer: Color(0xFF0E6B64),
-    onHeroIncome: Color(0xFF6EE7B7),
-    onHeroExpense: Color(0xFFFECDD3),
-    textPrimary: Color(0xFF1A0E33),
-    textMuted: Color(0xFF4F3E6A),
-    headerCanopyTop: Color(0xFF0A3D73),
-    headerCanopyBottom: Color(0xFF0D2E5C),
-    verticalBgAsset: 'assets/images/vice_city_daylight_vertical_bg.jpg',
-    heroBgAsset: 'assets/images/vice_city_daylight_bg.jpg',
-    coastalBgAsset: 'assets/images/coastal_daylight_bg.jpg',
-  );
-
-  /// Alias kanonikal untuk kompatibilitas mundur
-  static const enchantedGlasshouse = viceCitySunset;
-  static const botanical = viceCitySunset;
-
-  /// Memetakan konstanta aksen palet gelap (misalnya dari engine non-context)
-  /// ke token tema aktif agar kontras tetap terjaga di Light Mode.
+  /// Memetakan konstanta aksen dari engine non-context ke token tema
+  /// Misty Pine — Hybrid Mix agar kontras WCAG AA tetap terjaga.
   Color resolveAccent(Color raw) {
     if (isDark) return raw;
     if (raw == AppColors.income ||
@@ -527,20 +429,22 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       return expense;
     }
     if (raw == AppColors.warning ||
-        raw == AppColors.sunsetOrange ||
+        raw == AppColors.warningOnDark ||
         raw == const Color(0xFFE8A33D)) {
       return warning;
     }
-    if (raw == AppColors.sage || raw == AppColors.sunsetMagenta) {
+    if (raw == AppColors.mistyPrimary) {
       return primary;
     }
-    if (raw == AppColors.neonCyan || raw == AppColors.freshSage) {
+    if (raw == AppColors.mistySecondary) {
       return accentSecondary;
     }
-    if (raw == AppColors.goldenYellow || raw == AppColors.dewMint) {
+    if (raw == AppColors.mistyDockActive) {
       return highlightGold;
     }
-    if (raw == const Color(0xFF5EEAD4) || raw == const Color(0xFF00897B)) {
+    if (raw == AppColors.mistyTransfer ||
+        raw == const Color(0xFF5EEAD4) ||
+        raw == const Color(0xFF00897B)) {
       return transfer;
     }
     return raw;
@@ -722,7 +626,8 @@ TextStyle appMonoStyle(
 /// Helper extension untuk mengakses token warna tema dan tipografi dari [BuildContext].
 extension ThemeContextX on BuildContext {
   AppThemeColors get themeColors =>
-      Theme.of(this).extension<AppThemeColors>() ?? AppThemeColors.botanical;
+      Theme.of(this).extension<AppThemeColors>() ??
+      AppThemeColors.mistyPineHybrid;
 
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
 

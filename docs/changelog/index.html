@@ -3,14 +3,14 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark light">
-  <title>Changelog | Wall o' Pay Release History (v1.0.0 to v3.10.4)</title>
-  <meta name="description" content="Complete release history of Wall o' Pay from v1.0.0 initial launch to v3.10.4. Search updates, filter by era or category, and inspect every milestone.">
-  <meta name="theme-color" content="#0E0521" id="meta-theme-color">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Changelog | Wall o' Pay Release History (v1.0.0 to v4.0.0)</title>
+  <meta name="description" content="Complete release history of Wall o' Pay from v1.0.0 initial launch to v4.0.0. Search updates, filter by era or category, and inspect every milestone.">
+  <meta name="theme-color" content="#1C2D37" id="meta-theme-color">
 
   <meta property="og:title" content="Wall o' Pay Changelog | Complete Release History">
-  <meta property="og:description" content="Explore every Wall o' Pay release from v1.0.0 to v3.10.4 with instant search, era filters, and milestone highlights.">
+  <meta property="og:description" content="Explore every Wall o' Pay release from v1.0.0 to v4.0.0 with instant search, era filters, and milestone highlights.">
   <meta property="og:image" content="https://hyenavia.github.io/wall-o-pay/images/og_banner.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hyenavia.github.io/wall-o-pay/changelog/">
@@ -25,28 +25,12 @@
 
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="changelog.css">
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("wop_theme");
-        if (saved === "daylight") {
-          document.documentElement.setAttribute("data-theme", "daylight");
-          var m = document.getElementById("meta-theme-color");
-          if (m) m.setAttribute("content", "#EBE5F4");
-        }
-      } catch (e) {}
-    })();
-  </script>
 </head>
 
 <body class="changelog-page">
   <div class="ambient-glass-bg" aria-hidden="true">
-    <div class="ambient-wallpaper ambient-wallpaper-sunset"></div>
-    <div class="ambient-wallpaper ambient-wallpaper-daylight"></div>
+    <div class="ambient-wallpaper ambient-wallpaper-pine"></div>
     <div class="ambient-scrim"></div>
-    <div class="ambient-orb ambient-orb-1"></div>
-    <div class="ambient-orb ambient-orb-2"></div>
-    <div class="ambient-orb ambient-orb-3"></div>
   </div>
   <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
 
@@ -54,13 +38,14 @@
     <div class="nav-wrap">
       <div class="brand-cluster">
         <a class="logo" href="../" data-home-link aria-label="Back to Wall o' Pay home">
-          <img src="../images/logo_wordmark.png" alt="Wall o' Pay" class="logo-wordmark-img" width="100" height="34">
+          <img src="../images/logo.webp" alt="" class="logo-mark-img" width="30" height="30" decoding="async">
+          <span class="brand-wordmark-text">Wall o' Pay</span>
         </a>
-        <span class="app-version-tag" id="cl-header-ver">v3.10.4</span>
+        <span class="app-version-tag" id="cl-header-ver">v4.0.0</span>
       </div>
 
       <nav aria-label="Changelog Navigation">
-        <ul class="nav-list">
+        <ul class="nav-list" id="main-nav-list">
           <li><a class="nav-link" href="../" data-home-link><span data-i18n="navBackHome">Home</span></a></li>
           <li><a class="nav-link on" href="#top" aria-current="page"><span data-i18n="navChangelog">Changelog</span></a></li>
           <li><a class="nav-link" href="#milestones"><span data-i18n="navMilestones">Milestones</span></a></li>
@@ -75,16 +60,6 @@
       </nav>
 
       <div class="header-action-group">
-        <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Switch theme between Dark Sunset and Daylight" title="Switch theme">
-          <svg class="theme-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path><path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path><path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-          <span class="theme-toggle-label" id="theme-toggle-label">Sunset</span>
-        </button>
         <div class="lang-switcher lang-switcher-header" role="group" aria-label="Language switcher">
           <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
@@ -97,7 +72,7 @@
           </svg>
           <span data-i18n="downloadApkShort">Download APK</span>
         </a>
-        <button type="button" class="mobile-toggle-btn" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <button type="button" class="mobile-toggle-btn" id="mobile-toggle" aria-label="Toggle navigation menu" aria-controls="main-nav-list" aria-expanded="false">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -106,6 +81,7 @@
           <span class="mobile-toggle-label" data-i18n="navMenuLabel">Menu</span>
         </button>
       </div>
+      <div class="scroll-progress-bar" aria-hidden="true"></div>
     </div>
   </header>
 
@@ -120,20 +96,20 @@
           <span data-i18n="backToLanding">Back to landing page</span>
         </a>
 
-        <p class="hero-meta" id="cl-hero-kicker" data-i18n="heroKicker">Complete release archive · v1.0.0 to v3.10.4</p>
+        <p class="hero-meta" id="cl-hero-kicker" data-i18n="heroKicker">Complete release archive · v1.0.0 to v4.0.0</p>
         <h1 class="cl-hero-title" data-i18n-html="heroTitle">Every update,<br><span class="hero-title-accent">clearly documented</span></h1>
         <p class="cl-hero-lead" data-i18n="heroLead">
-          Follow the full journey of Wall o' Pay from its first offline SQLite launch to the True Glassy V24 Vice City experience. Search any version, switch eras, or view major milestones at a glance.
+          Follow the full journey of Wall o' Pay from its first offline SQLite launch to the calm Misty Pine Hybrid Mix design system. Search any version, switch eras, or view major milestones at a glance.
         </p>
 
         <div class="cl-stats-grid" aria-label="Release statistics">
           <div class="cl-stat-card">
             <span class="cl-stat-label" data-i18n="statTotalLabel">Total releases</span>
-            <strong class="cl-stat-val" id="stat-total">195</strong>
+            <strong class="cl-stat-val" id="stat-total">208</strong>
           </div>
           <div class="cl-stat-card">
             <span class="cl-stat-label" data-i18n="statLatestLabel">Latest build</span>
-            <strong class="cl-stat-val cl-stat-accent" id="stat-latest">v3.10.4</strong>
+            <strong class="cl-stat-val cl-stat-accent" id="stat-latest">v4.0.0</strong>
           </div>
           <div class="cl-stat-card">
             <span class="cl-stat-label" data-i18n="statFirstLabel">First release</span>
@@ -152,21 +128,21 @@
           <span class="cl-milestones-hint" data-i18n="milestonesHint">Select a major turning point to jump straight to its release notes</span>
         </div>
         <div class="cl-milestone-row" id="cl-milestone-row">
+          <button type="button" class="cl-milestone-pill" data-jump="4.0.0">
+            <span class="cl-ms-ver">v4.0.0</span>
+            <span class="cl-ms-name" data-i18n="ms311">Misty Pine</span>
+          </button>
           <button type="button" class="cl-milestone-pill" data-jump="3.8.0">
             <span class="cl-ms-ver">v3.8.0</span>
             <span class="cl-ms-name" data-i18n="ms38">Glassy V24</span>
           </button>
-          <button type="button" class="cl-milestone-pill" data-jump="3.4.0">
-            <span class="cl-ms-ver">v3.4.0</span>
-            <span class="cl-ms-name" data-i18n="ms34">Daylight &amp; Theme</span>
-          </button>
           <button type="button" class="cl-milestone-pill" data-jump="3.0.0">
             <span class="cl-ms-ver">v3.0.0</span>
-            <span class="cl-ms-name" data-i18n="ms30">Vice City Sunset</span>
+            <span class="cl-ms-name" data-i18n="ms30">v3.0 Launch</span>
           </button>
           <button type="button" class="cl-milestone-pill" data-jump="2.5.0">
             <span class="cl-ms-ver">v2.5.0</span>
-            <span class="cl-ms-name" data-i18n="ms25">Glasshouse UI</span>
+            <span class="cl-ms-name" data-i18n="ms25">Visual Refresh</span>
           </button>
           <button type="button" class="cl-milestone-pill" data-jump="2.0.0">
             <span class="cl-ms-ver">v2.0.0</span>
@@ -207,6 +183,7 @@
           <div class="cl-filter-group" role="group" aria-label="Filter by era">
             <span class="cl-filter-label" data-i18n="filterEraLabel">Era</span>
             <button type="button" class="cl-chip active" data-era="all" aria-pressed="true" data-i18n="eraAll">All eras</button>
+            <button type="button" class="cl-chip" data-era="v4.x" aria-pressed="false">v4.x <span class="cl-chip-count" id="count-v4"></span></button>
             <button type="button" class="cl-chip" data-era="v3.x" aria-pressed="false">v3.x <span class="cl-chip-count" id="count-v3"></span></button>
             <button type="button" class="cl-chip" data-era="v2.x" aria-pressed="false">v2.x <span class="cl-chip-count" id="count-v2"></span></button>
             <button type="button" class="cl-chip" data-era="v1.x" aria-pressed="false">v1.x <span class="cl-chip-count" id="count-v1"></span></button>
@@ -258,13 +235,14 @@
       <div class="footer-top-grid">
         <div class="footer-brand">
           <div class="footer-logo-wrap">
-            <img src="../images/logo_wordmark.png" alt="Wall o' Pay" class="footer-wordmark-img" width="117" height="40">
+            <img src="../images/logo.webp" alt="" class="logo-mark-img" loading="lazy" decoding="async" width="30" height="30">
+            <span class="brand-wordmark-text footer-wordmark-text">Wall o' Pay</span>
           </div>
-          <p data-i18n="footerTagline">Your money, under your control. An offline-first personal finance application crafted in Indonesia with global multi-currency support.</p>
+          <p data-i18n="footerTagline">Clearer cashflow, calmer days. An offline-first personal finance application crafted in Indonesia with global multi-currency support.</p>
         </div>
 
         <div class="footer-col">
-          <h4 data-i18n="footerNavTitle">Navigation</h4>
+          <h3 data-i18n="footerNavTitle">Navigation</h3>
           <div class="footer-links">
             <a href="../" data-home-link data-i18n="navBackHome">Home</a>
             <a href="#milestones" data-i18n="navMilestones">Milestones</a>
@@ -273,7 +251,7 @@
         </div>
 
         <div class="footer-col">
-          <h4 data-i18n="footerCommunityTitle">Open source &amp; community</h4>
+          <h3 data-i18n="footerCommunityTitle">Open source &amp; community</h3>
           <div class="footer-links">
             <a href="https://github.com/hyenavia/wall-o-pay" target="_blank" rel="noopener" data-i18n="footerGithub">GitHub repository</a>
             <a href="https://github.com/hyenavia/wall-o-pay/releases" target="_blank" rel="noopener" data-i18n="footerReleases">GitHub Releases</a>
@@ -285,13 +263,13 @@
 
       <div class="footer-bottom-row">
         <div>Copyright &copy; 2026 <strong>Wall o' Pay</strong>. Open source under MIT License.</div>
-        <div>Built with Flutter, Drift SQLite, and Vice City Sunset &amp; Daylight themes.</div>
+        <div>Built with Flutter, Drift SQLite, and the Misty Pine Hybrid Mix design system.</div>
       </div>
     </div>
   </footer>
 
-  <script src="changelog-data.js"></script>
-  <script src="changelog.js"></script>
+  <script src="changelog-data.js" defer></script>
+  <script src="changelog.js" defer></script>
 </body>
 
 </html>

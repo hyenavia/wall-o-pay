@@ -166,7 +166,7 @@ class _GuestBackupNudgeBannerState
                   label: Text(context.tr('Backup Now')),
                   style: FilledButton.styleFrom(
                     backgroundColor: colors.warning,
-                    foregroundColor: colors.isDark ? AppColors.mossShadow : Colors.white,
+                    foregroundColor: colors.isDark ? AppColors.mistyCanopyTop : Colors.white,
                     visualDensity: VisualDensity.compact,
                   ),
                 ),

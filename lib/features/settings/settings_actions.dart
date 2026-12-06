@@ -114,7 +114,7 @@ class SettingsActions {
               ],
             ),
             backgroundColor: colors.isDark
-                ? AppColors.glasshouseGreen
+                ? AppColors.mistyHeroBg
                 : colors.income,
           ),
         );
@@ -166,7 +166,7 @@ class SettingsActions {
               ],
             ),
             backgroundColor: colors.isDark
-                ? AppColors.glasshouseGreen
+                ? AppColors.mistyHeroBg
                 : colors.income,
           ),
         );
@@ -197,7 +197,7 @@ class SettingsActions {
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: colors.isDark
-                ? AppColors.glasshouseGreen
+                ? AppColors.mistyHeroBg
                 : colors.income,
           ),
         );
@@ -529,7 +529,7 @@ class SettingsActions {
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(
-              'assets/new_asset/poses/pose_09.png',
+              'assets/new_asset/expression/expression_09.png',
               height: 72,
               fit: BoxFit.contain,
             ),

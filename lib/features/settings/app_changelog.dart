@@ -46,10 +46,156 @@ class ReleaseEntry {
 class AppChangelog {
   static const List<ReleaseEntry> releases = [
     ReleaseEntry(
+      version: '4.0.0',
+      dateEn: 'December 7, 2026',
+      dateId: '7 Desember 2026',
+      isCurrent: true,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn:
+              'Misty Pine — Hybrid Mix Era Launch — Complete visual overhaul to the calm Alpine Pine & River Mist design system, paired with the Vault Lock splash screen, transparent Android launcher icon, and Mint Tap notification chime.',
+          textId:
+              'Peluncuran Era Misty Pine — Hybrid Mix — Perombakan visual menyeluruh ke sistem desain Alpine Pine & River Mist yang tenang, dipadukan dengan splash screen Vault Lock, ikon peluncur Android transparan, dan nada notifikasi Mint Tap.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn:
+              'Unified Brand Identity & Legacy Cleanup — Standardized the official tagline ("Clearer cashflow, calmer days.") across the app and web portal while retiring all legacy Vice City and Botanical theme aliases.',
+          textId:
+              'Identitas Merek Terpadu & Pembersihan Legacy — Menyatukan tagline resmi ("Arus kas lebih jernih, hari lebih tenang.") di seluruh aplikasi dan portal web serta membersihkan seluruh alias tema lama.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.11.4',
+      dateEn: 'December 7, 2026',
+      dateId: '7 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn:
+              'Completed the Misty Pine — Hybrid Mix brand rewrite across Flutter UI, docs, web landing page, and PWA metadata, unifying the official tagline to "Clearer cashflow, calmer days." and improving Settings profile card readability.',
+          textId:
+              'Menyelesaikan penulisan ulang branding Misty Pine — Hybrid Mix di seluruh antarmuka Flutter, dokumentasi, landing page web, dan metadata PWA dengan menyatukan tagline resmi menjadi "Arus kas lebih jernih, hari lebih tenang." serta meningkatkan kontras kartu profil Pengaturan.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn:
+              'Refined the landing page hero mascot proportions so Wendy sits cleanly within the viewport and removed the redundant key-art banner section, plus added a v3.11.0 Misty Pine milestone to the web changelog.',
+          textId:
+              'Menyesuaikan ukuran maskot Wendy di hero landing page agar proporsional dan tidak menyentuh navbar/tepi bawah, menghapus bagian banner key-art yang berlebih, serta menambahkan milestone v3.11.0 Misty Pine di halaman changelog web.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn:
+              'Migrated all source and test modules to canonical Misty Pine color tokens (AppColors.misty*, AppThemeColors.mistyPineHybrid) and removed retired legacy theme aliases, dead localization keys, and the obsolete .ideas/ folder.',
+          textId:
+              'Memigrasikan seluruh kode sumber dan pengujian ke token warna kanonikal Misty Pine (AppColors.misty*, AppThemeColors.mistyPineHybrid) serta membersihkan seluruh alias tema lama, kunci lokalisasi usang, dan folder konsep .ideas/.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.11.3',
+      dateEn: 'December 7, 2026',
+      dateId: '7 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn:
+              'Refined the Flutter Splash Screen footer to float seamlessly over the Dark Alpine Pine canopy (removing the contrasting light bottom box and unifying the bottom navigation bar to #12232B) while preserving the 3-layer Vault Lock emblem and 9-glyph kinetic wordmark.',
+          textId:
+              'Merapikan footer Splash Screen Flutter agar menyatu transparan di atas kanopi Dark Alpine Pine (menghapus kotak terang di bawah dan menyamakan bilah navigasi sistem ke #12232B) dengan tetap mempertahankan emblem Vault Lock 3-layer dan wordmark kinetik 9-glyph.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn:
+              'Switched Android Home Screen launcher icons to a clean transparent floating emblem generated from logo.png (with #12232B iOS fallback) and updated BrandMark to BoxFit.contain.',
+          textId:
+              'Mengubah ikon Home Screen Android menjadi emblem transparan tanpa kotak latar belakang langsung dari logo.png (dengan latar iOS #12232B) serta memperbarui BrandMark ke BoxFit.contain.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.11.2',
+      dateEn: 'December 7, 2026',
+      dateId: '7 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn:
+              'Upgraded the Flutter Splash Screen to Vault Lock — Misty Pine Hybrid Mix with 3-layer converging emblem, 9-glyph kinetic wordmark with eucalyptus apostrophe snap, Shaded River-Mist footer deck, and Android 12+ native splash handoff.',
+          textId:
+              'Memperbarui Splash Screen Flutter ke Vault Lock — Misty Pine Hybrid Mix dengan emblem 3-layer konvergen, wordmark kinetik 9-glyph beraksen apostrof eucalyptus, dek bawah Shaded River-Mist, dan handoff native splash Android 12+.',
+        ),
+        ChangeItem(
+          type: ChangeType.added,
+          textEn:
+              'Added the custom Mint Tap notification chime (G5 → D6 glass-marimba) across all Android reminder and alert channels with automatic legacy channel cleanup and R8 shrink protection.',
+          textId:
+              'Menambahkan ringtone notifikasi khusus Mint Tap (glass-marimba G5 → D6) pada seluruh channel pengingat & peringatan Android lengkap dengan pembersihan channel lama dan proteksi R8.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.11.1',
+      dateEn: 'December 6, 2026',
+      dateId: '6 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn:
+              'Streamlined all mascot illustrations across the app and web showcase to the 10 Misty Pine expression assets and unified all logos & launcher icons around the single logo.png emblem paired with crisp Outfit typography.',
+          textId:
+              'Menyederhanakan seluruh ilustrasi maskot di aplikasi & web menjadi 10 aset ekspresi Misty Pine serta menyatukan seluruh logo & ikon launcher menggunakan satu emblem logo.png bersama tipografi Outfit.',
+        ),
+        ChangeItem(
+          type: ChangeType.fixed,
+          textEn:
+              'Removed all remaining legacy purple gradients, orbs, and obsolete daylight rules from the web landing page and changelog stylesheets.',
+          textId:
+              'Menghapus seluruh sisa gradien, orb, dan aturan warna ungu tema lama pada landing page dan halaman changelog web.',
+        ),
+      ],
+    ),
+    ReleaseEntry(
+      version: '3.11.0',
+      dateEn: 'December 6, 2026',
+      dateId: '6 Desember 2026',
+      isCurrent: false,
+      changes: [
+        ChangeItem(
+          type: ChangeType.added,
+          textEn:
+              'Introduced the unified Misty Pine — Hybrid Mix design system (DESIGN.md): deep alpine pine header canopy, smoked-glass Hero Card, and floating pine dock paired with low-glare shaded river-mist reading surfaces (100% WCAG AA verified), without altering existing screen layouts.',
+          textId:
+              'Hadir dengan sistem desain tunggal Misty Pine — Hybrid Mix (DESIGN.md): kanopi header pinus gelap-lembut, Hero Card kaca gelap, dan dock pinus melayang berpadu dengan area baca river-mist teduh tanpa silau (terverifikasi WCAG AA 100%), tanpa mengubah tata letak layar yang sudah ada.',
+        ),
+        ChangeItem(
+          type: ChangeType.added,
+          textEn:
+              'Rebuilt the Flutter Splash Screen in a calm staged style with a breathing eucalyptus halo, luminous wordmark sheen sweep, seamless #12232B Android cold-start backdrop, and refreshed Misty Pine brand, launcher icons, and mascot poses/expressions.',
+          textId:
+              'Membangun ulang Splash Screen Flutter bergaya tenang bertahap dengan breathing halo eucalyptus, efek kilau wordmark, latar cold-start Android #12232B yang menyatu mulus, serta pembaruan aset logo, ikon launcher, dan pose/ekspresi maskot Misty Pine.',
+        ),
+        ChangeItem(
+          type: ChangeType.changed,
+          textEn:
+              'Unified theme rendering into a single Misty Pine Hybrid Mix mode (removing the Sunset/Daylight switcher from Settings and NavigationRail) and redesigned the Web Landing Page & Changelog (docs/) to match.',
+          textId:
+              'Menyatukan tampilan ke satu tema tunggal Misty Pine Hybrid Mix (menghapus tombol ganti tema Sunset/Daylight di Pengaturan dan NavigationRail) serta menyelaraskan desain Web Landing Page & Changelog (docs/).',
+        ),
+      ],
+    ),
+    ReleaseEntry(
       version: '3.10.4',
       dateEn: 'December 2, 2026',
       dateId: '2 Desember 2026',
-      isCurrent: true,
+      isCurrent: false,
       changes: [
         ChangeItem(
           type: ChangeType.fixed,

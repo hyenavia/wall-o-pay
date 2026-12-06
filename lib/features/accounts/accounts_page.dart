@@ -420,7 +420,7 @@ class AccountsPage extends ConsumerWidget {
                 StaggeredFadeSlide(
                   delay: const Duration(milliseconds: 70),
                   child: EmptyStateCard(
-                    illustrationAsset: 'assets/new_asset/poses/pose_01.png',
+                    illustrationAsset: 'assets/new_asset/expression/expression_08.png',
                     icon: Icons.account_balance_wallet_outlined,
                     title: context.tr('No accounts yet'),
                     subtitle: context.tr('Cash, bank, and e-wallet balances'),

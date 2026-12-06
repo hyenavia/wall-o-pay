@@ -449,7 +449,7 @@ PhosphorDuotoneIconData? phosphorForIcon(IconData icon) {
 PhosphorDuotoneIconData phosphorForCategoryOrIcon(String? key, IconData icon) =>
     phosphorForKey(key) ?? phosphorForIcon(icon) ?? PhosphorIconsDuotone.squaresFour;
 
-/// Ikon Phosphor Duotone adaptif yang otomatis menyesuaikan layer duotone untuk tema Sunset & Daylight.
+/// Ikon Phosphor Duotone adaptif yang otomatis menyesuaikan layer duotone untuk tema Misty Pine (Hybrid Mix).
 class AppDuotoneIcon extends StatelessWidget {
   final PhosphorDuotoneIconData icon;
   final double size;

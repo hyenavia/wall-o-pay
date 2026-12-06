@@ -13,7 +13,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphor_glyphs/phosphor_glyphs.dart';
 
 import 'core/brand.dart';
-import 'core/icons.dart';
 import 'core/l10n.dart';
 import 'core/theme.dart';
 import 'core/widgets.dart';
@@ -41,8 +40,8 @@ import 'features/security/lock_screen.dart';
 import 'features/transactions/transaction_form.dart';
 import 'features/transactions/transactions_page.dart';
 
-/// Widget root `MaterialApp` yang mengatur tema Botanical Forest, bahasa aktif,
-/// dan delegasi lokalisasi aplikasi.
+/// Widget root `MaterialApp` yang mengatur tema tunggal Misty Pine (Hybrid Mix),
+/// bahasa aktif, dan delegasi lokalisasi aplikasi.
 class WallOPayApp extends ConsumerWidget {
   const WallOPayApp({super.key});
 
@@ -54,9 +53,9 @@ class WallOPayApp extends ConsumerWidget {
       title: "Wall o' Pay",
       scaffoldMessengerKey: rootScaffoldMessengerKey,
       debugShowCheckedModeBanner: false,
-      themeMode: prefs.themeMode,
-      theme: buildLightTheme(),
-      darkTheme: buildDarkTheme(),
+      themeMode: ThemeMode.light,
+      theme: buildTheme(),
+      darkTheme: buildTheme(),
       locale: Locale(prefs.localeCode),
       supportedLocales: AppLocale.supported,
       localizationsDelegates: [
@@ -68,7 +67,7 @@ class WallOPayApp extends ConsumerWidget {
   }
 }
 
-/// Menampilkan layar splash bertema Vice City, lalu lanjut ke gerbang autentikasi.
+/// Menampilkan layar splash bertema Misty Pine, lalu lanjut ke gerbang autentikasi.
 class _Root extends StatefulWidget {
   const _Root();
 
@@ -350,12 +349,8 @@ class _HomeShellState extends ConsumerState<HomeShell>
 
     Widget item(int i, PhosphorDuotoneIconData icon, String label) {
       final selected = index == i;
-      final activeColor = colors.isDark
-          ? AppColors.goldenYellow
-          : colors.primary;
-      final inactiveColor = colors.isDark
-          ? AppColors.mutedBlueGray.withValues(alpha: 0.78)
-          : colors.textMuted;
+      const activeColor = AppColors.mistyDockActive;
+      final inactiveColor = AppColors.mistyDockInactive.withValues(alpha: 0.80);
 
       final iconColor = selected ? activeColor : inactiveColor;
       final iconWidget = AnimatedContainer(
@@ -366,21 +361,19 @@ class _HomeShellState extends ConsumerState<HomeShell>
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
         decoration: BoxDecoration(
           color: selected
-              ? activeColor.withValues(alpha: colors.isDark ? 0.22 : 0.16)
+              ? activeColor.withValues(alpha: 0.20)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: selected
-                ? activeColor.withValues(alpha: colors.isDark ? 0.42 : 0.34)
+                ? activeColor.withValues(alpha: 0.36)
                 : Colors.transparent,
             width: 1.0,
           ),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: activeColor.withValues(
-                      alpha: colors.isDark ? 0.22 : 0.14,
-                    ),
+                    color: activeColor.withValues(alpha: 0.18),
                     blurRadius: 10,
                     offset: const Offset(0, 2),
                   ),
@@ -490,12 +483,10 @@ class _HomeShellState extends ConsumerState<HomeShell>
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: borderRadius,
-                          gradient: LinearGradient(
+                          gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: dlgColors.isDark
-                                ? const [Color(0xC8261046), Color(0xB8120726)]
-                                : const [Color(0xE8F7F4FC), Color(0xD8EBE4F7)],
+                            colors: [Color(0xF0D2DEE2), Color(0xE6C3D2D7)],
                           ),
                         ),
                         child: Stack(
@@ -688,22 +679,18 @@ class _HomeShellState extends ConsumerState<HomeShell>
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: colors.isDark
-                  ? [AppColors.sunsetMagenta, colors.accentHeroStart]
-                  : [colors.primary, AppColors.sunsetMagenta],
+              colors: [AppColors.mistyPrimary, AppColors.mistyHeroStart],
             ),
             border: Border.all(
-              color: Colors.white.withValues(
-                alpha: colors.isDark ? 0.38 : 0.55,
-              ),
-              width: 1.5,
+              color: AppColors.mistyDockActive.withValues(alpha: 0.45),
+              width: 1.4,
             ),
             boxShadow: [
               BoxShadow(
-                color: colors.primary.withValues(alpha: 0.40),
+                color: AppColors.mistyCanopyTop.withValues(alpha: 0.42),
                 blurRadius: 16,
                 offset: const Offset(0, 4),
               ),
@@ -799,26 +786,21 @@ class _HomeShellState extends ConsumerState<HomeShell>
                                 child: CustomPaint(
                                   foregroundPainter: GlassRimBorderPainter(
                                     radius: railRadius,
-                                    isDark: colors.isDark,
+                                    isDark: true,
                                     featured: true,
                                     strokeWidth: 1.2,
-                                    accentColor: colors.primary,
+                                    accentColor: AppColors.mistyDockActive,
                                   ),
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
                                       borderRadius: railBorderRadius,
-                                      gradient: LinearGradient(
+                                      gradient: const LinearGradient(
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
-                                        colors: colors.isDark
-                                            ? const [
-                                                Color(0xC8240E42),
-                                                Color(0xB8120726),
-                                              ]
-                                            : const [
-                                                Color(0xE8F7F4FC),
-                                                Color(0xD8EBE4F7),
-                                              ],
+                                        colors: [
+                                          AppColors.mistyDockStart,
+                                          AppColors.mistyDockEnd,
+                                        ],
                                       ),
                                     ),
                                     child: SingleChildScrollView(
@@ -830,43 +812,34 @@ class _HomeShellState extends ConsumerState<HomeShell>
                                         child: NavigationRail(
                                           extended: effectiveExtended,
                                           backgroundColor: Colors.transparent,
-                                          indicatorColor: colors.isDark
-                                              ? AppColors.goldenYellow
-                                                    .withValues(alpha: 0.22)
-                                              : colors.primary.withValues(
-                                                  alpha: 0.16,
-                                                ),
+                                          indicatorColor: AppColors
+                                              .mistyDockActive
+                                              .withValues(alpha: 0.20),
                                           indicatorShape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(
                                               16,
                                             ),
                                             side: BorderSide(
-                                              color:
-                                                  (colors.isDark
-                                                          ? AppColors
-                                                                .goldenYellow
-                                                          : colors.primary)
-                                                      .withValues(alpha: 0.35),
+                                              color: AppColors.mistyDockActive
+                                                  .withValues(alpha: 0.36),
                                               width: 1.0,
                                             ),
                                           ),
                                           labelType: effectiveExtended
                                               ? NavigationRailLabelType.none
                                               : NavigationRailLabelType.all,
-                                          selectedLabelTextStyle: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w700,
-                                            color: colors.isDark
-                                                ? AppColors.goldenYellow
-                                                : colors.primary,
-                                          ),
+                                          selectedLabelTextStyle:
+                                              const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w700,
+                                                color:
+                                                    AppColors.mistyDockActive,
+                                              ),
                                           unselectedLabelTextStyle: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w500,
-                                            color: colors.isDark
-                                                ? AppColors.mutedBlueGray
-                                                      .withValues(alpha: 0.84)
-                                                : colors.textMuted,
+                                            color: AppColors.mistyDockInactive
+                                                .withValues(alpha: 0.84),
                                           ),
                                           leading: Column(
                                             mainAxisSize: MainAxisSize.min,
@@ -883,9 +856,15 @@ class _HomeShellState extends ConsumerState<HomeShell>
                                                   height: 30,
                                                   decoration: BoxDecoration(
                                                     shape: BoxShape.circle,
-                                                    color: colors.glassSurface,
+                                                    color: Colors.white
+                                                        .withValues(
+                                                          alpha: 0.10,
+                                                        ),
                                                     border: Border.all(
-                                                      color: colors.glassBorder,
+                                                      color: Colors.white
+                                                          .withValues(
+                                                            alpha: 0.18,
+                                                          ),
                                                     ),
                                                   ),
                                                   child: Icon(
@@ -895,7 +874,8 @@ class _HomeShellState extends ConsumerState<HomeShell>
                                                         : Icons
                                                               .chevron_right_rounded,
                                                     size: 18,
-                                                    color: colors.textPrimary,
+                                                    color: AppColors
+                                                        .mistyOnPrimary,
                                                   ),
                                                 ),
                                                 onPressed: () => setState(
@@ -911,40 +891,6 @@ class _HomeShellState extends ConsumerState<HomeShell>
                                               const SizedBox(height: 12),
                                             ],
                                           ),
-                                          trailing: Expanded(
-                                            child: Align(
-                                              alignment: Alignment.bottomCenter,
-                                              child: Padding(
-                                                padding: const EdgeInsets.only(
-                                                  bottom: 10,
-                                                ),
-                                                child: IconButton(
-                                                  tooltip: context.tr('Theme'),
-                                                  onPressed: () {
-                                                    final nextMode =
-                                                        colors.isDark
-                                                        ? ThemeMode.light
-                                                        : ThemeMode.dark;
-                                                    ref
-                                                        .read(
-                                                          appPrefsProvider
-                                                              .notifier,
-                                                        )
-                                                        .setThemeMode(nextMode);
-                                                  },
-                                                  icon: AppDuotoneIcon(
-                                                    colors.isDark
-                                                        ? PhosphorIconsDuotone
-                                                              .sun
-                                                        : PhosphorIconsDuotone
-                                                              .moonStars,
-                                                    size: 20,
-                                                    color: colors.textMuted,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
                                           selectedIndex: railSelectedIndex,
                                           onDestinationSelected: (railIdx) =>
                                               notifier.set(tabs[railIdx].$1),
@@ -954,37 +900,25 @@ class _HomeShellState extends ConsumerState<HomeShell>
                                                 icon: PhosphorDuotoneIcon(
                                                   t.$2,
                                                   size: 24,
-                                                  color: colors.isDark
-                                                      ? AppColors.mutedBlueGray
-                                                            .withValues(
-                                                              alpha: 0.84,
-                                                            )
-                                                      : colors.textMuted,
-                                                  secondaryColor:
-                                                      (colors.isDark
-                                                              ? AppColors
-                                                                    .mutedBlueGray
-                                                              : colors
-                                                                    .textMuted)
-                                                          .withValues(
-                                                            alpha: 0.14,
-                                                          ),
+                                                  color: AppColors
+                                                      .mistyDockInactive
+                                                      .withValues(alpha: 0.84),
+                                                  secondaryColor: AppColors
+                                                      .mistyDockInactive
+                                                      .withValues(alpha: 0.16),
                                                 ),
-                                                selectedIcon: PhosphorDuotoneIcon(
-                                                  t.$2,
-                                                  size: 24,
-                                                  color: colors.isDark
-                                                      ? AppColors.goldenYellow
-                                                      : colors.primary,
-                                                  secondaryColor:
-                                                      (colors.isDark
-                                                              ? AppColors
-                                                                    .goldenYellow
-                                                              : colors.primary)
+                                                selectedIcon:
+                                                    PhosphorDuotoneIcon(
+                                                      t.$2,
+                                                      size: 24,
+                                                      color: AppColors
+                                                          .mistyDockActive,
+                                                      secondaryColor: AppColors
+                                                          .mistyDockActive
                                                           .withValues(
-                                                            alpha: 0.30,
+                                                            alpha: 0.28,
                                                           ),
-                                                ),
+                                                    ),
                                                 label: Text(t.$3),
                                               ),
                                           ],
@@ -1041,20 +975,21 @@ class _HomeShellState extends ConsumerState<HomeShell>
                     child: CustomPaint(
                       foregroundPainter: GlassRimBorderPainter(
                         radius: 28,
-                        isDark: colors.isDark,
+                        isDark: true,
                         featured: true,
                         strokeWidth: 1.2,
-                        accentColor: colors.primary,
+                        accentColor: AppColors.mistyDockActive,
                       ),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(28),
-                          gradient: LinearGradient(
+                          gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: colors.isDark
-                                ? const [Color(0xDC200D3B), Color(0xCC120726)]
-                                : const [Color(0xECF7F4FC), Color(0xDEEBE4F7)],
+                            colors: [
+                              AppColors.mistyDockStart,
+                              AppColors.mistyDockEnd,
+                            ],
                           ),
                         ),
                         child: Row(

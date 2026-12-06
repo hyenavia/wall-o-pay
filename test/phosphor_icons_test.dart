@@ -35,8 +35,8 @@ void main() {
 
   group('Phosphor Duotone widget adaptation', () {
     for (final entry in <String, ThemeData>{
-      'Vice City Sunset (Dark)': buildDarkTheme(),
-      'Vice City Daylight (Light)': buildLightTheme(),
+      'Misty Pine (Default)': buildTheme(),
+      'Misty Pine (Light alias)': buildLightTheme(),
     }.entries) {
       testWidgets('CategoryBadge and AppChip render PhosphorDuotoneIcon without Image in ${entry.key}', (
         tester,

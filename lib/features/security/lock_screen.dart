@@ -231,13 +231,13 @@ class PinPad extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 7),
                 decoration: ShapeDecoration(
                   color: i < value.length
-                      ? const Color(0xFF6EE7B7)
+                      ? AppColors.incomeOnDark
                       : Colors.white.withValues(alpha: 0.22),
                   shape: const CircleBorder(),
                   shadows: i < value.length
                       ? [
                           BoxShadow(
-                            color: const Color(0xFF6EE7B7).withValues(alpha: 0.45),
+                            color: AppColors.incomeOnDark.withValues(alpha: 0.45),
                             blurRadius: 8,
                             spreadRadius: 1,
                           ),
@@ -267,7 +267,7 @@ class PinPad extends StatelessWidget {
                       message: biometricTooltip ?? '',
                       child: Icon(
                         biometricIcon,
-                        color: const Color(0xFF6EE7B7),
+                        color: AppColors.incomeOnDark,
                         size: 28,
                       ),
                     ),
@@ -466,19 +466,14 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                 colors.coastalBgAsset,
                 fit: BoxFit.cover,
               ),
-              // Signature Dark / Ocean Sapphire Gradient Overlay
+              // Signature Misty Pine Gradient Overlay
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: colors.isDark
-                        ? [
-                            AppColors.midnightNavy.withValues(alpha: 0.88),
-                            AppColors.midnightNavy.withValues(alpha: 0.96),
-                          ]
-                        : [
-                            const Color(0xFF0A4DA6).withValues(alpha: 0.82),
-                            const Color(0xFF082E6E).withValues(alpha: 0.94),
-                          ],
+                    colors: [
+                      AppColors.mistyCanopyTop.withValues(alpha: 0.86),
+                      AppColors.mistyHeroEnd.withValues(alpha: 0.95),
+                    ],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -632,16 +627,11 @@ class _PinFlowState extends State<_PinFlow> {
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: colors.isDark
-                ? const [
-                    AppColors.deepForest,
-                    Color(0xFF0F241A),
-                  ]
-                : const [
-                    Color(0xFF0A4DA6),
-                    Color(0xFF082E6E),
-                  ],
+          gradient: const LinearGradient(
+            colors: [
+              AppColors.mistyCanopyTop,
+              AppColors.mistyHeroEnd,
+            ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),

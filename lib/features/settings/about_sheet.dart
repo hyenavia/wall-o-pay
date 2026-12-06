@@ -1,5 +1,5 @@
 /// Modal bottom sheet "Tentang Wall o' Pay" ([AboutWallOPaySheet]) yang menampilkan
-/// informasi versi, filosofi desain Vice City Sunset, fitur utama, dan tautan repositori.
+/// informasi versi, filosofi desain Misty Pine (Hybrid Mix), fitur utama, dan tautan repositori.
 library;
 
 import 'package:flutter/material.dart';
@@ -30,9 +30,9 @@ class AboutWallOPaySheet extends StatelessWidget {
     final colors = context.themeColors;
     final mutedColor = colors.textMuted;
     final borderColor = colors.borderOutline;
-    final sectionGold = colors.isDark ? AppColors.goldenYellow : colors.primary;
+    final sectionGold = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     final sectionAccent = colors.isDark
-        ? AppColors.dewMint
+        ? AppColors.mistyDockActive
         : colors.accentSecondary;
 
     return DraggableScrollableSheet(
@@ -104,16 +104,22 @@ class AboutWallOPaySheet extends StatelessWidget {
                               horizontal: 20,
                               vertical: 20,
                             ),
-                      decoration: colors.isDark
-                          ? null
-                          : BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [Color(0xFF0A4DA6), Color(0xFF082E6E)],
-                              ),
-                              borderRadius: BorderRadius.circular(22),
-                            ),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            AppColors.mistyHeroStart,
+                            AppColors.mistyHeroEnd,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: AppColors.mistyDockActive.withValues(
+                            alpha: 0.24,
+                          ),
+                        ),
+                      ),
                       child: Column(
                         children: [
                           Container(
@@ -144,13 +150,14 @@ class AboutWallOPaySheet extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            child: Image.asset(
-                              'assets/new_asset/custom_text/logo_wordmark_tropical_neon.png',
-                              height: 36,
-                              fit: BoxFit.contain,
-                            ),
+                          Text(
+                            "Wall o' Pay",
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.4,
+                                  color: AppColors.mistyOnPrimary,
+                                ),
                           ),
                           const SizedBox(height: 8),
                           Container(
@@ -159,12 +166,12 @@ class AboutWallOPaySheet extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.sunsetMagenta.withValues(
-                                alpha: 0.25,
+                              color: AppColors.mistyPrimary.withValues(
+                                alpha: 0.35,
                               ),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppColors.goldenYellow.withValues(
+                                color: AppColors.mistyDockActive.withValues(
                                   alpha: 0.45,
                                 ),
                               ),
@@ -174,13 +181,13 @@ class AboutWallOPaySheet extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.goldenYellow,
+                                color: AppColors.mistyDockActive,
                               ),
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            context.tr('Your money, under your control.'),
+                            context.tr('Clearer cashflow, calmer days.'),
                             style: TextStyle(
                               fontSize: 13,
                               color: colors.isDark
@@ -202,7 +209,7 @@ class AboutWallOPaySheet extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Image.asset(
-                            'assets/new_asset/ui/dashboard_greeting.png',
+                            'assets/new_asset/expression/expression_01.png',
                             width: 28,
                             height: 28,
                             fit: BoxFit.contain,
@@ -211,7 +218,7 @@ class AboutWallOPaySheet extends StatelessWidget {
                           Expanded(
                             child: Text(
                               context.tr(
-                                'Bold clarity, steady rhythm, and full control over every move.',
+                                'Quiet clarity, steady rhythm, and calm control over every move.',
                               ),
                               style: TextStyle(
                                 fontSize: 13,
@@ -239,7 +246,7 @@ class AboutWallOPaySheet extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       context.tr(
-                        'Wall o\' Pay was built with a singular vision: managing personal finances should feel bold, effortless, and crystal clear—never cluttered or intimidating. Here is the meaning behind our identity:',
+                        'Wall o\' Pay was built with a singular vision: managing personal finances should feel calm, effortless, and crystal clear—never cluttered or intimidating. Here is the meaning behind our identity:',
                       ),
                       style: TextStyle(
                         fontSize: 12.5,
@@ -252,24 +259,25 @@ class AboutWallOPaySheet extends StatelessWidget {
                     // Official Wendy Mascot Card
                     Container(
                       decoration: BoxDecoration(
-                        gradient: colors.isDark
-                            ? null
-                            : const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [Color(0xFF0A4DA6), Color(0xFF082E6E)],
-                              ),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            AppColors.mistyHeroStart,
+                            AppColors.mistyHeroEnd,
+                          ],
+                        ),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: AppColors.sunsetMagenta.withValues(
-                            alpha: 0.45,
+                          color: AppColors.mistyDockActive.withValues(
+                            alpha: 0.32,
                           ),
                           width: 1.2,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.sunsetMagenta.withValues(
-                              alpha: 0.15,
+                            color: AppColors.mistyCanopyTop.withValues(
+                              alpha: 0.22,
                             ),
                             blurRadius: 18,
                             offset: const Offset(0, 4),
@@ -281,13 +289,9 @@ class AboutWallOPaySheet extends StatelessWidget {
                         children: [
                           Positioned.fill(
                             child: Image.asset(
-                              colors.isDark
-                                  ? 'assets/new_asset/background/vice_city_background.png'
-                                  : colors.heroBgAsset,
+                              colors.heroBgAsset,
                               fit: BoxFit.cover,
-                              opacity: AlwaysStoppedAnimation(
-                                colors.isDark ? 0.28 : 0.22,
-                              ),
+                              opacity: const AlwaysStoppedAnimation(0.24),
                             ),
                           ),
                           Padding(
@@ -295,7 +299,7 @@ class AboutWallOPaySheet extends StatelessWidget {
                             child: Row(
                               children: [
                                 Image.asset(
-                                  'assets/new_asset/poses/pose_10.png',
+                                  'assets/new_asset/expression/expression_10.png',
                                   width: 72,
                                   height: 90,
                                   fit: BoxFit.contain,
@@ -309,9 +313,20 @@ class AboutWallOPaySheet extends StatelessWidget {
                                       Row(
                                         children: [
                                           Image.asset(
-                                            'assets/new_asset/custom_text/logo_wordmark_glossy_neon.png',
+                                            'assets/images/logo.png',
                                             height: 18,
+                                            width: 18,
                                             fit: BoxFit.contain,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          const Text(
+                                            "Wall o' Pay",
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: -0.2,
+                                              color: AppColors.mistyOnPrimary,
+                                            ),
                                           ),
                                           const SizedBox(width: 6),
                                           Container(
@@ -320,12 +335,12 @@ class AboutWallOPaySheet extends StatelessWidget {
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppColors.neonCyan
-                                                  .withValues(alpha: 0.20),
+                                              color: AppColors.mistyDockActive
+                                                  .withValues(alpha: 0.18),
                                               borderRadius:
                                                   BorderRadius.circular(6),
                                               border: Border.all(
-                                                color: AppColors.neonCyan
+                                                color: AppColors.mistyDockActive
                                                     .withValues(alpha: 0.40),
                                               ),
                                             ),
@@ -334,7 +349,8 @@ class AboutWallOPaySheet extends StatelessWidget {
                                               style: TextStyle(
                                                 fontSize: 10,
                                                 fontWeight: FontWeight.w700,
-                                                color: AppColors.neonCyan,
+                                                color:
+                                                    AppColors.mistyDockActive,
                                               ),
                                             ),
                                           ),
@@ -354,15 +370,13 @@ class AboutWallOPaySheet extends StatelessWidget {
                                       const SizedBox(height: 4),
                                       Text(
                                         context.tr(
-                                          'Meet Wendy, your trusted companion navigating cashflow with Vice City Sunset style and confidence.',
+                                          'Meet Wendy, your calm companion navigating daily cashflow with Misty Pine clarity and ease.',
                                         ),
                                         style: TextStyle(
                                           fontSize: 12,
-                                          color: colors.isDark
-                                              ? AppColors.mutedBlueGray
-                                              : Colors.white.withValues(
-                                                  alpha: 0.85,
-                                                ),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.85,
+                                          ),
                                           height: 1.35,
                                         ),
                                       ),
@@ -397,19 +411,19 @@ class AboutWallOPaySheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     _LoreCard(
-                      icon: Icons.auto_awesome_outlined,
-                      title: context.tr('The Neon Horizon'),
+                      icon: Icons.eco_outlined,
+                      title: context.tr('Calm Horizon'),
                       description: context.tr(
-                        'The glow of hitting your savings targets, clearing debts, and cruising toward lasting financial freedom.',
+                        'The steady satisfaction of hitting savings goals, clearing debts, and building lasting financial peace.',
                       ),
                       borderColor: borderColor,
                     ),
                     const SizedBox(height: 10),
                     _LoreCard(
-                      icon: Icons.nights_stay_outlined,
-                      title: context.tr('Vice City Sunset'),
+                      icon: Icons.park_outlined,
+                      title: context.tr('Misty Pine'),
                       description: context.tr(
-                        'A retro-modern coastal sunset atmosphere with crisp neon contrast, replacing sterile corporate fintech with effortless style.',
+                        'A serene alpine pine canopy paired with low-glare river-mist surfaces, replacing noisy neon dashboards with quiet clarity.',
                       ),
                       borderColor: borderColor,
                     ),
@@ -524,14 +538,14 @@ class AboutWallOPaySheet extends StatelessWidget {
                           child: ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: colors.isDark
-                                  ? AppColors.glasshouseGreen
+                                  ? AppColors.mistyHeroBg
                                   : colors.primary,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 side: BorderSide(
                                   color: colors.isDark
-                                      ? AppColors.dewMint.withValues(
+                                      ? AppColors.mistyDockActive.withValues(
                                           alpha: 0.35,
                                         )
                                       : colors.primary,
@@ -585,7 +599,7 @@ class _LoreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final iconAccent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final iconAccent = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     return AppCard(
       padding: const EdgeInsets.all(12),
       child: Row(
@@ -657,7 +671,7 @@ class _PrincipleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final iconAccent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final iconAccent = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -729,7 +743,7 @@ class _MetaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.themeColors;
     final linkAccent = colors.isDark
-        ? AppColors.dewMint
+        ? AppColors.mistyDockActive
         : colors.accentSecondary;
     final content = Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,

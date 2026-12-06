@@ -15,6 +15,10 @@ import 'app_database.dart';
 import 'lock.dart';
 import 'tables.dart' show DebtDirection, TxType, installmentDueDate;
 
+/// Suara notifikasi resmi Wall o' Pay ("Mint Tap", `android/app/src/main/res/raw/mint_tap.wav`).
+const RawResourceAndroidNotificationSound mintTapNotificationSound =
+    RawResourceAndroidNotificationSound('mint_tap');
+
 /// Notifikasi lokal: peringatan anggaran dan pengingat harian.
 /// Semua pemanggilan aman: jika terjadi kesalahan, hanya dicatat ke log.
 class NotificationService {
@@ -23,6 +27,82 @@ class NotificationService {
   static final NotificationService instance = NotificationService._();
 
   static const _reminderId = 7001;
+
+  // Channel ID v2 agar perangkat Android 8+ yang upgrade langsung memakai
+  // suara kustom Mint Tap (Android mengabaikan perubahan suara pada channel ID lama).
+  static const budgetChannelId = 'budget_alerts_v2';
+  static const debtChannelId = 'debt_reminders_v2';
+  static const installmentChannelId = 'installment_reminders_v2';
+  static const recapChannelId = 'harvest_recap_v2';
+  static const dailyReminderChannelId = 'daily_reminder_v2';
+
+  static const _legacyChannelIds = <String>[
+    'budget_alerts',
+    'debt_reminders',
+    'installment_reminders',
+    'harvest_recap',
+    'daily_reminder',
+  ];
+
+  static NotificationDetails buildBudgetAlertDetails() => NotificationDetails(
+    android: AndroidNotificationDetails(
+      budgetChannelId,
+      trG('Budget alerts'),
+      importance: Importance.high,
+      priority: Priority.high,
+      sound: mintTapNotificationSound,
+      playSound: true,
+      visibility: NotificationVisibility.private,
+    ),
+  );
+
+  static NotificationDetails buildDebtReminderDetails() => NotificationDetails(
+    android: AndroidNotificationDetails(
+      debtChannelId,
+      trG('Debt reminders'),
+      importance: Importance.high,
+      priority: Priority.high,
+      sound: mintTapNotificationSound,
+      playSound: true,
+      visibility: NotificationVisibility.private,
+    ),
+  );
+
+  static NotificationDetails buildInstallmentReminderDetails() =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          installmentChannelId,
+          trG('Installment reminders'),
+          importance: Importance.high,
+          priority: Priority.high,
+          sound: mintTapNotificationSound,
+          playSound: true,
+          visibility: NotificationVisibility.private,
+        ),
+      );
+
+  static NotificationDetails buildRecapDigestDetails() => NotificationDetails(
+    android: AndroidNotificationDetails(
+      recapChannelId,
+      trG('Financial recap notifications'),
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      sound: mintTapNotificationSound,
+      playSound: true,
+      visibility: NotificationVisibility.private,
+    ),
+  );
+
+  static NotificationDetails buildDailyReminderDetails() => NotificationDetails(
+    android: AndroidNotificationDetails(
+      dailyReminderChannelId,
+      trG('Daily reminder'),
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      sound: mintTapNotificationSound,
+      playSound: true,
+    ),
+  );
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -38,6 +118,18 @@ class NotificationService {
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       );
       await _plugin.initialize(settings);
+      // Hapus channel v1 lama agar pengaturan notifikasi OS bersih tanpa duplikat.
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android != null) {
+        for (final legacyId in _legacyChannelIds) {
+          try {
+            await android.deleteNotificationChannel(legacyId);
+          } catch (_) {}
+        }
+      }
       _ready = true;
     } catch (e) {
       debugPrint('Notification init failed: $e');
@@ -94,15 +186,7 @@ class NotificationService {
         notificationId,
         title,
         body,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            'budget_alerts',
-            trG('Budget alerts'),
-            importance: Importance.high,
-            priority: Priority.high,
-            visibility: NotificationVisibility.private,
-          ),
-        ),
+        buildBudgetAlertDetails(),
       );
     } catch (e) {
       debugPrint('Budget alert failed: $e');
@@ -122,15 +206,7 @@ class NotificationService {
         notificationId,
         title,
         body,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            'debt_reminders',
-            trG('Debt reminders'),
-            importance: Importance.high,
-            priority: Priority.high,
-            visibility: NotificationVisibility.private,
-          ),
-        ),
+        buildDebtReminderDetails(),
       );
     } catch (e) {
       debugPrint('Debt reminder failed: $e');
@@ -150,15 +226,7 @@ class NotificationService {
         notificationId,
         title,
         body,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            'installment_reminders',
-            trG('Installment reminders'),
-            importance: Importance.high,
-            priority: Priority.high,
-            visibility: NotificationVisibility.private,
-          ),
-        ),
+        buildInstallmentReminderDetails(),
       );
     } catch (e) {
       debugPrint('Installment reminder failed: $e');
@@ -178,15 +246,7 @@ class NotificationService {
         notificationId,
         title,
         body,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            'harvest_recap',
-            trG('Financial recap notifications'),
-            importance: Importance.defaultImportance,
-            priority: Priority.defaultPriority,
-            visibility: NotificationVisibility.private,
-          ),
-        ),
+        buildRecapDigestDetails(),
       );
     } catch (e) {
       debugPrint('Recap digest failed: $e');
@@ -216,14 +276,7 @@ class NotificationService {
         trG('Time to log your spending'),
         trG("Have you recorded today's expenses?"),
         when,
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            'daily_reminder',
-            trG('Daily reminder'),
-            importance: Importance.defaultImportance,
-            priority: Priority.defaultPriority,
-          ),
-        ),
+        buildDailyReminderDetails(),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,

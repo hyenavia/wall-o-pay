@@ -1,19 +1,15 @@
-/// Kumpulan [CustomPainter] untuk menggambar ornamen pesisir tropis,
-/// garis gelombang busur neon (neon arc waves), dan efek cahaya sunset (sunset glow)
-/// bertema Vice City Sunset (Balanced) pada header, kartu sorotan (HeroCard), dan latar belakang halaman.
+/// Kumpulan [CustomPainter] untuk menggambar pendaran kabut pinus,
+/// cincin kontur lembut, dan bias cahaya alami bertema Misty Pine (Hybrid Mix)
+/// pada header, kartu sorotan (HeroCard), dan latar belakang halaman.
 library;
 
 import 'package:flutter/material.dart';
 import 'theme.dart';
 
-typedef ViceCityCanopyPainter = BotanicalCanopyPainter;
-typedef ViceCityHeroCardPainter = BotanicalHeroCardPainter;
-typedef ViceCityBackgroundPainter = BotanicalBackgroundPainter;
-
-/// Painter pendaran sunset halus tanpa dedaunan untuk header (AppBar & HomeHeader).
+/// Painter pendaran kabut pinus halus untuk header (AppBar & HomeHeader).
 class BotanicalCanopyPainter extends CustomPainter {
   const BotanicalCanopyPainter({
-    this.color = AppColors.neonCyan,
+    this.color = AppColors.mistySecondary,
     this.opacity = 0.08,
     this.isDark = true,
   });
@@ -33,17 +29,11 @@ class BotanicalCanopyPainter extends CustomPainter {
       ..shader = RadialGradient(
         center: const Alignment(0.85, -0.6),
         radius: 0.9,
-        colors: isDark
-            ? [
-                AppColors.sunsetMagenta.withValues(alpha: opacity * 0.9),
-                AppColors.neonCyan.withValues(alpha: opacity * 0.4),
-                Colors.transparent,
-              ]
-            : [
-                AppColors.neonCyan.withValues(alpha: opacity * 0.75),
-                AppColors.goldenYellow.withValues(alpha: opacity * 0.35),
-                Colors.transparent,
-              ],
+        colors: [
+          AppColors.mistyDockActive.withValues(alpha: opacity * 0.85),
+          AppColors.mistyPrimary.withValues(alpha: opacity * 0.45),
+          Colors.transparent,
+        ],
         stops: const [0.0, 0.45, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
 
@@ -57,11 +47,11 @@ class BotanicalCanopyPainter extends CustomPainter {
       oldDelegate.isDark != isDark;
 }
 
-/// Painter aksen kartu finansial premium (Vice City Sunset Glow & Neon Rings) untuk HeroCard.
+/// Painter aksen kartu finansial Misty Pine (Eucalyptus Glow & Contour Rings) untuk HeroCard.
 class BotanicalHeroCardPainter extends CustomPainter {
   const BotanicalHeroCardPainter({
-    this.glowColor = AppColors.sunsetMagenta,
-    this.lineColor = AppColors.neonCyan,
+    this.glowColor = AppColors.mistyPrimary,
+    this.lineColor = AppColors.mistySecondary,
     this.isDark = true,
   });
 
@@ -76,22 +66,16 @@ class BotanicalHeroCardPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Vice City Sunset / Daylight Glow di sudut kanan atas
+    // 1. Misty Pine Eucalyptus Glow di sudut kanan atas
     final glowPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(0.85, -0.75),
         radius: 0.9,
-        colors: isDark
-            ? [
-                glowColor.withValues(alpha: 0.16),
-                AppColors.sunsetOrange.withValues(alpha: 0.08),
-                Colors.transparent,
-              ]
-            : [
-                Colors.white.withValues(alpha: 0.14),
-                AppColors.neonCyan.withValues(alpha: 0.10),
-                Colors.transparent,
-              ],
+        colors: [
+          AppColors.mistyDockActive.withValues(alpha: 0.16),
+          AppColors.mistyPrimary.withValues(alpha: 0.10),
+          Colors.transparent,
+        ],
         stops: const [0.0, 0.45, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
 
@@ -99,7 +83,7 @@ class BotanicalHeroCardPainter extends CustomPainter {
 
     // 2. Contour rings halus di sudut kanan bawah
     final strokePaint = Paint()
-      ..color = (isDark ? lineColor : Colors.white).withValues(alpha: isDark ? 0.06 : 0.10)
+      ..color = AppColors.mistyDockActive.withValues(alpha: 0.10)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
       ..strokeCap = StrokeCap.round;
@@ -116,12 +100,12 @@ class BotanicalHeroCardPainter extends CustomPainter {
       oldDelegate.isDark != isDark;
 }
 
-/// Painter latar belakang utama bertema Vice City Sunset / Daylight:
-/// gradasi bias cahaya senja atau pagi tropis bersih tanpa siluet daun botani lama.
+/// Painter latar belakang utama bertema Misty Pine (Hybrid Mix):
+/// bias kabut eucalyptus halus di bagian atas layar.
 class BotanicalBackgroundPainter extends CustomPainter {
   const BotanicalBackgroundPainter({
-    this.color = AppColors.neonCyan,
-    this.isDark = true,
+    this.color = AppColors.mistyPrimary,
+    this.isDark = false,
   });
 
   final Color color;
@@ -134,25 +118,19 @@ class BotanicalBackgroundPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    final sunbeamPaint = Paint()
+    final mistPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(0.4, -0.75),
         radius: 1.1,
-        colors: isDark
-            ? [
-                AppColors.sunsetOrange.withValues(alpha: 0.08),
-                AppColors.sunsetMagenta.withValues(alpha: 0.05),
-                Colors.transparent,
-              ]
-            : [
-                const Color(0xFF00A6FF).withValues(alpha: 0.05),
-                const Color(0xFFFF4D8D).withValues(alpha: 0.04),
-                Colors.transparent,
-              ],
+        colors: [
+          AppColors.mistyPrimary.withValues(alpha: 0.08),
+          AppColors.mistySecondary.withValues(alpha: 0.04),
+          Colors.transparent,
+        ],
         stops: const [0.0, 0.45, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
 
-    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), sunbeamPaint);
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), mistPaint);
   }
 
   @override

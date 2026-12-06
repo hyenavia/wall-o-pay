@@ -99,7 +99,7 @@ class HomePage extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Image.asset(
-                            'assets/new_asset/ui/loading_state.png',
+                            'assets/new_asset/expression/expression_06.png',
                             width: 100,
                             height: 100,
                             fit: BoxFit.contain,
@@ -277,7 +277,7 @@ class HomePage extends ConsumerWidget {
                                         content: Row(
                                           children: [
                                             Image.asset(
-                                              'assets/new_asset/ui/transaction_success.png',
+                                              'assets/new_asset/expression/expression_02.png',
                                               width: 22,
                                               height: 22,
                                               fit: BoxFit.contain,
@@ -635,8 +635,8 @@ class _BalanceCard extends ConsumerWidget {
           Builder(
             builder: (ctx) {
               final flowColor = isSurplus
-                  ? const Color(0xFF6EE7B7)
-                  : const Color(0xFFFECDD3);
+                  ? AppColors.incomeOnDark
+                  : AppColors.expenseOnDark;
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
@@ -926,7 +926,7 @@ class _FlowTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.isDark
-                      ? AppColors.freshSage
+                      ? AppColors.mistySecondary
                       : Colors.white.withValues(alpha: 0.85),
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -962,39 +962,24 @@ class _UpdateBannerCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            colors.heroBackground,
-            colors.isDark ? const Color(0xFF1B2B63) : const Color(0xFF082E6E),
+            colors.accentHeroStart,
+            colors.accentHeroEnd,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: colors.isDark
-              ? AppColors.borderOutline.withValues(alpha: 0.85)
-              : Colors.white.withValues(alpha: 0.25),
+          color: AppColors.mistyDockActive.withValues(alpha: 0.28),
           width: 1.0,
         ),
-        boxShadow: colors.isDark
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.30),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-                BoxShadow(
-                  color: AppColors.sunsetMagenta.withValues(alpha: 0.15),
-                  blurRadius: 12,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : [
-                BoxShadow(
-                  color: const Color(0xFF0A4DA6).withValues(alpha: 0.20),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.mistyCanopyTop.withValues(alpha: 0.24),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,

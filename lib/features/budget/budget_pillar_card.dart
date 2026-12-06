@@ -218,12 +218,12 @@ class BudgetPillarCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: colors.isDark
-                                ? AppColors.emeraldLeaf.withValues(alpha: 0.3)
+                                ? AppColors.mistyPrimary.withValues(alpha: 0.3)
                                 : colors.primary.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: colors.isDark
-                                  ? AppColors.dewMint.withValues(alpha: 0.3)
+                                  ? AppColors.mistyDockActive.withValues(alpha: 0.3)
                                   : colors.primary.withValues(alpha: 0.35),
                               width: 0.8,
                             ),
@@ -233,7 +233,7 @@ class BudgetPillarCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: colors.isDark ? AppColors.dewMint : colors.primary,
+                              color: colors.isDark ? AppColors.mistyDockActive : colors.primary,
                               fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),

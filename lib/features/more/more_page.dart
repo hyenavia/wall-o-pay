@@ -156,7 +156,7 @@ class MorePage extends ConsumerWidget {
       if (modules.recurring)
         tile(
           Icons.event_repeat,
-          colors.isDark ? const Color(0xFF60A5FA) : colors.accentSecondary,
+          colors.accentSecondary,
           context.tr('Recurring'),
           context.tr('Allowance, rent, and other repeating items'),
           () => open(const RecurringPage()),
@@ -166,7 +166,7 @@ class MorePage extends ConsumerWidget {
     final toolTiles = <Widget>[
       tile(
         Icons.category_outlined,
-        colors.isDark ? const Color(0xFFA78BFA) : const Color(0xFF7C3AED),
+        colors.transfer,
         context.tr('Categories'),
         context.tr('Expense and income categories'),
         () => open(const CategoriesPage()),
@@ -180,7 +180,7 @@ class MorePage extends ConsumerWidget {
       ),
       tile(
         Icons.settings_outlined,
-        colors.isDark ? Colors.white70 : colors.textMuted,
+        colors.textMuted,
         context.tr('Settings'),
         context.tr('Profile, language, security, and backup'),
         () => open(const SettingsPage()),

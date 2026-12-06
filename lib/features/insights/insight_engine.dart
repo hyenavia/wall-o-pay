@@ -590,7 +590,7 @@ class InsightEngine {
           },
         ),
         icon: Icons.receipt_long_rounded,
-        accentColor: AppColors.sage,
+        accentColor: AppColors.mistyPrimary,
         targetTransactionId: largest.id,
       ));
     }
@@ -650,7 +650,7 @@ class InsightEngine {
             {'pct': '$wantPct', 'amount': rupiah(wantTotal)},
           ),
           icon: Icons.favorite_border,
-          accentColor: const Color(0xFFEF9A9A),
+          accentColor: AppColors.expense,
           badge: context.tr('{pct}% Wants', {'pct': '$wantPct'}),
           filterType: TxType.expense,
           filterNeedWant: NeedWant.want,
@@ -663,7 +663,7 @@ class InsightEngine {
             {'pct': '${100 - wantPct}', 'amount': rupiah(needTotal)},
           ),
           icon: Icons.check_circle_outline,
-          accentColor: AppColors.sage,
+          accentColor: AppColors.mistyPrimary,
           badge: context.tr('{pct}% Needs', {'pct': '${100 - wantPct}'}),
           filterType: TxType.expense,
           filterNeedWant: NeedWant.need,
@@ -871,7 +871,7 @@ class InsightEngine {
     );
   }
 
-  /// Menghitung Glasshouse Vitality Score (0-100) dari 4 pilar deterministik:
+  /// Menghitung Financial Health / Vitality Score (0-100) dari 4 pilar deterministik:
   /// Savings Rate (30), Budget Discipline (25), Needs/Wants Balance (25), dan Debt Cushion (20).
   static VitalityScoreSummary computeVitalityScore({
     required InsightSummary summary,

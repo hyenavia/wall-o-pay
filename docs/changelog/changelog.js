@@ -1,6 +1,6 @@
 // Wall o' Pay Dedicated Changelog Controller (/changelog/)
 // Supports instant search, era & category filters, milestone jumps, EN/ID bilingual UI,
-// Sunset/Daylight sync, and offline file:// compatibility.
+// Misty Pine Hybrid Mix styling, and offline file:// compatibility.
 
 const CL_I18N = {
   en: {
@@ -14,20 +14,20 @@ const CL_I18N = {
     backToLanding: "Back to landing page",
     heroKicker: "Complete release archive · v{first} to v{latest}",
     heroTitle: 'Every update,<br><span class="hero-title-accent">clearly documented</span>',
-    heroLead: "Follow the full journey of Wall o' Pay from its first offline SQLite launch to the True Glassy V24 Vice City experience. Search any version, switch eras, or view major milestones at a glance.",
+    heroLead: "Follow the full journey of Wall o' Pay from its first offline SQLite launch to the calm Misty Pine Hybrid Mix design system. Search any version, switch eras, or view major milestones at a glance.",
     statTotalLabel: "Total releases",
     statLatestLabel: "Latest build",
     statFirstLabel: "First release",
     statRangeLabel: "Timeline",
     milestonesEyebrow: "Jump to milestone",
     milestonesHint: "Select a major turning point to jump straight to its release notes",
+    ms311: "Misty Pine",
     ms38: "Glassy V24",
-    ms34: "Daylight & Theme",
-    ms30: "Vice City Sunset",
-    ms25: "Glasshouse UI",
+    ms30: "v3.0 Launch",
+    ms25: "Visual Refresh",
     ms20: "Biometrics & HUD",
     ms10: "Initial Launch",
-    searchPlaceholder: "Search version or feature (e.g. 3.8, biometric, widget, budget)...",
+    searchPlaceholder: "Search version or feature (e.g. 3.11, misty pine, biometric, budget)...",
     highlightsOnly: "Major & Minor only",
     filterEraLabel: "Era",
     eraAll: "All eras",
@@ -56,12 +56,16 @@ const CL_I18N = {
     techDetailsLabel: "View detailed technical notes (EN)",
     archiveNote: "Early launch archive entry (English original)",
     eraDesc: {
+      "v4.x": {
+        title: "v4.x Era: Misty Pine — Hybrid Mix",
+        sub: "Calm Alpine Pine & River Mist design system, Vault Lock splash, Mint Tap chime, and unified brand identity"
+      },
       "v3.x": {
-        title: "v3.x Era: Vice City Sunset, Daylight & True Glassy V24",
-        sub: "Dual coastal themes, optical frosted acrylic UI, capsule navigation, and interactive widgets"
+        title: "v3.x Era: Glassy V24, Multi-Currency & Misty Pine Transition",
+        sub: "True Glassy V24 craft, 7 global currencies, Installments & Receipt OCR, security hardening, and Misty Pine foundation"
       },
       "v2.x": {
-        title: "v2.x Era: Biometric Security, Smart Pulse & Glasshouse",
+        title: "v2.x Era: Biometric Security, Daily Pulse & Insights",
         sub: "Hardware Keystore biometrics, 50/30/20 budgeting, multi-currency, and insights"
       },
       "v1.x": {
@@ -69,15 +73,13 @@ const CL_I18N = {
         sub: "Initial Drift SQLite ledger, wallets, goals, debts, recurring bills, and cloud backup"
       }
     },
-    footerTagline: "Your money, under your control. An offline-first personal finance application crafted in Indonesia with global multi-currency support.",
+    footerTagline: "Clearer cashflow, calmer days. An offline-first personal finance application crafted in Indonesia with global multi-currency support.",
     footerNavTitle: "Navigation",
     footerCommunityTitle: "Open source & community",
     footerGithub: "GitHub repository",
     footerReleases: "GitHub Releases",
     footerRawMd: "Raw CHANGELOG.md",
-    footerLicense: "MIT License",
-    themeSunset: "Sunset",
-    themeDaylight: "Daylight"
+    footerLicense: "MIT License"
   },
   id: {
     skipLink: "Langsung ke konten utama",
@@ -90,20 +92,20 @@ const CL_I18N = {
     backToLanding: "Kembali ke halaman utama",
     heroKicker: "Arsip rilis lengkap · v{first} hingga v{latest}",
     heroTitle: 'Setiap pembaruan,<br><span class="hero-title-accent">terdokumentasi rapi</span>',
-    heroLead: "Telusuri perjalanan lengkap Wall o' Pay sejak rilis perdana Drift SQLite offline hingga tampilan True Glassy V24 Vice City. Cari versi apa pun, filter berdasarkan era, atau lompat ke milestone utama.",
+    heroLead: "Telusuri perjalanan lengkap Wall o' Pay sejak rilis perdana Drift SQLite offline hingga sistem desain tenang Misty Pine Hybrid Mix. Cari versi apa pun, filter berdasarkan era, atau lompat ke milestone utama.",
     statTotalLabel: "Total rilis",
     statLatestLabel: "Versi terbaru",
     statFirstLabel: "Rilis perdana",
     statRangeLabel: "Rentang waktu",
     milestonesEyebrow: "Lompat ke milestone",
     milestonesHint: "Pilih tonggak versi besar untuk langsung menuju catatan rilisnya",
+    ms311: "Misty Pine",
     ms38: "Glassy V24",
-    ms34: "Tema Daylight",
-    ms30: "Vice City Sunset",
-    ms25: "Glasshouse UI",
+    ms30: "Rilis v3.0",
+    ms25: "Pembaruan Visual",
     ms20: "Biometrik & HUD",
     ms10: "Rilis Perdana",
-    searchPlaceholder: "Cari versi atau fitur (mis. 3.8, biometrik, widget, budget)...",
+    searchPlaceholder: "Cari versi atau fitur (mis. 3.11, misty pine, biometrik, budget)...",
     highlightsOnly: "Hanya Major & Minor",
     filterEraLabel: "Era",
     eraAll: "Semua era",
@@ -132,12 +134,16 @@ const CL_I18N = {
     techDetailsLabel: "Lihat detail teknis lengkap (EN)",
     archiveNote: "Arsip rilis awal (catatan asli Bahasa Inggris)",
     eraDesc: {
+      "v4.x": {
+        title: "Era v4.x: Misty Pine — Hybrid Mix",
+        sub: "Sistem desain tenang Alpine Pine & River Mist, splash Vault Lock, nada Mint Tap, dan identitas merek terpadu"
+      },
       "v3.x": {
-        title: "Era v3.x: Vice City Sunset, Daylight & True Glassy V24",
-        sub: "Tema pesisir ganda, kaca akrilik optik buram, navigasi kapsul, dan widget interaktif"
+        title: "Era v3.x: Glassy V24, Multi-Mata Uang & Transisi Misty Pine",
+        sub: "Desain True Glassy V24, 7 mata uang global, Cicilan & OCR Struk, penguatan keamanan, serta fondasi Misty Pine"
       },
       "v2.x": {
-        title: "Era v2.x: Keamanan Biometrik, Daily Pulse & Glasshouse",
+        title: "Era v2.x: Keamanan Biometrik, Daily Pulse & Analitik",
         sub: "Biometrik Hardware Keystore, anggaran 50/30/20, multi-mata uang, dan analitik"
       },
       "v1.x": {
@@ -145,20 +151,18 @@ const CL_I18N = {
         sub: "Database lokal Drift SQLite perdana, dompet, target, utang, jadwal rutin, dan backup cloud"
       }
     },
-    footerTagline: "Uangmu, kendalimu. Aplikasi keuangan pribadi offline-first karya Indonesia dengan dukungan multi-mata uang global.",
+    footerTagline: "Arus kas lebih jernih, hari lebih tenang. Aplikasi keuangan pribadi offline-first karya Indonesia dengan dukungan multi-mata uang global.",
     footerNavTitle: "Navigasi",
     footerCommunityTitle: "Open source & komunitas",
     footerGithub: "Repositori GitHub",
     footerReleases: "Rilis GitHub",
     footerRawMd: "CHANGELOG.md mentah",
-    footerLicense: "Lisensi MIT",
-    themeSunset: "Sunset",
-    themeDaylight: "Daylight"
+    footerLicense: "Lisensi MIT"
   }
 };
 
 const DATA = window.WALLOPAY_CHANGELOG || {
-  latestVersion: "3.8.13",
+  latestVersion: "4.0.0",
   firstVersion: "1.0.0",
   totalReleases: 0,
   eraCounts: {},
@@ -167,7 +171,6 @@ const DATA = window.WALLOPAY_CHANGELOG || {
 
 const state = {
   lang: "en",
-  theme: "sunset",
   era: "all",
   type: "all",
   highlightsOnly: false,
@@ -576,36 +579,11 @@ function applyI18n() {
       formatMonthYear(DATA.latestDate, state.lang);
   }
 
-  const themeLabel = document.getElementById("theme-toggle-label");
-  if (themeLabel) {
-    themeLabel.textContent = state.theme === "daylight" ? t("themeDaylight") : t("themeSunset");
-  }
-
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     const active = btn.getAttribute("data-lang") === state.lang;
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
-}
-
-function applyTheme(theme) {
-  state.theme = theme === "daylight" ? "daylight" : "sunset";
-  if (state.theme === "daylight") {
-    document.documentElement.setAttribute("data-theme", "daylight");
-  } else {
-    document.documentElement.removeAttribute("data-theme");
-  }
-  const meta = document.getElementById("meta-theme-color");
-  if (meta) {
-    meta.setAttribute("content", state.theme === "daylight" ? "#EBE5F4" : "#0E0521");
-  }
-  const label = document.getElementById("theme-toggle-label");
-  if (label) {
-    label.textContent = state.theme === "daylight" ? t("themeDaylight") : t("themeSunset");
-  }
-  try {
-    localStorage.setItem("wop_theme", state.theme);
-  } catch (_) {}
 }
 
 function resetFilters() {
@@ -702,19 +680,33 @@ function initHeaderAndScroll() {
     });
   }
 
-  // Mobile nav drawer
+  // Mobile nav drawer (matches style.css .nav-list.active, with Escape & outside-click dismiss)
   const mobileToggle = document.getElementById("mobile-toggle");
-  const nav = document.querySelector(".site-header nav");
-  if (mobileToggle && nav) {
+  const navList = document.querySelector(".site-header .nav-list");
+  if (mobileToggle && navList) {
+    const closeNav = () => {
+      navList.classList.remove("active");
+      mobileToggle.setAttribute("aria-expanded", "false");
+    };
     mobileToggle.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
+      const open = navList.classList.toggle("active");
       mobileToggle.setAttribute("aria-expanded", String(open));
     });
-    nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        nav.classList.remove("open");
-        mobileToggle.setAttribute("aria-expanded", "false");
-      });
+    navList.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeNav);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && navList.classList.contains("active")) {
+        closeNav();
+        mobileToggle.focus();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!navList.classList.contains("active")) return;
+      const target = e.target;
+      if (target instanceof Node && !navList.contains(target) && !mobileToggle.contains(target)) {
+        closeNav();
+      }
     });
   }
 }
@@ -722,13 +714,27 @@ function initHeaderAndScroll() {
 function init() {
   initOfflineLinks();
 
-  // Sync saved preferences from landing page
+  // Sync saved language preference from landing page
   try {
-    const savedTheme = localStorage.getItem("wop_theme");
-    if (savedTheme === "daylight") state.theme = "daylight";
     const savedLang = localStorage.getItem("wop_lang");
     if (savedLang === "id" || savedLang === "en") state.lang = savedLang;
   } catch (_) {}
+
+  // Scroll progress bar (rAF-throttled)
+  let progressTicking = false;
+  const updateProgress = () => {
+    progressTicking = false;
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    doc.style.setProperty("--scroll-p", Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4));
+  };
+  window.addEventListener("scroll", () => {
+    if (!progressTicking) {
+      progressTicking = true;
+      requestAnimationFrame(updateProgress);
+    }
+  }, { passive: true });
+  updateProgress();
 
   // Populate static counters
   const headerVer = document.getElementById("cl-header-ver");
@@ -740,19 +746,12 @@ function init() {
   const statFirst = document.getElementById("stat-first");
   if (statFirst) statFirst.textContent = "v" + DATA.firstVersion;
 
-  ["v3", "v2", "v1"].forEach((key) => {
+  ["v4", "v3", "v2", "v1"].forEach((key) => {
     const el = document.getElementById("count-" + key);
     if (el) el.textContent = "(" + (DATA.eraCounts[key + ".x"] || 0) + ")";
   });
 
-  // Theme & language controls
-  const themeBtn = document.getElementById("theme-toggle");
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      applyTheme(state.theme === "daylight" ? "sunset" : "daylight");
-    });
-  }
-
+  // Language controls
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const next = btn.getAttribute("data-lang");
@@ -766,20 +765,29 @@ function init() {
     });
   });
 
-  // Search input
+  // Search input (160ms debounce for smooth typing across 200+ releases)
   const searchInput = document.getElementById("cl-search");
   const clearBtn = document.getElementById("cl-search-clear");
+  let searchDebounce = null;
   if (searchInput) {
     searchInput.addEventListener("input", () => {
       state.query = searchInput.value;
       state.visibleLimit = INITIAL_PAGE_SIZE;
       state.highlightedVersion = null;
       if (clearBtn) clearBtn.hidden = state.query.length === 0;
-      renderTimeline();
+      if (searchDebounce) clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        searchDebounce = null;
+        renderTimeline();
+      }, 160);
     });
   }
   if (clearBtn && searchInput) {
     clearBtn.addEventListener("click", () => {
+      if (searchDebounce) {
+        clearTimeout(searchDebounce);
+        searchDebounce = null;
+      }
       searchInput.value = "";
       state.query = "";
       clearBtn.hidden = true;
@@ -860,7 +868,6 @@ function init() {
   }
 
   initHeaderAndScroll();
-  applyTheme(state.theme);
   applyI18n();
   renderTimeline();
 

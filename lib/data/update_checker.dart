@@ -54,7 +54,7 @@ final availableUpdateProvider =
 
 class UpdateCheckerService {
   /// Versi fallback jika native method channel gagal membaca PackageManager.
-  static const fallbackVersion = '3.10.4';
+  static const fallbackVersion = '4.0.0';
   static String _resolvedVersion = fallbackVersion;
 
   /// Versi aplikasi saat ini. Dinamis dibaca dari native PackageManager Android atau fallback.
@@ -402,12 +402,10 @@ class UpdateCheckerService {
                     padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
                     decoration: BoxDecoration(
                       borderRadius: radius,
-                      gradient: LinearGradient(
+                      gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: colors.isDark
-                            ? const [Color(0xC228134A), Color(0xD9100626)]
-                            : const [Color(0xEBFAF8FE), Color(0xD9EFE8FA)],
+                        colors: [Color(0xF0D2DEE2), Color(0xE8C4D3D8)],
                       ),
                       boxShadow: [
                         BoxShadow(

@@ -316,21 +316,24 @@ const Map<String, String> _id = {
   'Philosophy, brand lore & app details': 'Filosofi, kisah brand & rincian aplikasi',
   'Brand Lore & Philosophy': 'Kisah & Filosofi Brand',
   'The Story of Wall o\' Pay': 'Kisah di Balik Wall o\' Pay',
-  'Wall o\' Pay was built with a singular vision: managing personal finances should feel bold, effortless, and crystal clear—never cluttered or intimidating. Here is the meaning behind our identity:':
-      'Wall o\' Pay hadir dengan visi utama: mengelola keuangan pribadi seharusnya terasa berani, ringan, dan jernih—bukan sesuatu yang rumit atau mengintimidasi. Inilah makna di balik identitas kami:',
+  'Wall o\' Pay was built with a singular vision: managing personal finances should feel calm, effortless, and crystal clear—never cluttered or intimidating. Here is the meaning behind our identity:':
+      'Wall o\' Pay hadir dengan visi utama: mengelola keuangan pribadi seharusnya terasa tenang, ringan, dan jernih—bukan sesuatu yang rumit atau melelahkan. Inilah makna di balik identitas kami:',
   'The Protective Wall': 'Benteng Pelindung Finansial',
   'A steadfast financial barrier that shields you from overspending and safeguards your privacy with offline-first data sovereignty.': 'Benteng pelindung finansial yang menjaga Anda dari kebocoran anggaran dan melindungi privasi lewat kedaulatan data offline-first.',
   'Pay Yourself First': 'Bayar Diri Sendiri Dulu',
   'Reframing "Pay" into "Pay yourself first"—every rupiah budgeted and saved fuels your momentum toward bigger goals.':
       'Membalik arti "Pay" menjadi "Membayar masa depan sendiri"—setiap rupiah yang dianggarkan dan ditabung mendorong laju Anda menuju target yang lebih besar.',
-  'The Neon Horizon': 'Cakrawala Neon',
-  'The glow of hitting your savings targets, clearing debts, and cruising toward lasting financial freedom.':
-      'Pendar pencapaian saat target tabungan terpenuhi, utang terlunasi, dan kebebasan finansial semakin dekat.',
-  'Vice City Sunset': 'Vice City Sunset',
-  'A retro-modern coastal sunset atmosphere with crisp neon contrast, replacing sterile corporate fintech with effortless style.':
-      'Atmosfer senja pesisir retro-modern dengan kontras neon yang tajam, menggantikan tampilan fintech korporat yang kaku dengan gaya yang santai dan berkelas.',
-  'Bold clarity, steady rhythm, and full control over every move.':
-      'Kejelasan yang berani, ritme yang stabil, dan kendali penuh atas setiap langkah.',
+  'Calm Horizon': 'Cakrawala Tenang',
+  'The steady satisfaction of hitting savings goals, clearing debts, and building lasting financial peace.':
+      'Ketenangan saat target tabungan tercapai, utang terlunasi, dan ritme keuangan terasa semakin stabil.',
+  'Misty Pine': 'Misty Pine',
+  'A serene alpine pine canopy paired with low-glare river-mist surfaces, replacing noisy neon dashboards with quiet clarity.':
+      'Perpaduan kanopi pinus berkabut yang teduh dan permukaan river-mist tanpa silau, menggantikan dasbor ramai dengan kejelasan yang tenang.',
+  'Meet Wendy, your calm companion navigating daily cashflow with Misty Pine clarity and ease.':
+      'Kenalan dengan Wendy, rekan tenang yang menemani arus kas harianmu dengan kejelasan dan kenyamanan Misty Pine.',
+  'Clearer cashflow, calmer days.': 'Arus kas lebih jernih, hari lebih tenang.',
+  'Quiet clarity, steady rhythm, and calm control over every move.':
+      'Kejelasan yang tenang, ritme yang stabil, dan kendali penuh atas setiap langkah.',
   'Core Principles': 'Prinsip Utama',
   'Offline-First Architecture': 'Arsitektur Offline-First',
   'Fast SQLite storage with zero latency and complete local privacy.': 'Penyimpanan SQLite cepat tanpa latensi dan privasi lokal seutuhnya.',
@@ -618,7 +621,6 @@ const Map<String, String> _id = {
   'Yesterday, {date}': 'Kemarin, {date}',
   'Your cloud backup is already up to date.': 'Cadangan cloud-mu sudah yang terbaru.',
   'Your cloud backup is not deleted. Back up first if you have recent changes, especially before erasing data on this device.': 'Cadangan cloud-mu tidak terhapus. Cadangkan dulu jika ada perubahan terbaru, terutama sebelum menghapus data di perangkat ini.',
-  'Your money, under your control.': 'Uangmu, di bawah kendalimu.',
   'Grow Your Financial Habits.': 'Tumbuhkan Kebiasaan Finansialmu.',
   'Let your financial growth begin.': 'Mulailah pertumbuhan finansialmu.',
   'Your username is used to log in and cannot be changed.': 'Username dipakai untuk masuk dan tidak bisa diubah.',
@@ -952,7 +954,6 @@ const Map<String, String> _id = {
   'Monthly Harvest Review': 'Rekap Finansial Bulanan',
   'Ready': 'Baru',
   'Review completed recap for {period}': 'Tinjau rekap lengkap untuk {period}',
-  'Glasshouse Harvest Review': 'Tinjauan Rekap Finansial',
   'Financial Review': 'Tinjauan Rekap Finansial',
   'Weekly Recap': 'Rekap Mingguan',
   'Monthly Recap': 'Rekap Bulanan',
@@ -995,10 +996,6 @@ const Map<String, String> _id = {
   'Financial Health Score': 'Skor Kesehatan Keuangan',
   'Financial Health Score • {n}/4 pillars active': 'Skor Kesehatan Keuangan • {n}/4 pilar aktif',
   'Record activity to unlock your Financial Health Score':
-      'Catat aktivitas untuk membuka Skor Kesehatan Keuangan',
-  'Glasshouse Vitality Score': 'Skor Kesehatan Keuangan',
-  'Glasshouse Vitality Score • {n}/4 pillars active': 'Skor Kesehatan Keuangan • {n}/4 pilar aktif',
-  'Record activity to unlock your Glasshouse Vitality Score':
       'Catat aktivitas untuk membuka Skor Kesehatan Keuangan',
   'Allocated to Savings Goals: {amount} (already tracked inside accounts or virtual reserve).':
       'Dialokasikan ke Target Tabungan: {amount} (sudah tercakup di saldo akun atau cadangan virtual).',
@@ -1073,12 +1070,6 @@ const Map<String, String> _id = {
   'Export': 'Ekspor',
   'Export PDF report': 'Ekspor laporan PDF',
   'No matching transactions': 'Tidak ada transaksi yang cocok',
-  // Vice City Daylight Theme
-  'Appearance': 'Tampilan Tema',
-  'Choose between Vice City Sunset (Dark) and Vice City Daylight (Light).':
-      'Pilih suasana Vice City Sunset (Gelap) atau Vice City Daylight (Terang).',
-  'Sunset': 'Sunset',
-  'Daylight': 'Daylight',
   // Installments (Cicilan)
   'Installments': 'Cicilan',
   'Add installment': 'Tambah Cicilan',

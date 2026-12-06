@@ -156,15 +156,15 @@ class _DebtsPageState extends ConsumerState<DebtsPage> {
                     showSelectedIcon: false,
                     style: SegmentedButton.styleFrom(
                       selectedBackgroundColor: colors.isDark
-                          ? AppColors.dewMint.withValues(alpha: 0.22)
+                          ? AppColors.mistyDockActive.withValues(alpha: 0.22)
                           : colors.primary,
                       selectedForegroundColor:
-                          colors.isDark ? AppColors.dewMint : colors.onPrimary,
+                          colors.isDark ? AppColors.mistyDockActive : colors.onPrimary,
                       foregroundColor:
-                          colors.isDark ? AppColors.freshSage : colors.textPrimary,
+                          colors.isDark ? AppColors.mistySecondary : colors.textPrimary,
                       side: BorderSide(
                         color: colors.isDark
-                            ? AppColors.dewMint.withValues(alpha: 0.25)
+                            ? AppColors.mistyDockActive.withValues(alpha: 0.25)
                             : colors.inputBorder,
                       ),
                     ),
@@ -265,7 +265,7 @@ class _DebtCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final activeAccent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final activeAccent = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     final left = debt.amount - debt.paidAmount;
     final done = left <= 0;
     final ratio = debt.amount == 0 ? 0.0 : debt.paidAmount / debt.amount;
@@ -334,7 +334,7 @@ class _DebtCard extends StatelessWidget {
               value: ratio,
               color: done ? colors.income : activeAccent,
               backgroundColor: colors.isDark
-                  ? AppColors.mossShadow.withValues(alpha: 0.6)
+                  ? AppColors.mistyCanopyTop.withValues(alpha: 0.6)
                   : colors.surfaceContainer,
             ),
             const SizedBox(height: 6),
@@ -528,7 +528,7 @@ class _DebtDetail extends ConsumerWidget {
                   child: Row(
                     children: [
                       Image.asset(
-                        'assets/new_asset/poses/pose_05.png',
+                        'assets/new_asset/expression/expression_05.png',
                         height: 52,
                         fit: BoxFit.contain,
                       ),
@@ -563,7 +563,7 @@ class _DebtDetail extends ConsumerWidget {
                   context.tr('Payment History'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: colors.isDark ? AppColors.dewMint : colors.primary,
+                    color: colors.isDark ? AppColors.mistyDockActive : colors.primary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -578,7 +578,7 @@ class _DebtDetail extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: colors.isDark
-                            ? AppColors.dewMint.withValues(alpha: 0.14)
+                            ? AppColors.mistyDockActive.withValues(alpha: 0.14)
                             : colors.borderOutline,
                       ),
                     ),
@@ -1210,7 +1210,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
                     color: customMyShare < 0
                         ? context.themeColors.expense
                         : (context.isDarkMode
-                            ? AppColors.dewMint
+                            ? AppColors.mistyDockActive
                             : context.themeColors.primary),
                   ),
                 ),

@@ -130,7 +130,7 @@ Future<void> showTransactionForm(
   }
 }
 
-/// Widget form input/edit transaksi bergaya True Glassy V24.
+/// Widget form input/edit transaksi bertema Misty Pine (Hybrid Mix).
 /// Dapat dibuka sebagai halaman penuh ([asFullPage] = true) atau disematkan langsung.
 class TransactionForm extends ConsumerStatefulWidget {
   const TransactionForm({
@@ -788,7 +788,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
             style: FilledButton.styleFrom(
               backgroundColor: accentColor,
               foregroundColor: colors.isDark
-                  ? AppColors.midnightNavy
+                  ? AppColors.mistyCanopyTop
                   : Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 15),
               shape: RoundedRectangleBorder(
@@ -1816,15 +1816,9 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
                 decoration: BoxDecoration(
-                  color: colors.isDark
-                      ? const Color(0xCC120726)
-                      : const Color(0xE6F5F1FC),
+                  color: const Color(0xEBC6D5DA),
                   border: Border(
-                    top: BorderSide(
-                      color: colors.isDark
-                          ? Colors.white.withValues(alpha: 0.14)
-                          : colors.glassBorder,
-                    ),
+                    top: BorderSide(color: colors.borderOutline),
                   ),
                 ),
                 child: Column(

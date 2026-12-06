@@ -93,7 +93,7 @@ class _SecurityPageState extends State<SecurityPage> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final secAccent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final secAccent = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     return Scaffold(
       appBar: secondaryAppBar(context, title: Text(context.tr('Security'))),
       body: ValueListenableBuilder<AppLockState>(

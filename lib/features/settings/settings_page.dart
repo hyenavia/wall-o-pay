@@ -198,38 +198,6 @@ class SettingsPage extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 20),
-                Text(context.tr('Appearance'), style: theme.textTheme.labelLarge),
-                const SizedBox(height: 4),
-                Text(
-                  context.tr('Choose between Vice City Sunset (Dark) and Vice City Daylight (Light).'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<ThemeMode>(
-                    showSelectedIcon: false,
-                    segments: [
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        icon: const Icon(Icons.nights_stay_outlined, size: 18),
-                        label: Text(context.tr('Sunset')),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        icon: const Icon(Icons.wb_sunny_outlined, size: 18),
-                        label: Text(context.tr('Daylight')),
-                      ),
-                    ],
-                    selected: {
-                      prefs.themeMode == ThemeMode.light
-                          ? ThemeMode.light
-                          : ThemeMode.dark,
-                    },
-                    onSelectionChanged: (s) => prefsCtl.setThemeMode(s.first),
-                  ),
-                ),
-                const SizedBox(height: 20),
                 Text(context.tr('Language'), style: theme.textTheme.labelLarge),
                 const SizedBox(height: 10),
                 SizedBox(
@@ -342,7 +310,7 @@ class SettingsPage extends ConsumerWidget {
                 SwitchListTile(
                   secondary: iconBadge(
                     Icons.alarm_rounded,
-                    colors.isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8),
+                    colors.accentSecondary,
                   ),
                   title: Text(
                     context.tr('Daily reminder'),
@@ -513,7 +481,7 @@ class SettingsPage extends ConsumerWidget {
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: Image.asset(
-                          'assets/new_asset/poses/pose_04.png',
+                          'assets/new_asset/expression/expression_06.png',
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter,
                         ),
@@ -750,7 +718,7 @@ class SettingsPage extends ConsumerWidget {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   leading: iconBadge(
                     Icons.file_download_outlined,
-                    colors.isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8),
+                    colors.accentSecondary,
                   ),
                   title: Text(
                     context.tr('Import backup file (JSON)'),
@@ -795,7 +763,7 @@ class SettingsPage extends ConsumerWidget {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   leading: iconBadge(
                     Icons.category_outlined,
-                    colors.isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9),
+                    colors.transfer,
                   ),
                   title: Text(
                     context.tr('Manage categories'),
@@ -934,7 +902,7 @@ class SettingsPage extends ConsumerWidget {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   leading: iconBadge(
                     Icons.history_edu_rounded,
-                    colors.isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8),
+                    colors.accentSecondary,
                   ),
                   title: Text(
                     context.tr('Version Changelog'),
@@ -955,7 +923,7 @@ class SettingsPage extends ConsumerWidget {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   leading: iconBadge(
                     Icons.feedback_outlined,
-                    colors.isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9),
+                    colors.transfer,
                   ),
                   title: Text(
                     context.tr('Send Feedback'),
@@ -1064,7 +1032,7 @@ class _UpdateTile extends StatelessWidget {
                   child: Text(
                     context.tr('NEW'),
                     style: TextStyle(
-                      color: colors.isDark ? AppColors.mossShadow : Colors.white,
+                      color: colors.isDark ? AppColors.mistyCanopyTop : Colors.white,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1119,45 +1087,28 @@ class _GlasshouseProfileCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: colors.isDark
-                ? const [
-                    AppColors.sunsetMagenta,
-                    AppColors.neonCyan,
-                  ]
-                : const [
-                    Color(0xFF00A6FF),
-                    Color(0xFFFF4D8D),
-                  ],
+            colors: const [
+              AppColors.mistyDockActive,
+              AppColors.mistyPrimary,
+            ],
           ),
-          boxShadow: colors.isDark
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.42),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: AppColors.sunsetMagenta.withValues(alpha: 0.18),
-                    blurRadius: 16,
-                  ),
-                ]
-              : [
-                  BoxShadow(
-                    color: const Color(0xFF0A4DA6).withValues(alpha: 0.22),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.mistyCanopyTop.withValues(alpha: 0.28),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         padding: const EdgeInsets.all(1.5),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(22.5),
           child: Material(
-            color: colors.isDark ? AppColors.deepNavy : colors.heroBackground,
+            color: colors.heroBackground,
             child: InkWell(
               onTap: onTap,
-              splashColor: AppColors.sunsetMagenta.withValues(alpha: 0.12),
-              highlightColor: AppColors.neonCyan.withValues(alpha: 0.06),
+              splashColor: AppColors.mistyDockActive.withValues(alpha: 0.14),
+              highlightColor: AppColors.mistyPrimary.withValues(alpha: 0.08),
               child: Stack(
                 children: [
                   Positioned.fill(
@@ -1176,17 +1127,11 @@ class _GlasshouseProfileCard extends StatelessWidget {
                           gradient: LinearGradient(
                             begin: Alignment.centerLeft,
                             end: Alignment.centerRight,
-                            colors: colors.isDark
-                                ? [
-                                    AppColors.midnightNavy.withValues(alpha: 0.90),
-                                    AppColors.midnightNavy.withValues(alpha: 0.72),
-                                    AppColors.midnightNavy.withValues(alpha: 0.62),
-                                  ]
-                                : [
-                                    const Color(0xFF0B3568).withValues(alpha: 0.86),
-                                    const Color(0xFF0B3568).withValues(alpha: 0.70),
-                                    const Color(0xFF0B3568).withValues(alpha: 0.56),
-                                  ],
+                            colors: [
+                              AppColors.mistyCanopyTop.withValues(alpha: 0.88),
+                              AppColors.mistyCanopyTop.withValues(alpha: 0.72),
+                              AppColors.mistyCanopyBottom.withValues(alpha: 0.56),
+                            ],
                           ),
                         ),
                       ),
@@ -1216,7 +1161,7 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                 style: GoogleFonts.outfit(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 18,
-                                  color: AppColors.softWhite,
+                                  color: AppColors.mistyOnPrimary,
                                   letterSpacing: -0.2,
                                 ),
                               ),
@@ -1233,8 +1178,8 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                 style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
-                                  color: AppColors.neonCyan
-                                      .withValues(alpha: 0.90),
+                                  color: AppColors.mistyDockActive
+                                      .withValues(alpha: 0.92),
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -1244,7 +1189,7 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                     Expanded(
                                       child: Container(
                                         height: 1,
-                                        color: AppColors.softWhite
+                                        color: AppColors.mistyOnPrimary
                                             .withValues(alpha: 0.16),
                                       ),
                                     ),
@@ -1253,16 +1198,16 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                         horizontal: 6,
                                       ),
                                       child: Icon(
-                                        Icons.wb_twilight_rounded,
+                                        Icons.eco_rounded,
                                         size: 13,
-                                        color: AppColors.sunsetMagenta
-                                            .withValues(alpha: 0.9),
+                                        color: AppColors.mistyDockActive
+                                            .withValues(alpha: 0.85),
                                       ),
                                     ),
                                     Expanded(
                                       child: Container(
                                         height: 1,
-                                        color: AppColors.softWhite
+                                        color: AppColors.mistyOnPrimary
                                             .withValues(alpha: 0.16),
                                       ),
                                     ),
@@ -1271,13 +1216,13 @@ class _GlasshouseProfileCard extends StatelessWidget {
                               ),
                               const SizedBox(height: 5),
                               Text(
-                                context.tr('Your money, under your control.'),
+                                context.tr('Clearer cashflow, calmer days.'),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.inter(
                                   fontSize: 10.5,
                                   fontStyle: FontStyle.italic,
-                                  color: AppColors.softWhite
+                                  color: AppColors.mistyOnPrimary
                                       .withValues(alpha: 0.85),
                                 ),
                               ),
@@ -1289,7 +1234,7 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                         ? Icons.smartphone_rounded
                                         : Icons.verified_user_outlined,
                                     size: 12,
-                                    color: AppColors.mutedBlueGray,
+                                    color: AppColors.mistyDockInactive,
                                   ),
                                   const SizedBox(width: 5),
                                   Flexible(
@@ -1301,7 +1246,7 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.inter(
                                         fontSize: 11,
-                                        color: AppColors.mutedBlueGray,
+                                        color: AppColors.mistyDockInactive,
                                       ),
                                     ),
                                   ),
@@ -1315,7 +1260,7 @@ class _GlasshouseProfileCard extends StatelessWidget {
                           child: Container(
                             width: 1,
                             height: 64,
-                            color: AppColors.softWhite.withValues(alpha: 0.16),
+                            color: AppColors.mistyOnPrimary.withValues(alpha: 0.16),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -1328,7 +1273,7 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                 'assets/images/logo.png',
                                 width: 34,
                                 height: 34,
-                                fit: BoxFit.cover,
+                                fit: BoxFit.contain,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -1338,7 +1283,7 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                 fontSize: 8.5,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1.1,
-                                color: AppColors.softWhite
+                                color: AppColors.mistyOnPrimary
                                     .withValues(alpha: 0.90),
                               ),
                             ),
@@ -1349,12 +1294,12 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.midnightNavy
+                                color: AppColors.mistyCanopyTop
                                     .withValues(alpha: 0.85),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: (isGuest
-                                          ? AppColors.goldenYellow
+                                          ? AppColors.mistyDockActive
                                           : AppColors.incomeOnDark)
                                       .withValues(alpha: 0.55),
                                   width: 1,
@@ -1369,7 +1314,7 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: isGuest
-                                          ? AppColors.goldenYellow
+                                          ? AppColors.mistyDockActive
                                           : AppColors.incomeOnDark,
                                     ),
                                   ),
@@ -1381,7 +1326,7 @@ class _GlasshouseProfileCard extends StatelessWidget {
                                     style: GoogleFonts.inter(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.softWhite,
+                                      color: AppColors.mistyOnPrimary,
                                     ),
                                   ),
                                 ],
@@ -1554,19 +1499,14 @@ class _ModulePrefsSheet extends ConsumerWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: (colors.isDark
-                            ? const Color(0xFF60A5FA)
-                            : const Color(0xFF1D4ED8))
-                        .withValues(alpha: 0.16),
+                    color: colors.accentSecondary.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
                     child: AppDuotoneIcon(
                       PhosphorIconsDuotone.repeat,
                       size: 18,
-                      color: colors.isDark
-                          ? const Color(0xFF60A5FA)
-                          : const Color(0xFF1D4ED8),
+                      color: colors.accentSecondary,
                     ),
                   ),
                 ),

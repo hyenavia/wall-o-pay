@@ -1,5 +1,5 @@
 name: wall_o_pay
-description: "Offline-first personal finance & cashflow tracker with Vice City Sunset aesthetic."
+description: "Offline-first personal finance & cashflow tracker with Misty Pine Hybrid Mix aesthetic."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 3.10.4+218
+version: 4.0.0+224
 
 environment:
   sdk: ^3.13.7
@@ -79,12 +79,13 @@ flutter_launcher_icons:
   android: true
   ios: true
   remove_alpha_ios: true
+  background_color_ios: "#12232B"
   image_path: "assets/images/app_launcher_icon.png"
   web:
     generate: true
     image_path: "assets/images/app_launcher_icon.png"
-    background_color: "#0F172A"
-    theme_color: "#0F172A"
+    background_color: "#1C2D37"
+    theme_color: "#1C2D37"
   windows:
     generate: true
     image_path: "assets/images/app_launcher_icon.png"
@@ -101,22 +102,14 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/logo.png
-    - assets/images/logo_wordmark.png
-    - assets/images/vice_city_bg.jpg
-    - assets/images/vice_city_vertical_bg.jpg
-    - assets/images/coastal_sunset_bg.jpg
-    - assets/images/vice_city_daylight_bg.jpg
-    - assets/images/vice_city_daylight_vertical_bg.jpg
-    - assets/images/coastal_daylight_bg.jpg
-    - assets/illustrations/
-    - assets/new_asset/ui/
-    - assets/new_asset/poses/
+    - assets/images/wordmark.png
+    - assets/images/splash/
+    - assets/images/misty_pine_hero_bg.jpg
+    - assets/images/misty_pine_vertical_bg.jpg
+    - assets/images/misty_pine_splash_bg.jpg
     - assets/new_asset/expression/
-    - assets/new_asset/props/
-    - assets/new_asset/background/
     - assets/new_asset/borders/
     - assets/new_asset/profile_avatar/
-    - assets/new_asset/custom_text/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

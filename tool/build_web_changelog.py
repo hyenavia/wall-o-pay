@@ -200,7 +200,7 @@ def main() -> None:
     releases = parse_changelog_md(CHANGELOG_MD)
     id_map = parse_app_changelog_dart(APP_CHANGELOG_DART)
 
-    era_counts = {"v3.x": 0, "v2.x": 0, "v1.x": 0}
+    era_counts = {"v4.x": 0, "v3.x": 0, "v2.x": 0, "v1.x": 0}
     for rel in releases:
         era_counts[rel["era"]] = era_counts.get(rel["era"], 0) + 1
         if rel["version"] in id_map:

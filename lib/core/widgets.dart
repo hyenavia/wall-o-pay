@@ -33,9 +33,7 @@ PreferredSizeWidget pageAppBar(
     title: title,
     actions: actions,
     centerTitle: false,
-    backgroundColor: colors.isDark
-        ? const Color(0xFF0E051E)
-        : colors.headerCanopyTop,
+    backgroundColor: colors.headerCanopyTop,
     foregroundColor: Colors.white,
     surfaceTintColor: Colors.transparent,
     elevation: 0,
@@ -53,7 +51,7 @@ PreferredSizeWidget pageAppBar(
             child: IgnorePointer(
               child: RepaintBoundary(
                 child: Opacity(
-                  opacity: colors.isDark ? 0.50 : 0.42,
+                  opacity: 0.40,
                   child: ImageFiltered(
                     imageFilter: ImageFilter.blur(
                       sigmaX: 10,
@@ -78,27 +76,24 @@ PreferredSizeWidget pageAppBar(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: colors.isDark
-                    ? const [Color(0xB8130829), Color(0xCC0B0418)]
-                    : [
-                        colors.headerCanopyTop.withValues(alpha: 0.80),
-                        colors.headerCanopyBottom.withValues(alpha: 0.88),
-                      ],
+                colors: [
+                  colors.headerCanopyTop.withValues(alpha: 0.86),
+                  colors.headerCanopyBottom.withValues(alpha: 0.92),
+                ],
               ),
             ),
           ),
-          if (colors.isDark)
-            const IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0.85, -0.8),
-                    radius: 1.35,
-                    colors: [Color(0x36FF4D8D), Color(0x00FF4D8D)],
-                  ),
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0.85, -0.8),
+                  radius: 1.35,
+                  colors: [Color(0x2696ECE6), Color(0x0096ECE6)],
                 ),
               ),
             ),
+          ),
         ],
       ),
     ),
@@ -175,9 +170,7 @@ PreferredSizeWidget secondaryAppBar(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: colors.isDark
-                    ? const [Color(0xC2130829), Color(0xD40B0418)]
-                    : const [Color(0xD9F0EAF8), Color(0xE6EBE5F4)],
+                colors: const [Color(0xE0C8D6DB), Color(0xECC0CFD4)],
               ),
             ),
           ),
@@ -198,7 +191,7 @@ PreferredSizeWidget secondaryAppBar(
   );
 }
 
-/// Gaya field input yang seragam untuk tema Vice City Sunset & Daylight.
+/// Gaya field input yang seragam untuk tema Misty Pine (Hybrid Mix).
 InputDecoration appInput(
   BuildContext context, {
   String? label,
@@ -346,18 +339,18 @@ class GlassRimBorderPainter extends CustomPainter {
     );
 
     final topColor = isDark
-        ? Colors.white.withValues(alpha: featured ? 0.50 : 0.40)
-        : Colors.white.withValues(alpha: 0.94);
+        ? Colors.white.withValues(alpha: featured ? 0.36 : 0.28)
+        : const Color(0xFFE7F2F3).withValues(alpha: 0.65);
     final midColor = featured && accentColor != null
-        ? accentColor!.withValues(alpha: isDark ? 0.30 : 0.24)
+        ? accentColor!.withValues(alpha: isDark ? 0.28 : 0.22)
         : (isDark
               ? Colors.white.withValues(alpha: 0.08)
-              : const Color(0xFFCFC2E3).withValues(alpha: 0.52));
+              : AppColors.mistyBorder.withValues(alpha: 0.62));
     final bottomColor = isDark
         ? (featured && accentColor != null
-              ? accentColor!.withValues(alpha: 0.42)
-              : Colors.white.withValues(alpha: 0.22))
-        : Colors.white.withValues(alpha: 0.72);
+              ? accentColor!.withValues(alpha: 0.36)
+              : Colors.white.withValues(alpha: 0.18))
+        : AppColors.mistyBorder.withValues(alpha: 0.48);
 
     final paint = Paint()
       ..style = PaintingStyle.stroke
@@ -406,18 +399,8 @@ class AppCard extends StatelessWidget {
     final borderRadius = BorderRadius.circular(radius);
 
     final gradientColors = featured
-        ? (colors.isDark
-              ? [
-                  colors.featuredSurface.withValues(alpha: 0.86),
-                  colors.featuredSurface.withValues(alpha: 0.68),
-                ]
-              : [
-                  colors.featuredSurface.withValues(alpha: 0.88),
-                  colors.featuredSurface.withValues(alpha: 0.76),
-                ])
-        : (colors.isDark
-              ? const [Color(0x82240E42), Color(0x66120726)]
-              : const [Color(0xD6F7F4FC), Color(0xBCEBE4F7)]);
+        ? const [Color(0xECC8D9DE), Color(0xE2BDD0D6)]
+        : const [Color(0xEED0DCE0), Color(0xE6C6D4D9)];
 
     final card = DecoratedBox(
       decoration: BoxDecoration(
@@ -516,8 +499,8 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Kartu sorotan kaca kristal berwarna (HeroCard) untuk saldo, total anggaran,
-/// dan sorotan utama bergaya Glassy V24 dengan [BackdropFilter.grouped] & rim lighting.
+/// Kartu sorotan kaca gelap pinus (HeroCard) untuk saldo, total anggaran,
+/// dan sorotan utama bertema Misty Pine dengan [BackdropFilter.grouped] & rim lighting halus.
 class HeroCard extends StatelessWidget {
   const HeroCard({
     super.key,
@@ -666,7 +649,7 @@ class HeroCard extends StatelessWidget {
   }
 }
 
-/// Lencana ikon kategori persegi membulat bergaya Vice City Sunset & Daylight.
+/// Lencana ikon kategori persegi membulat bertema Misty Pine (Hybrid Mix).
 class CategoryBadge extends StatelessWidget {
   const CategoryBadge({
     super.key,
@@ -754,7 +737,7 @@ class AppProgressBar extends StatelessWidget {
   }
 }
 
-/// Chip pilihan bergaya kapsul stadium bertema Enchanted Glasshouse.
+/// Chip pilihan bergaya kapsul stadium bertema Misty Pine (Hybrid Mix).
 class AppChip extends StatelessWidget {
   const AppChip({
     super.key,
@@ -1113,13 +1096,13 @@ String resolveEmptyIllustration(IconData icon) {
       icon == Icons.payments ||
       icon == Icons.payment ||
       icon == Icons.swap_horiz) {
-    return 'assets/new_asset/ui/empty_wallet.png';
+    return 'assets/new_asset/expression/expression_06.png';
   }
   if (icon == Icons.pie_chart ||
       icon == Icons.pie_chart_outline ||
       icon == Icons.pie_chart_rounded ||
       icon == Icons.donut_large) {
-    return 'assets/new_asset/ui/empty_budget.png';
+    return 'assets/new_asset/expression/expression_04.png';
   }
   if (icon == Icons.savings ||
       icon == Icons.savings_outlined ||
@@ -1128,21 +1111,21 @@ String resolveEmptyIllustration(IconData icon) {
       icon == Icons.track_changes ||
       icon == Icons.eco_outlined ||
       icon == Icons.eco) {
-    return 'assets/illustrations/empty_savings.png';
+    return 'assets/new_asset/expression/expression_09.png';
   }
   if (icon == Icons.insights ||
       icon == Icons.insights_outlined ||
       icon == Icons.bar_chart ||
       icon == Icons.show_chart ||
       icon == Icons.trending_up) {
-    return 'assets/new_asset/ui/weekly_monthly_summary.png';
+    return 'assets/new_asset/expression/expression_03.png';
   }
   if (icon == Icons.search ||
       icon == Icons.search_rounded ||
       icon == Icons.search_off ||
       icon == Icons.search_off_rounded ||
       icon == Icons.filter_list) {
-    return 'assets/new_asset/ui/no_data_state.png';
+    return 'assets/new_asset/expression/expression_08.png';
   }
   if (icon == Icons.notifications ||
       icon == Icons.notifications_outlined ||
@@ -1151,9 +1134,9 @@ String resolveEmptyIllustration(IconData icon) {
       icon == Icons.repeat_rounded ||
       icon == Icons.event_repeat ||
       icon == Icons.alarm) {
-    return 'assets/illustrations/empty_notifications.png';
+    return 'assets/new_asset/expression/expression_07.png';
   }
-  return 'assets/new_asset/ui/empty_wallet.png';
+  return 'assets/new_asset/expression/expression_06.png';
 }
 
 /// Tampilan informasi saat daftar masih kosong dengan ilustrasi Tropical Neon Finance.
@@ -1278,7 +1261,7 @@ class _AmountDialogState extends State<_AmountDialog> {
   }
 }
 
-/// Kartu keadaan kosong bergaya Vice City Sunset dengan ilustrasi dan ajakan positif.
+/// Kartu keadaan kosong bertema Misty Pine dengan ilustrasi maskot dan ajakan positif.
 class EmptyStateCard extends StatelessWidget {
   const EmptyStateCard({
     super.key,
@@ -1380,7 +1363,7 @@ void showUndoSnackBar({
         label: trG('Undo'),
         textColor: context != null
             ? Theme.of(context).colorScheme.primary
-            : AppColors.sage,
+            : AppColors.mistyPrimary,
         onPressed: () async {
           await onUndo();
           messenger.hideCurrentSnackBar();
@@ -1395,8 +1378,6 @@ void showUndoSnackBar({
     ),
   );
 }
-
-typedef ViceCityBackgroundSheet = BotanicalBackgroundSheet;
 
 /// Alias kompatibilitas yang mendelegasikan latar belakang ke [AmbientGlassCanvas].
 class BotanicalBackgroundSheet extends StatelessWidget {
@@ -1440,12 +1421,10 @@ class AmbientGlassCanvas extends StatelessWidget {
     final colors = context.themeColors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: colors.isDark
-              ? const [Color(0xFF0A0418), Color(0xFF130829), Color(0xFF090415)]
-              : const [Color(0xFFE7E1F2), Color(0xFFEFEBF8), Color(0xFFE5DFF0)],
+          colors: [Color(0xFFC0CFD4), Color(0xFFB8C8CE), Color(0xFFC2D1D6)],
         ),
       ),
       child: Stack(
@@ -1482,17 +1461,11 @@ class AmbientGlassCanvas extends StatelessWidget {
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: colors.isDark
-                                ? const [
-                                    Color(0x520A0418),
-                                    Color(0x6E120726),
-                                    Color(0x8A090415),
-                                  ]
-                                : const [
-                                    Color(0x5CEBE5F4),
-                                    Color(0x73EFEBF8),
-                                    Color(0x88E5DFF0),
-                                  ],
+                            colors: const [
+                              Color(0xB8C0CFD4),
+                              Color(0xCCB9C9CE),
+                              Color(0xDBC0CFD4),
+                            ],
                           ),
                         ),
                       ),
@@ -1538,20 +1511,20 @@ class _AmbientOrbPainter extends CustomPainter {
     drawOrb(
       Offset(size.width * 0.90, size.height * 0.08),
       maxDim * 0.62,
-      AppColors.sunsetMagenta,
-      isDark ? 0.24 : 0.11,
+      AppColors.mistyPrimary,
+      0.10,
     );
     drawOrb(
       Offset(size.width * 0.10, size.height * 0.42),
       maxDim * 0.55,
-      AppColors.neonCyan,
-      isDark ? 0.14 : 0.08,
+      AppColors.mistySecondary,
+      0.07,
     );
     drawOrb(
       Offset(size.width * 0.85, size.height * 0.88),
       maxDim * 0.58,
-      AppColors.neonPurple,
-      isDark ? 0.18 : 0.07,
+      AppColors.mistyHeroStart,
+      0.08,
     );
   }
 
@@ -1957,8 +1930,8 @@ class _SemiCircleGaugePainter extends CustomPainter {
   }
 }
 
-/// Kontainer modal bottom sheet bergaya True Glassy V24 (frosted acrylic + specular rim)
-/// agar seluruh modal sheet kustom menyatu dengan estetika Vice City Sunset & Daylight.
+/// Kontainer modal bottom sheet bergaya frosted river-mist (frosted acrylic + specular rim)
+/// agar seluruh modal sheet kustom menyatu dengan estetika Misty Pine (Hybrid Mix).
 class GlassSheetContainer extends StatelessWidget {
   const GlassSheetContainer({
     super.key,
@@ -2013,12 +1986,10 @@ class GlassSheetContainer extends StatelessWidget {
             padding: padding,
             decoration: BoxDecoration(
               borderRadius: borderRadius,
-              gradient: LinearGradient(
+              gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: colors.isDark
-                    ? const [Color(0xC9210F40), Color(0xDC0E0521)]
-                    : const [Color(0xE8F7F4FC), Color(0xDCF0E9FA)],
+                colors: [Color(0xF0D2DEE2), Color(0xE8C4D3D8)],
               ),
               border: Border.all(color: topBorderColor, width: 1.1),
               boxShadow: [
@@ -2044,8 +2015,8 @@ class GlassSheetContainer extends StatelessWidget {
   }
 }
 
-/// Dialog bergaya True Glassy V24 (frosted acrylic + GlassRimBorderPainter) pengganti
-/// `AlertDialog` biasa agar seluruh dialog input & konfirmasi konsisten dengan tema kaca.
+/// Dialog bergaya frosted river-mist (frosted acrylic + GlassRimBorderPainter) pengganti
+/// `AlertDialog` biasa agar seluruh dialog input & konfirmasi konsisten dengan tema Misty Pine.
 class GlassDialog extends StatelessWidget {
   const GlassDialog({
     super.key,
@@ -2088,12 +2059,10 @@ class GlassDialog extends StatelessWidget {
                   padding: padding,
                   decoration: BoxDecoration(
                     borderRadius: radius,
-                    gradient: LinearGradient(
+                    gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: colors.isDark
-                          ? const [Color(0xC9241044), Color(0xDC0E0521)]
-                          : const [Color(0xEEFAF8FE), Color(0xE0EFE8FA)],
+                      colors: [Color(0xF2D4E0E4), Color(0xE8C5D4D9)],
                     ),
                     boxShadow: [
                       BoxShadow(

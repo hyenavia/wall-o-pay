@@ -115,7 +115,7 @@ Future<void> showCategoryBudgetSheet(
                               final bColor = b.colorIn(ctx);
                               final isSelected = selectedBucket == b;
                               final onSelectedFg = colors.isDark
-                                  ? AppColors.deepForest
+                                  ? AppColors.mistyHeroBg
                                   : Colors.white;
                               return ChoiceChip(
                                 side: BorderSide(
@@ -123,7 +123,7 @@ Future<void> showCategoryBudgetSheet(
                                   width: 1,
                                 ),
                                 backgroundColor: colors.isDark
-                                    ? AppColors.emeraldLeaf.withValues(alpha: 0.25)
+                                    ? AppColors.mistyPrimary.withValues(alpha: 0.25)
                                     : colors.surfaceContainer,
                                 label: Column(
                                   mainAxisSize: MainAxisSize.min,
@@ -197,7 +197,7 @@ Future<void> showCategoryBudgetSheet(
                   decoration: InputDecoration(
                     prefixText: currencyInputPrefix,
                     prefixStyle: TextStyle(
-                      color: colors.isDark ? AppColors.dewMint : colors.primary,
+                      color: colors.isDark ? AppColors.mistyDockActive : colors.primary,
                       fontWeight: FontWeight.w700,
                     ),
                     hintText: '0',
@@ -221,7 +221,7 @@ Future<void> showCategoryBudgetSheet(
                     ),
                     filled: true,
                     fillColor: colors.isDark
-                        ? AppColors.deepForest.withValues(alpha: 0.6)
+                        ? AppColors.mistyHeroBg.withValues(alpha: 0.6)
                         : colors.surfaceContainer,
                   ),
                 ),

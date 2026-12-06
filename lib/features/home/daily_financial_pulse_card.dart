@@ -843,7 +843,7 @@ class _PhaseInfoSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: colors.isDark
-                      ? AppColors.dewMint.withValues(alpha: 0.18)
+                      ? AppColors.mistyDockActive.withValues(alpha: 0.18)
                       : colors.borderOutline,
                 ),
               ),

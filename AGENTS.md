@@ -24,7 +24,7 @@ Setiap kali melakukan modifikasi kode, penambahan fitur, pembaruan UI, atau perb
 ### Aturan Penomoran Versi (Semantic Versioning)
 
 > [!IMPORTANT]
-> **Rilis v3.x**: Versi aplikasi kini berada pada lini `v3.x` (dimulai dari `3.0.0+151`, kini `3.1.0+172`).
+> **Rilis v4.x**: Versi aplikasi kini berada pada lini `v4.x` (dimulai dari `4.0.0+224` — era **Misty Pine**).
 
 - **Major Release (`(+1).0.0+B`)**: Perombakan arsitektur besar, perubahan skema database tanpa backward-compatibility, atau perubahan fundamental pada alur aplikasi.
 - **Minor Feature (`X.(+1).0+B`)**: Penambahan modul atau fitur baru.
@@ -49,7 +49,7 @@ dari pengguna, dan jangan pernah menggunakan `--force` pada branch `main`.
 
 ## 3. Standar Kode & Estetika
 
-- **Design Token & Tema**: Gunakan selalu token warna dari `lib/core/theme.dart` (`AppColors.midnightNavy`, `AppColors.deepNavy`, `AppColors.sunsetMagenta`, `AppColors.neonCyan`, `AppColors.softWhite`). Hindari warna _hardcoded_ sembarangan.
+- **Design Token & Tema**: Gunakan selalu token warna **Misty Pine — Hybrid Mix** dari `lib/core/theme.dart` (`AppColors.mistyCanopyTop`, `AppColors.mistyHeroBg`, `AppColors.mistyPrimary`, `AppColors.mistySecondary`, `AppColors.mistyCanvas`, `AppColors.mistyCard`, `AppColors.mistyInk`, `AppColors.mistyDockActive`, atau `context.themeColors`). Hindari warna _hardcoded_ sembarangan.
 - **Multilingual Support**: Setiap teks antarmuka yang tampil ke pengguna harus didaftarkan di `lib/core/l10n.dart` agar mendukung Bahasa Indonesia dan Bahasa Inggris.
 - **Offline-First Integrity**: Database lokal menggunakan Drift SQLite (`lib/data/app_database.dart`). Operasi database harus tetap berfungsi lancar walau perangkat tidak terhubung ke internet. Sinkronisasi Firebase bersifat pelengkap cadangan _cloud_.
 - **Web Landing Page (`docs/`)**: Landing page untuk GitHub Pages harus selalu responsif, modern, menggunakan Bahasa Inggris profesional (`EN`) sebagai bahasa default dengan dukungan toggle bilingual Bahasa Indonesia (`ID`) dan simulasi multi-mata uang (`IDR` utama + mata uang global), serta mencerminkan fitur riil yang ada pada aplikasi.

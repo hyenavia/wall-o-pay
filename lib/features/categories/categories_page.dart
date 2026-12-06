@@ -20,7 +20,7 @@ class CategoriesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
-    final tabAccent = colors.isDark ? AppColors.dewMint : colors.primary;
+    final tabAccent = colors.isDark ? AppColors.mistyDockActive : colors.primary;
     return DefaultTabController(
       length: 2,
       child: Scaffold(

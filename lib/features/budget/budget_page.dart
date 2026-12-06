@@ -158,8 +158,8 @@ class BudgetPage extends ConsumerWidget {
                           AppProgressBar(
                             value: breakdown.overallRatio,
                             color: breakdown.overallRatio > 1
-                                ? const Color(0xFFFECDD3)
-                                : const Color(0xFF6EE7B7),
+                                ? AppColors.expenseOnDark
+                                : AppColors.incomeOnDark,
                             backgroundColor: Colors.white.withValues(alpha: 0.18),
                           ),
                           const SizedBox(height: 8),
@@ -184,8 +184,8 @@ class BudgetPage extends ConsumerWidget {
                                 }),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: breakdown.overallRatio > 1
-                                      ? const Color(0xFFFECDD3)
-                                      : const Color(0xFF6EE7B7),
+                                      ? AppColors.expenseOnDark
+                                      : AppColors.incomeOnDark,
                                   fontWeight: FontWeight.w800,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
@@ -202,13 +202,13 @@ class BudgetPage extends ConsumerWidget {
                                 color: Colors.black.withValues(alpha: 0.24),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: const Color(0xFFFECDD3).withValues(alpha: 0.45),
+                                  color: AppColors.expenseOnDark.withValues(alpha: 0.45),
                                 ),
                               ),
                               child: Row(
                                 children: [
                                   Image.asset(
-                                    'assets/new_asset/ui/budget_warning.png',
+                                    'assets/new_asset/expression/expression_05.png',
                                     width: 28,
                                     height: 28,
                                     fit: BoxFit.contain,
@@ -220,7 +220,7 @@ class BudgetPage extends ConsumerWidget {
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFFFECDD3),
+                                        color: AppColors.expenseOnDark,
                                       ),
                                     ),
                                   ),
@@ -274,7 +274,7 @@ class BudgetPage extends ConsumerWidget {
                                             : 50,
                                         child: Container(
                                           height: 7,
-                                          color: const Color(0xFF6EE7B7),
+                                          color: AppColors.incomeOnDark,
                                         ),
                                       ),
                                       const SizedBox(width: 2),
@@ -284,7 +284,7 @@ class BudgetPage extends ConsumerWidget {
                                             : 30,
                                         child: Container(
                                           height: 7,
-                                          color: const Color(0xFFFDE68A),
+                                          color: AppColors.warningOnDark,
                                         ),
                                       ),
                                       const SizedBox(width: 2),
@@ -294,7 +294,7 @@ class BudgetPage extends ConsumerWidget {
                                             : 20,
                                         child: Container(
                                           height: 7,
-                                          color: const Color(0xFF5EEAD4),
+                                          color: AppColors.mistyDockActive,
                                         ),
                                       ),
                                     ],
@@ -305,7 +305,7 @@ class BudgetPage extends ConsumerWidget {
                                   children: [
                                     Expanded(
                                       child: _ratioLegend(
-                                        const Color(0xFF6EE7B7),
+                                        AppColors.incomeOnDark,
                                         '${breakdown.needsPercentage}% ${context.tr('Needs')}',
                                         rupiah(breakdown.needsBudget),
                                       ),
@@ -313,7 +313,7 @@ class BudgetPage extends ConsumerWidget {
                                     const SizedBox(width: 6),
                                     Expanded(
                                       child: _ratioLegend(
-                                        const Color(0xFFFDE68A),
+                                        AppColors.warningOnDark,
                                         '${breakdown.wantsPercentage}% ${context.tr('Wants')}',
                                         rupiah(breakdown.wantsBudget),
                                       ),
@@ -321,7 +321,7 @@ class BudgetPage extends ConsumerWidget {
                                     const SizedBox(width: 6),
                                     Expanded(
                                       child: _ratioLegend(
-                                        const Color(0xFF5EEAD4),
+                                        AppColors.mistyDockActive,
                                         '${breakdown.savingsPercentage}% ${context.tr('Savings')}',
                                         rupiah(breakdown.savingsBudget),
                                       ),

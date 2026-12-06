@@ -1,24 +1,24 @@
-# Wall o' Pay 🌆
+# Wall o' Pay 🌲
 
 <div align="center">
 
 <p align="center">
-  <img src="docs/images/banner.png" alt="Wall o' Pay — Vice City Sunset Key Art Banner" width="100%" style="border-radius: 14px; max-width: 960px;">
+  <img src="docs/images/banner.png" alt="Wall o' Pay — Misty Pine Brand Identity Banner" width="100%" style="border-radius: 14px; max-width: 960px;">
 </p>
 
-### _Your Money, Under Your Control_
+### _Clearer Cashflow, Calmer Days_
 
-**Modern, Lightning-Fast & Offline-First Personal Finance Tracker**
+**Calm, Lightning-Fast & Offline-First Personal Finance Tracker**
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.47+-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.13+-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![Database](https://img.shields.io/badge/Database-Drift%20SQLite-101A3A?logo=sqlite&logoColor=white)](https://drift.simonbinder.eu/)
-[![Security](https://img.shields.io/badge/Security-Keystore%20%7C%20Biometrics-38B271?logo=android&logoColor=white)](https://github.com/hyenavia/wall-o-pay)
+[![Database](https://img.shields.io/badge/Database-Drift%20SQLite-1C2D37?logo=sqlite&logoColor=white)](https://drift.simonbinder.eu/)
+[![Security](https://img.shields.io/badge/Security-Keystore%20%7C%20Biometrics-155B58?logo=android&logoColor=white)](https://github.com/hyenavia/wall-o-pay)
 [![Cloud](https://img.shields.io/badge/Cloud-Firebase%20Auth%20%26%20Firestore-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
 [![License](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-3.10.4-FB7185.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-4.0.0-155B58.svg)](CHANGELOG.md)
 
-[🌐 Visit Landing Page](https://hyenavia.github.io/wall-o-pay/) • [📥 Download Latest APK](https://github.com/hyenavia/wall-o-pay/releases/latest) • [📐 Architecture Guide](ARCHITECTURE.md) • [📋 Changelog](CHANGELOG.md)
+[🌐 Visit Landing Page](https://hyenavia.github.io/wall-o-pay/) • [📥 Download Latest APK](https://github.com/hyenavia/wall-o-pay/releases/latest) • [🎨 Design System](DESIGN.md) • [📐 Architecture Guide](ARCHITECTURE.md) • [📋 Changelog](CHANGELOG.md)
 
 </div>
 
@@ -32,12 +32,12 @@ When you're ready to back up or sync across devices, Wall o' Pay offers optional
 
 ---
 
-## 🚀 Highlights in Latest Release (v3.10.4)
+## 🚀 Highlights in Latest Release (v4.0.0)
 
-Wall o' Pay v3.10.4 brings **ultra-smooth 60/120fps pre-blurred Coastal Bokeh Acrylic Glass**, **Dual Vice City Sunset & Daylight atmospheres**, **multi-currency offline support**, and a comprehensive **end-to-end security hardening suite (Batches P0–P3)**:
+Wall o' Pay v4.0.0 launches the **Misty Pine — Hybrid Mix** major era across the entire Flutter codebase, documentation, and landing page—unifying the *"Clearer cashflow, calmer days."* identity, retiring all legacy Vice City / Botanical theme aliases, and pairing with the **Vault Lock** splash screen, transparent Android launcher icon, and **Mint Tap** chime:
 
-- 🌆 **Dual Coastal Atmospheres (Vice City Sunset & Daylight):** Nocturnal twilight plum (`#14092B`), rich plum surfaces (`#1F103D`), sunset magenta (`#FF4D8D`), ocean cyan (`#00D1D1`), and golden yellow (`#FFD166`) — switchable anytime to crisp **Vice City Daylight** light mode.
-- ✨ **60 / 120 FPS Pre-Blurred Coastal Bokeh Glass:** One-time cached coastal bokeh canvas (`AmbientGlassCanvas`) paired with frosted acrylic glass cards (`AppCard`, `HeroCard`, `GlassRimBorderPainter`) and zero real-time scroll blur passes for silky-smooth scrolling.
+- 🌲 **Misty Pine — Hybrid Mix Design System:** Medium-dark alpine pine header canopy (`#1C2D37` → `#243946`), smoked-glass Hero Card (`#254451` → `#19303A`), and floating pine dock anchored over low-glare shaded river-mist reading surfaces (`#C0CFD4` / `#CDDADE`), with 100% WCAG AA verified contrast across all semantic tokens.
+- ✨ **Vault Lock Hybrid Splash & Mint Tap Notification Chime:** Silent `1050ms` Vault Lock splash pairing a 3-layer converging emblem and 9-glyph kinetic wordmark (`Wall o’ Pay`) over the Misty Pine Hybrid two-zone layout, seamless `#12232B` Android 12+ cold-start handoff, and the studio-synthesized **Mint Tap** (`G5 → D6`) Android notification ringtone.
 - 🔤 **Modern Financial Typography:** **Outfit** for display headings & tabular currency figures, **Inter** for UI and body copy, and **JetBrains Mono** for technical ledger metadata.
 - 🌍 **Built in Indonesia, Ready Globally:** Defaults to Indonesian Rupiah (`IDR`) with instant offline switching to `USD`, `EUR`, `GBP`, `SGD`, `MYR`, and `JPY` (localized separators, symbols, and quick-amount presets) plus full **EN / ID** bilingual support.
 - 🛡️ **Hardware-Backed App Lock & Monotonic Anti-Tamper:** 2,048-iteration salted HMAC-SHA256 PINs stored in **Android Keystore / iOS Keychain**, instant biometric unlock (`local_auth`), monotonic lockout & auto-lock timers (`SystemClock.elapsedRealtime()` + `Stopwatch`) immune to OS clock tampering, and fail-closed Forgot-PIN recovery with explicit post-login confirmation.
@@ -52,7 +52,7 @@ Wall o' Pay v3.10.4 brings **ultra-smooth 60/120fps pre-blurred Coastal Bokeh Ac
 
 ### ⚡ Offline-First Speed, Privacy & Security
 
-- **Instantaneous 5-Second Logging:** Record income, expenses, and transfers in seconds with smart auto-categorization, quick templates, Android home screen widgets/shortcuts, and a built-in mini calculator.
+- **Instantaneous 5-Second Logging:** Record income, expenses, and transfers in seconds with smart auto-categorization, quick templates, Android share-intent shortcuts, and a built-in mini calculator.
 - **Guest Mode by Default:** Full access to all features 100% offline without an account or internet connection — with safe, persistent merge-or-cloud-only choice if you link an account later.
 - **Zero-Telemetry Privacy Shield:** Zero analytics trackers, zero ads, `FLAG_SECURE` screen privacy option, privacy-redacted notifications, and Android 12+ device-transfer exclusion.
 - **Receipt Share Intent & On-Device OCR:** Share payment screenshots or bank/e-wallet notifications directly into Wall o' Pay to auto-extract amounts, categories, and merchant notes offline via Google ML Kit.
@@ -112,7 +112,7 @@ Wall o' Pay v3.10.4 brings **ultra-smooth 60/120fps pre-blurred Coastal Bokeh Ac
 | **Charts & Analytics**  | `fl_chart`                                            | Interactive, animated vector charts                                       |
 | **Reporting & Export**  | `pdf` & `printing`                                    | Custom PDF statements, formula-safe CSV & atomic JSON backup              |
 | **Local Notifications** | `flutter_local_notifications` & `timezone`            | Offline scheduled notifications with privacy redaction                    |
-| **Typography & Icons**  | Outfit, Inter & JetBrains Mono (`google_fonts`)       | Material 3, tabular currency figures & custom coastal glass iconography   |
+| **Typography & Icons**  | Outfit, Inter & JetBrains Mono (`google_fonts`)       | Material 3, tabular currency figures & Phosphor Duotone Misty Pine iconography |
 | **CI / CD Pipeline**    | Hardened GitHub Actions (SHA-pinned, 2-job isolation) | Automated analyze/test gate, ABI-split signed APKs & `SHA256SUMS.txt`     |
 
 ---

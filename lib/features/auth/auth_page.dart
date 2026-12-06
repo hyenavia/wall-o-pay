@@ -255,8 +255,8 @@ class _AuthPageState extends ConsumerState<AuthPage> {
               gradient: LinearGradient(
                 colors: colors.isDark
                     ? [
-                        AppColors.midnightNavy.withValues(alpha: 0.90),
-                        AppColors.midnightNavy.withValues(alpha: 0.96),
+                        AppColors.mistyCanopyTop.withValues(alpha: 0.90),
+                        AppColors.mistyCanopyTop.withValues(alpha: 0.96),
                       ]
                     : [
                         colors.bg.withValues(alpha: 0.86),
@@ -377,16 +377,16 @@ class _AuthPageState extends ConsumerState<AuthPage> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
                 backgroundColor: colors.isDark
-                    ? AppColors.glasshouseGreen
+                    ? AppColors.mistyHeroBg
                     : colors.primary,
                 foregroundColor: colors.isDark
-                    ? AppColors.softIvory
+                    ? AppColors.mistyOnPrimary
                     : colors.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                   side: BorderSide(
                     color: colors.isDark
-                        ? AppColors.dewMint.withValues(alpha: 0.35)
+                        ? AppColors.mistyDockActive.withValues(alpha: 0.35)
                         : colors.primary,
                   ),
                 ),
@@ -398,7 +398,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: colors.isDark
-                            ? AppColors.softIvory
+                            ? AppColors.mistyOnPrimary
                             : colors.onPrimary,
                       ),
                     )
@@ -420,7 +420,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 TextButton(
                   style: TextButton.styleFrom(
                     foregroundColor: colors.isDark
-                        ? AppColors.dewMint
+                        ? AppColors.mistyDockActive
                         : colors.primary,
                   ),
                   onPressed: _busy

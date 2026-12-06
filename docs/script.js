@@ -5,7 +5,7 @@
  */
 
 const REPO_NAME = "hyenavia/wall-o-pay";
-const APP_VERSION = "3.10.4";
+const APP_VERSION = "4.0.0";
 
 let activeLang = "en";
 let activeCurrency = "IDR";
@@ -15,6 +15,8 @@ let activeCalibratorStep = 2;
 const I18N = {
   en: {
     skipLink: "Skip to main content",
+    splashTagline: "Clearer cashflow, calmer days.",
+    splashSkipHint: "Click or press Esc to skip",
     navHome: "Home",
     navCapabilities: "Capabilities",
     navInteractive: "Interactive",
@@ -24,7 +26,7 @@ const I18N = {
     navMenuLabel: "Menu",
     downloadApkShort: "Download APK",
     heroKicker: `Version ${APP_VERSION} · Offline-first Android finance`,
-    heroTitle: 'Grow better<br><em class="hero-title-accent">financial habits</em>',
+    heroTitle: 'Clearer cashflow,<br><em class="hero-title-accent">calmer days</em>',
     heroLead:
       "An offline-first personal finance app for Android. Record transactions locally with Drift SQLite, manage 50/30/20 budget pools, and switch between IDR and 6 global currencies, protected by Android Keystore biometrics.",
     heroExploreBtn: "Inspect architecture",
@@ -34,6 +36,7 @@ const I18N = {
     proofSqlite: "Local Drift SQLite",
     proofGlobal: "IDR & global currencies",
     proofOpenSource: "MIT open source",
+    capabilitiesHeading: "Core capabilities",
     cap1Title: "Local Drift SQLite engine",
     cap1Desc: "Offline-first storage with instant local reads and writes without waiting for a server.",
     cap2Title: "Hardware Keystore lock",
@@ -103,12 +106,6 @@ const I18N = {
     badgePdf: "PDF reports",
     badgeCsv: "CSV spreadsheets",
     badgeJson: "JSON backup",
-    themesEyebrow: "Two coastal atmospheres",
-    themesTitle: "Choose your <em>coast</em>",
-    themesLead:
-      "One layout, two palettes. Keep the nocturnal Vice City Sunset default or switch to crisp Vice City Daylight anytime.",
-    themeSunsetSub: "Nocturnal twilight plum, sunset magenta, and ocean cyan",
-    themeDaylightSub: "Soft lavender plum, crimson magenta, and ocean sapphire contrast",
     faqEyebrow: "About Wall o' Pay",
     faqTitle: "Clear answers,<br><em>zero surprises</em>",
     faqQuote:
@@ -130,17 +127,13 @@ const I18N = {
     faqQ5: "Why is it distributed as a direct APK via GitHub Releases?",
     faqA5:
       "Direct distribution via hardened GitHub Actions releases allows anyone to inspect the source code, verify published SHA-256 checksums (SHA256SUMS.txt), and install ABI-split updates immediately without app store review delays.",
-    artEyebrow: "Vice City Sunset palette",
-    artTitle: 'Signature atmosphere,<br><em class="hero-title-accent">built for daily focus</em>',
-    artLead:
-      "Warm twilight plum surfaces paired with high-contrast figures for calm evening budget reviews.",
     ctaEyebrow: "Offline personal finance",
     ctaTitle: 'Start building your<br><em class="hero-title-accent">financial habit</em>',
     ctaLead:
       "Keep every transaction and budget pool on your device with Wall o' Pay. Private, offline-first, and open source.",
     viewReleaseNotes: "View release notes",
     footerTagline:
-      "Your money, under your control. An offline-first personal finance application crafted in Indonesia with global multi-currency support.",
+      "Clearer cashflow, calmer days. An offline-first personal finance application crafted in Indonesia with global multi-currency support.",
     footerNavTitle: "Navigation",
     footerInteractive: "Interactive preview",
     footerWidgets: "Android widgets",
@@ -161,7 +154,7 @@ const I18N = {
     navMenuLabel: "Menu",
     downloadApkShort: "Unduh APK",
     heroKicker: `Versi ${APP_VERSION} · Keuangan Android offline-first`,
-    heroTitle: 'Bangun kebiasaan<br><em class="hero-title-accent">finansial sehat</em>',
+    heroTitle: 'Arus kas lebih jernih,<br><em class="hero-title-accent">hari lebih tenang</em>',
     heroLead:
       "Aplikasi keuangan pribadi offline-first untuk Android. Catat transaksi secara lokal dengan Drift SQLite, atur pos anggaran 50/30/20, dan gunakan IDR atau 6 mata uang global dengan kunci biometrik Android Keystore.",
     heroExploreBtn: "Lihat arsitektur",
@@ -171,6 +164,7 @@ const I18N = {
     proofSqlite: "Drift SQLite lokal",
     proofGlobal: "IDR & mata uang global",
     proofOpenSource: "Open source MIT",
+    capabilitiesHeading: "Keunggulan utama",
     cap1Title: "Mesin Drift SQLite lokal",
     cap1Desc: "Penyimpanan offline-first dengan baca dan tulis data lokal tanpa menunggu server.",
     cap2Title: "Kunci Hardware Keystore",
@@ -240,12 +234,6 @@ const I18N = {
     badgePdf: "Laporan PDF",
     badgeCsv: "Spreadsheet CSV",
     badgeJson: "Cadangan JSON",
-    themesEyebrow: "Dua atmosfer pesisir",
-    themesTitle: "Pilih suasana <em>pantai Anda</em>",
-    themesLead:
-      "Satu tata letak, dua palet warna. Pertahankan tema malam Vice City Sunset atau beralih ke Vice City Daylight kapan saja.",
-    themeSunsetSub: "Plum malam pekat, magenta senja, dan cyan pesisir",
-    themeDaylightSub: "Lavender plum lembut, magenta kirmizi, dan kontras safir siang hari",
     faqEyebrow: "Tentang Wall o' Pay",
     faqTitle: "Jawaban jelas,<br><em>tanpa kejutan</em>",
     faqQuote:
@@ -267,17 +255,15 @@ const I18N = {
     faqQ5: "Mengapa dirilis sebagai APK langsung di GitHub Releases?",
     faqA5:
       "Distribusi langsung melalui pipeline GitHub Actions yang diperketat memudahkan siapa pun meninjau kode sumber, memverifikasi checksum SHA-256 (SHA256SUMS.txt), dan mengunduh pembaruan per ABI secara langsung tanpa jeda peninjauan toko aplikasi.",
-    artEyebrow: "Palet Vice City Sunset",
-    artTitle: 'Atmosfer khas,<br><em class="hero-title-accent">dirancang untuk fokus</em>',
-    artLead:
-      "Permukaan plum senja yang hangat dipadukan dengan angka kontras tinggi untuk tinjauan anggaran harian yang tenang.",
+    splashTagline: "Arus kas lebih jernih, hari lebih tenang.",
+    splashSkipHint: "Klik atau tekan Esc untuk melewati",
     ctaEyebrow: "Keuangan pribadi offline",
     ctaTitle: 'Mulai bangun<br><em class="hero-title-accent">kebiasaan finansial</em>',
     ctaLead:
       "Simpan setiap transaksi dan pos anggaran di perangkat Anda bersama Wall o' Pay. Privat, offline-first, dan open source.",
     viewReleaseNotes: "Lihat catatan rilis",
     footerTagline:
-      "Uang Anda, kendali Anda. Aplikasi keuangan pribadi offline-first yang dibuat di Indonesia dengan dukungan multi-mata uang global.",
+      "Arus kas lebih jernih, hari lebih tenang. Aplikasi keuangan pribadi offline-first yang dibuat di Indonesia dengan dukungan multi-mata uang global.",
     footerNavTitle: "Navigasi",
     footerInteractive: "Pratinjau interaktif",
     footerWidgets: "Widget Android",
@@ -299,7 +285,7 @@ const MODE_DATA = {
         badgeText: "Safe Speed",
         badgeClass: "badge-safe",
         meterScale: 0.38,
-        meterGradient: "var(--oled-emerald)",
+        meterGradient: "var(--mock-income)",
         stats: [
           { label: "Remaining", val: "Rp 4.35M", pos: false },
           { label: "Cycle", val: "18 Days", pos: false },
@@ -326,7 +312,7 @@ const MODE_DATA = {
           { label: "Wants Pool", val: "30%", scale: 0.3 },
           { label: "Savings Reserve", val: "20%", scale: 0.2 }
         ],
-        mascotAvatar: "images/chibi/chibi_01.png"
+        mascotAvatar: "images/chibi/avatar_01.webp"
       },
       pools: {
         cardLabel: "Monthly Pool Allocation",
@@ -335,7 +321,7 @@ const MODE_DATA = {
         badgeText: "50/30/20",
         badgeClass: "badge-pools",
         meterScale: 0.5,
-        meterGradient: "var(--oled-cyan)",
+        meterGradient: "var(--mock-accent)",
         stats: [
           { label: "Needs", val: "Rp 4.25M", pos: false },
           { label: "Wants", val: "Rp 2.55M", pos: false },
@@ -362,7 +348,7 @@ const MODE_DATA = {
           { label: "Wants Utilized", val: "41%", scale: 0.41 },
           { label: "Savings Locked", val: "100%", scale: 1.0 }
         ],
-        mascotAvatar: "images/chibi/chibi_03.png"
+        mascotAvatar: "images/chibi/avatar_03.webp"
       },
       rapid: {
         cardLabel: "Local SQLite Transaction",
@@ -371,7 +357,7 @@ const MODE_DATA = {
         badgeText: "Saved Local",
         badgeClass: "badge-fast",
         meterScale: 0.18,
-        meterGradient: "var(--oled-orange)",
+        meterGradient: "var(--mock-warning)",
         stats: [
           { label: "Storage", val: "SQLite", pos: true },
           { label: "Vault", val: "Receipt", pos: false },
@@ -398,7 +384,7 @@ const MODE_DATA = {
           { label: "Keystore Lock", val: "Active", scale: 1.0 },
           { label: "Cloud Queue", val: "0 Pending", scale: 0.12 }
         ],
-        mascotAvatar: "images/chibi/chibi_04.png"
+        mascotAvatar: "images/chibi/avatar_04.webp"
       },
       debt: {
         cardLabel: "Active Receivables & Debts",
@@ -407,7 +393,7 @@ const MODE_DATA = {
         badgeText: "Due Alert",
         badgeClass: "badge-due",
         meterScale: 0.75,
-        meterGradient: "var(--oled-magenta)",
+        meterGradient: "var(--mock-expense)",
         stats: [
           { label: "Settled", val: "3 / 4", pos: true },
           { label: "Next Due", val: "4 Days", pos: false },
@@ -434,7 +420,7 @@ const MODE_DATA = {
           { label: "Alex Split", val: "100%", scale: 1.0 },
           { label: "Team Lunch", val: "100%", scale: 1.0 }
         ],
-        mascotAvatar: "images/chibi/chibi_08.png"
+        mascotAvatar: "images/chibi/avatar_08.webp"
       }
     },
     id: {
@@ -445,7 +431,7 @@ const MODE_DATA = {
         badgeText: "Laju Aman",
         badgeClass: "badge-safe",
         meterScale: 0.38,
-        meterGradient: "var(--oled-emerald)",
+        meterGradient: "var(--mock-income)",
         stats: [
           { label: "Tersisa", val: "Rp 4,35jt", pos: false },
           { label: "Siklus", val: "18 Hari", pos: false },
@@ -472,7 +458,7 @@ const MODE_DATA = {
           { label: "Pos Keinginan", val: "30%", scale: 0.3 },
           { label: "Cadangan Tabungan", val: "20%", scale: 0.2 }
         ],
-        mascotAvatar: "images/chibi/chibi_01.png"
+        mascotAvatar: "images/chibi/avatar_01.webp"
       },
       pools: {
         cardLabel: "Alokasi Pos Bulanan",
@@ -481,7 +467,7 @@ const MODE_DATA = {
         badgeText: "50/30/20",
         badgeClass: "badge-pools",
         meterScale: 0.5,
-        meterGradient: "var(--oled-cyan)",
+        meterGradient: "var(--mock-accent)",
         stats: [
           { label: "Kebutuhan", val: "Rp 4,25jt", pos: false },
           { label: "Keinginan", val: "Rp 2,55jt", pos: false },
@@ -508,7 +494,7 @@ const MODE_DATA = {
           { label: "Keinginan Terpakai", val: "41%", scale: 0.41 },
           { label: "Tabungan Terkunci", val: "100%", scale: 1.0 }
         ],
-        mascotAvatar: "images/chibi/chibi_03.png"
+        mascotAvatar: "images/chibi/avatar_03.webp"
       },
       rapid: {
         cardLabel: "Transaksi SQLite Lokal",
@@ -517,7 +503,7 @@ const MODE_DATA = {
         badgeText: "Tersimpan",
         badgeClass: "badge-fast",
         meterScale: 0.18,
-        meterGradient: "var(--oled-orange)",
+        meterGradient: "var(--mock-warning)",
         stats: [
           { label: "Simpan", val: "SQLite", pos: true },
           { label: "Struk", val: "Lokal", pos: false },
@@ -544,7 +530,7 @@ const MODE_DATA = {
           { label: "Kunci Keystore", val: "Aktif", scale: 1.0 },
           { label: "Antrean Cloud", val: "0 Pending", scale: 0.12 }
         ],
-        mascotAvatar: "images/chibi/chibi_04.png"
+        mascotAvatar: "images/chibi/avatar_04.webp"
       },
       debt: {
         cardLabel: "Piutang & Tagihan Aktif",
@@ -553,7 +539,7 @@ const MODE_DATA = {
         badgeText: "Pengingat",
         badgeClass: "badge-due",
         meterScale: 0.75,
-        meterGradient: "var(--oled-magenta)",
+        meterGradient: "var(--mock-expense)",
         stats: [
           { label: "Lunas", val: "3 / 4", pos: true },
           { label: "Tempo", val: "4 Hari", pos: false },
@@ -580,7 +566,7 @@ const MODE_DATA = {
           { label: "Patungan Alex", val: "100%", scale: 1.0 },
           { label: "Makan Tim", val: "100%", scale: 1.0 }
         ],
-        mascotAvatar: "images/chibi/chibi_08.png"
+        mascotAvatar: "images/chibi/avatar_08.webp"
       }
     }
   },
@@ -593,7 +579,7 @@ const MODE_DATA = {
         badgeText: "Safe Speed",
         badgeClass: "badge-safe",
         meterScale: 0.38,
-        meterGradient: "var(--oled-emerald)",
+        meterGradient: "var(--mock-income)",
         stats: [
           { label: "Remaining", val: "$1,250", pos: false },
           { label: "Cycle", val: "18 Days", pos: false },
@@ -620,7 +606,7 @@ const MODE_DATA = {
           { label: "Wants Pool", val: "30%", scale: 0.3 },
           { label: "Savings Reserve", val: "20%", scale: 0.2 }
         ],
-        mascotAvatar: "images/chibi/chibi_01.png"
+        mascotAvatar: "images/chibi/avatar_01.webp"
       },
       pools: {
         cardLabel: "Monthly Pool Allocation",
@@ -629,7 +615,7 @@ const MODE_DATA = {
         badgeText: "50/30/20",
         badgeClass: "badge-pools",
         meterScale: 0.5,
-        meterGradient: "var(--oled-cyan)",
+        meterGradient: "var(--mock-accent)",
         stats: [
           { label: "Needs", val: "$1,250", pos: false },
           { label: "Wants", val: "$750", pos: false },
@@ -656,7 +642,7 @@ const MODE_DATA = {
           { label: "Wants Utilized", val: "41%", scale: 0.41 },
           { label: "Savings Locked", val: "100%", scale: 1.0 }
         ],
-        mascotAvatar: "images/chibi/chibi_03.png"
+        mascotAvatar: "images/chibi/avatar_03.webp"
       },
       rapid: {
         cardLabel: "Local SQLite Transaction",
@@ -665,7 +651,7 @@ const MODE_DATA = {
         badgeText: "Saved Local",
         badgeClass: "badge-fast",
         meterScale: 0.18,
-        meterGradient: "var(--oled-orange)",
+        meterGradient: "var(--mock-warning)",
         stats: [
           { label: "Storage", val: "SQLite", pos: true },
           { label: "Vault", val: "Receipt", pos: false },
@@ -692,7 +678,7 @@ const MODE_DATA = {
           { label: "Keystore Lock", val: "Active", scale: 1.0 },
           { label: "Cloud Queue", val: "0 Pending", scale: 0.12 }
         ],
-        mascotAvatar: "images/chibi/chibi_04.png"
+        mascotAvatar: "images/chibi/avatar_04.webp"
       },
       debt: {
         cardLabel: "Active Receivables & Debts",
@@ -701,7 +687,7 @@ const MODE_DATA = {
         badgeText: "Due Alert",
         badgeClass: "badge-due",
         meterScale: 0.75,
-        meterGradient: "var(--oled-magenta)",
+        meterGradient: "var(--mock-expense)",
         stats: [
           { label: "Settled", val: "3 / 4", pos: true },
           { label: "Next Due", val: "4 Days", pos: false },
@@ -728,7 +714,7 @@ const MODE_DATA = {
           { label: "Alex Split", val: "100%", scale: 1.0 },
           { label: "Team Lunch", val: "100%", scale: 1.0 }
         ],
-        mascotAvatar: "images/chibi/chibi_08.png"
+        mascotAvatar: "images/chibi/avatar_08.webp"
       }
     },
     id: {
@@ -739,7 +725,7 @@ const MODE_DATA = {
         badgeText: "Laju Aman",
         badgeClass: "badge-safe",
         meterScale: 0.38,
-        meterGradient: "var(--oled-emerald)",
+        meterGradient: "var(--mock-income)",
         stats: [
           { label: "Tersisa", val: "$1,250", pos: false },
           { label: "Siklus", val: "18 Hari", pos: false },
@@ -766,7 +752,7 @@ const MODE_DATA = {
           { label: "Pos Keinginan", val: "30%", scale: 0.3 },
           { label: "Cadangan Tabungan", val: "20%", scale: 0.2 }
         ],
-        mascotAvatar: "images/chibi/chibi_01.png"
+        mascotAvatar: "images/chibi/avatar_01.webp"
       },
       pools: {
         cardLabel: "Alokasi Pos Bulanan",
@@ -775,7 +761,7 @@ const MODE_DATA = {
         badgeText: "50/30/20",
         badgeClass: "badge-pools",
         meterScale: 0.5,
-        meterGradient: "var(--oled-cyan)",
+        meterGradient: "var(--mock-accent)",
         stats: [
           { label: "Kebutuhan", val: "$1,250", pos: false },
           { label: "Keinginan", val: "$750", pos: false },
@@ -802,7 +788,7 @@ const MODE_DATA = {
           { label: "Keinginan Terpakai", val: "41%", scale: 0.41 },
           { label: "Tabungan Terkunci", val: "100%", scale: 1.0 }
         ],
-        mascotAvatar: "images/chibi/chibi_03.png"
+        mascotAvatar: "images/chibi/avatar_03.webp"
       },
       rapid: {
         cardLabel: "Transaksi SQLite Lokal",
@@ -811,7 +797,7 @@ const MODE_DATA = {
         badgeText: "Tersimpan",
         badgeClass: "badge-fast",
         meterScale: 0.18,
-        meterGradient: "var(--oled-orange)",
+        meterGradient: "var(--mock-warning)",
         stats: [
           { label: "Simpan", val: "SQLite", pos: true },
           { label: "Struk", val: "Lokal", pos: false },
@@ -838,7 +824,7 @@ const MODE_DATA = {
           { label: "Kunci Keystore", val: "Aktif", scale: 1.0 },
           { label: "Antrean Cloud", val: "0 Pending", scale: 0.12 }
         ],
-        mascotAvatar: "images/chibi/chibi_04.png"
+        mascotAvatar: "images/chibi/avatar_04.webp"
       },
       debt: {
         cardLabel: "Piutang & Tagihan Aktif",
@@ -847,7 +833,7 @@ const MODE_DATA = {
         badgeText: "Pengingat",
         badgeClass: "badge-due",
         meterScale: 0.75,
-        meterGradient: "var(--oled-magenta)",
+        meterGradient: "var(--mock-expense)",
         stats: [
           { label: "Lunas", val: "3 / 4", pos: true },
           { label: "Tempo", val: "4 Hari", pos: false },
@@ -874,7 +860,7 @@ const MODE_DATA = {
           { label: "Patungan Alex", val: "100%", scale: 1.0 },
           { label: "Makan Tim", val: "100%", scale: 1.0 }
         ],
-        mascotAvatar: "images/chibi/chibi_08.png"
+        mascotAvatar: "images/chibi/avatar_08.webp"
       }
     }
   }
@@ -1053,7 +1039,13 @@ function fetchLatestReleaseVersion() {
   const directApkUrl = `https://github.com/${REPO_NAME}/releases/latest/download/Wall_o_Pay.apk`;
   syncDownloadLabels();
 
-  fetch(`https://api.github.com/repos/${REPO_NAME}/releases/latest`)
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
+
+  fetch(
+    `https://api.github.com/repos/${REPO_NAME}/releases/latest`,
+    controller ? { signal: controller.signal } : undefined
+  )
     .then(res => {
       if (!res.ok) throw new Error("GitHub API offline or rate-limited");
       return res.json();
@@ -1070,7 +1062,9 @@ function fetchLatestReleaseVersion() {
           data.assets?.find(a => a.name === "Wall_o_Pay.apk") ||
           data.assets?.find(a => a.name.endsWith("_arm64-v8a.apk")) ||
           data.assets?.find(a => a.name.endsWith(".apk"));
-        const downloadUrl = apkAsset ? apkAsset.browser_download_url : directApkUrl;
+        const rawUrl = apkAsset?.browser_download_url || "";
+        const isSafeGithubUrl = rawUrl.startsWith(`https://github.com/${REPO_NAME}/releases/download/`);
+        const downloadUrl = isSafeGithubUrl ? rawUrl : directApkUrl;
         document.querySelectorAll(".apk-download-btn").forEach(link => {
           link.href = downloadUrl;
         });
@@ -1080,6 +1074,9 @@ function fetchLatestReleaseVersion() {
       document.querySelectorAll(".apk-download-btn").forEach(link => {
         link.href = directApkUrl;
       });
+    })
+    .finally(() => {
+      if (timeoutId) clearTimeout(timeoutId);
     });
 }
 
@@ -1202,12 +1199,6 @@ function renderPhoneMockups(animate = false) {
   const avatarImg = document.getElementById("phone-avatar-img");
   if (avatarImg && data.mascotAvatar) {
     avatarImg.src = data.mascotAvatar;
-    if (animate) {
-      avatarImg.classList.remove("pop");
-      void avatarImg.offsetWidth;
-      avatarImg.classList.add("pop");
-      setTimeout(() => avatarImg.classList.remove("pop"), 260);
-    }
   }
 
   const card2Label = document.getElementById("mockup-b-label");
@@ -1312,10 +1303,15 @@ function renderCalibrator(idx, animate = false) {
   const hintEl = document.getElementById("calibrator-hint-text");
   const ticks = document.querySelectorAll(".scrubber-ticks-row .tick");
 
-  if (slider) slider.value = idx;
-
   const moSuffix = activeLang === "id" ? "/ bln" : "/ mo";
   const daySuffix = activeLang === "id" ? "/ hari aman" : "/ day safe";
+
+  if (slider) {
+    slider.value = idx;
+    const incFmt = `${formatCurrencyAmount(tier.income, activeCurrency)} ${moSuffix}`;
+    const dailyFmt = `${formatCurrencyAmount(tier.daily, activeCurrency)} ${daySuffix}`;
+    slider.setAttribute("aria-valuetext", `${incFmt} (${dailyFmt})`);
+  }
 
   if (hintEl) {
     hintEl.textContent = activeLang === "id" ? tier.hintId : tier.hintEn;
@@ -1324,7 +1320,9 @@ function renderCalibrator(idx, animate = false) {
   ticks.forEach((t, i) => {
     if (tiers[i]) t.textContent = tiers[i].tick;
     const stepVal = parseInt(t.getAttribute("data-step"), 10);
-    t.classList.toggle("active", stepVal === idx);
+    const isActive = stepVal === idx;
+    t.classList.toggle("active", isActive);
+    t.setAttribute("aria-pressed", isActive ? "true" : "false");
   });
 
   if (calibratorAnimState.rafId) {
@@ -1508,12 +1506,30 @@ function selectCashflowMode(modeKey, animate = true) {
 }
 
 function setupCashflowSwitcher() {
-  const pills = document.querySelectorAll(".route-pill");
+  const pills = Array.from(document.querySelectorAll(".route-pill"));
   if (!pills.length) return;
 
-  pills.forEach(pill => {
+  pills.forEach((pill, index) => {
     pill.addEventListener("click", () => {
       selectCashflowMode(pill.getAttribute("data-mode"), true);
+    });
+    pill.addEventListener("keydown", e => {
+      let nextIdx = -1;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        nextIdx = (index + 1) % pills.length;
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        nextIdx = (index - 1 + pills.length) % pills.length;
+      } else if (e.key === "Home") {
+        nextIdx = 0;
+      } else if (e.key === "End") {
+        nextIdx = pills.length - 1;
+      }
+      if (nextIdx !== -1) {
+        e.preventDefault();
+        const target = pills[nextIdx];
+        target.focus();
+        selectCashflowMode(target.getAttribute("data-mode"), true);
+      }
     });
   });
 
@@ -1641,43 +1657,70 @@ function setupMobileNav() {
       toggle.focus();
     }
   });
+
+  document.addEventListener("click", e => {
+    if (!navList.classList.contains("active")) return;
+    const target = e.target;
+    if (target instanceof Node && !navList.contains(target) && !toggle.contains(target)) {
+      closeNav();
+    }
+  });
 }
 
-function applyTheme(theme, persist = true) {
-  const next = theme === "daylight" ? "daylight" : "sunset";
-  document.documentElement.setAttribute("data-theme", next);
-
-  const metaScheme = document.getElementById("meta-color-scheme");
-  if (metaScheme) {
-    metaScheme.setAttribute("content", next === "daylight" ? "light" : "dark");
+function setupIntroSplash() {
+  const splash = document.getElementById("v35-splash");
+  if (!splash || !document.documentElement.classList.contains("splash-active")) {
+    return;
   }
 
-  const metaTheme = document.getElementById("meta-theme-color");
-  if (metaTheme) {
-    metaTheme.setAttribute("content", next === "daylight" ? "#EBE5F4" : "#14092B");
-  }
-
-  const labelEl = document.getElementById("theme-toggle-label");
-  if (labelEl) {
-    labelEl.textContent = next === "daylight" ? "Daylight" : "Sunset";
-  }
-
-  const editionEl = document.getElementById("hero-art-edition");
-  if (editionEl) {
-    editionEl.textContent = next === "daylight" ? "Vice City Daylight" : "Vice City Sunset";
-  }
-
-  document.querySelectorAll(".theme-card[data-theme-choice]").forEach(card => {
-    const isMatch = card.getAttribute("data-theme-choice") === next;
-    card.classList.toggle("active", isMatch);
-    card.setAttribute("aria-pressed", isMatch ? "true" : "false");
-  });
-
-  if (persist) {
+  let closed = false;
+  const finish = () => {
+    if (closed) return;
+    closed = true;
     try {
-      localStorage.setItem("wop_theme", next);
+      sessionStorage.setItem("wop_splash_seen", "1");
     } catch (_) {}
-  }
+    splash.classList.add("is-exiting");
+    const cleanup = () => {
+      document.documentElement.classList.remove("splash-active");
+      splash.remove();
+    };
+    const fallback = setTimeout(cleanup, 680);
+    splash.addEventListener("animationend", () => {
+      clearTimeout(fallback);
+      cleanup();
+    }, { once: true });
+  };
+
+  const autoTimer = setTimeout(finish, 900);
+  splash.addEventListener("click", () => {
+    clearTimeout(autoTimer);
+    finish();
+  }, { once: true });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      clearTimeout(autoTimer);
+      finish();
+    }
+  }, { once: true });
+}
+
+function setupScrollProgress() {
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const p = Math.min(1, Math.max(0, window.scrollY / max));
+    doc.style.setProperty("--scroll-p", p.toFixed(4));
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  update();
 }
 
 function setupScrollReveals() {
@@ -1686,110 +1729,74 @@ function setupScrollReveals() {
     return;
   }
 
-  document.documentElement.classList.add("motion-ready");
+  const viewportH = window.innerHeight || 900;
 
-  nodes.forEach(node => {
-    const delay = parseInt(node.getAttribute("data-reveal-delay") || "0", 10);
-    if (!Number.isNaN(delay) && delay > 0) {
-      node.style.setProperty("--reveal-delay", `${delay}ms`);
-    }
-  });
-
-  // Bidirectional reveal: cascades cleanly every time the user scrolls up or down into view
+  // Visible-by-default one-shot settle: never hides content at opacity 0 or re-hides on exit
   const revealObserver = new IntersectionObserver(
     entries => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-        } else {
-          entry.target.classList.remove("is-visible");
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const rawDelay = parseInt(el.getAttribute("data-reveal-delay") || "0", 10);
+        const cappedDelay = Number.isNaN(rawDelay) ? 0 : Math.min(rawDelay, 160);
+        if (cappedDelay > 0) {
+          el.style.setProperty("--reveal-delay", `${cappedDelay}ms`);
         }
+        el.classList.add("reveal-settle");
+        revealObserver.unobserve(el);
       });
     },
-    { threshold: 0.06, rootMargin: "0px 0px -12px 0px" }
+    { threshold: 0.08, rootMargin: "0px 0px -12px 0px" }
   );
 
-  nodes.forEach(node => revealObserver.observe(node));
+  nodes.forEach(node => {
+    const rect = node.getBoundingClientRect();
+    // Skip elements already visible in the initial viewport so they never flash
+    if (rect.top < viewportH * 0.96) return;
+    revealObserver.observe(node);
+  });
 
-  // Repeatable sweep for Android Widget allocation meters & radial dial
+  // One-shot sweep for Android Widget allocation meters & radial dial on first view
   const widgetsSection = document.getElementById("widgets");
   if (widgetsSection) {
     const meterFills = widgetsSection.querySelectorAll(".mock-meter-fill[data-target-scale]");
     const widgetDial = document.getElementById("widget-dial-ring");
-    let widgetTimers = [];
-
-    const resetWidgets = () => {
-      widgetTimers.forEach(id => clearTimeout(id));
-      widgetTimers = [];
-      meterFills.forEach(fill => {
-        fill.style.transform = "scaleX(0)";
-      });
-      if (widgetDial) {
-        widgetDial.style.strokeDashoffset = "251.2";
-      }
-    };
-
-    resetWidgets();
+    let hasAnimatedWidgets = false;
 
     const widgetObserver = new IntersectionObserver(
       entries => {
         entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            widgetTimers.forEach(id => clearTimeout(id));
-            widgetTimers = [];
+          if (!entry.isIntersecting || hasAnimatedWidgets) return;
+          hasAnimatedWidgets = true;
+          widgetObserver.disconnect();
+          meterFills.forEach(fill => {
+            fill.style.transition = "none";
+            fill.style.transform = "scaleX(0.18)";
+          });
+          if (widgetDial) {
+            widgetDial.style.transition = "none";
+            widgetDial.style.strokeDashoffset = "200";
+          }
+          requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               meterFills.forEach((fill, idx) => {
+                fill.style.transition = "";
                 const target = fill.getAttribute("data-target-scale") || "0.5";
-                widgetTimers.push(
-                  setTimeout(() => {
-                    fill.style.transform = `scaleX(${target})`;
-                  }, 120 + idx * 90)
-                );
+                setTimeout(() => {
+                  fill.style.transform = `scaleX(${target})`;
+                }, idx * 55);
               });
               if (widgetDial) {
-                widgetTimers.push(
-                  setTimeout(() => {
-                    widgetDial.style.strokeDashoffset = "65";
-                  }, 140)
-                );
+                widgetDial.style.transition = "";
+                widgetDial.style.strokeDashoffset = "65";
               }
             });
-          } else {
-            resetWidgets();
-          }
+          });
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.16 }
     );
     widgetObserver.observe(widgetsSection);
-  }
-
-  // Repeatable sweep for Interactive Phone Mockup meters & radial ring on scroll re-entry
-  const interactiveSection = document.getElementById("interactive");
-  if (interactiveSection) {
-    let interactiveRevealedOnce = false;
-    const phoneObserver = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            if (interactiveRevealedOnce) {
-              renderPhoneMockups(true);
-            }
-            interactiveRevealedOnce = true;
-          } else if (interactiveRevealedOnce) {
-            const ring = document.getElementById("mockup-ring-progress");
-            const meter = document.getElementById("mockup-meter-fill");
-            if (ring) ring.style.strokeDashoffset = "157.08";
-            if (meter) meter.style.transform = "scaleX(0)";
-            document.querySelectorAll("#mockup-breakdown-card .mock-meter-fill").forEach(bar => {
-              bar.style.transform = "scaleX(0)";
-            });
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-    phoneObserver.observe(interactiveSection);
   }
 }
 
@@ -1801,16 +1808,9 @@ function setupTactilePress() {
     ".dock-item",
     ".currency-btn",
     ".lang-btn",
-    ".theme-toggle-btn",
     ".btn",
     ".route-pill",
-    ".phone-tx-tile",
-    ".theme-card",
-    ".feature-item",
-    ".telemetry-item",
-    ".faq-item",
-    ".widget-card",
-    ".bento-card"
+    ".faq-question"
   ].join(", ");
 
   let activeEl = null;
@@ -1853,38 +1853,14 @@ function setupTactilePress() {
   window.addEventListener("blur", release);
 }
 
-function setupThemeSwitcher() {
-  let savedTheme = "sunset";
-  try {
-    const stored = localStorage.getItem("wop_theme");
-    if (stored === "daylight" || stored === "sunset") savedTheme = stored;
-  } catch (_) {}
-
-  const toggleBtn = document.getElementById("theme-toggle");
-  if (toggleBtn) {
-    toggleBtn.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme") === "daylight" ? "daylight" : "sunset";
-      applyTheme(current === "daylight" ? "sunset" : "daylight", true);
-    });
-  }
-
-  document.querySelectorAll(".theme-card[data-theme-choice]").forEach(card => {
-    card.addEventListener("click", () => {
-      const choice = card.getAttribute("data-theme-choice");
-      if (choice) applyTheme(choice, true);
-    });
-  });
-
-  applyTheme(savedTheme, false);
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   if (window.location.protocol === "file:") {
     document.querySelectorAll("[data-changelog-link]").forEach((a) => {
       a.setAttribute("href", "changelog/index.html");
     });
   }
-  setupThemeSwitcher();
+  setupIntroSplash();
+  setupScrollProgress();
   setupLanguageSwitcher();
   setupCurrencySwitcher();
   fetchLatestReleaseVersion();

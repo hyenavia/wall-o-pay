@@ -4,6 +4,88 @@ All notable changes to the **Wall o' Pay** modern & offline-first personal finan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.0] - 2026-12-07
+
+### Added
+
+- **Misty Pine — Hybrid Mix Major Era Launch (`lib/`, `docs/`, `DESIGN.md`, `assets/`)**:
+  - Official major milestone launch of the **Misty Pine — Hybrid Mix** visual system: medium-dark alpine pine header canopy (`#1C2D37` → `#243946`), smoked-glass Hero Card (`#254451` → `#19303A`), floating pine capsule dock, and low-glare shaded river-mist reading surfaces (`#C0CFD4` / `#CDDADE`) with 100% WCAG AA verified contrast.
+  - **Vault Lock Hybrid Splash & Mint Tap Chime**: `1050ms` silent Vault Lock splash screen with 3-layer converging emblem, 9-glyph kinetic wordmark, seamless `#12232B` Android 12+ cold-start handoff, transparent Android launcher icon, and studio-synthesized **Mint Tap** (`G5 → D6`) notification chime.
+  - **Unified Brand Identity**: Standardized the official tagline *"Clearer cashflow, calmer days."* *(ID: "Arus kas lebih jernih, hari lebih tenang.")* across Flutter UI, web landing page, `/changelog/`, and PWA metadata, backed by the complete retirement of all legacy Vice City / Botanical theme aliases.
+
+## [3.11.4] - 2026-12-07
+
+### Changed
+
+- **Unified Misty Pine Brand Identity & Tagline (`lib/`, `docs/`, `DESIGN.md`, `README.md`, `ARCHITECTURE.md`, `AGENTS.md`, `web/`)**:
+  - Standardized the official tagline across Flutter screens (`SplashPage`, `AboutWallOPaySheet`, `SettingsPage` profile card), localization (`lib/core/l10n.dart`), Web landing page (`docs/`), `/changelog/`, and PWA metadata (`web/manifest.json`, `web/index.html`) to **"Clearer cashflow, calmer days."** *(ID: "Arus kas lebih jernih, hari lebih tenang.")*.
+  - Updated `DESIGN.md`, `README.md`, `ARCHITECTURE.md`, and `AGENTS.md` to reflect the completed **Misty Pine — Hybrid Mix** visual system, **Outfit + Inter + JetBrains Mono** typography, canonical `AppColors.misty*` tokens, 10-expression mascot suite, Vault Lock splash screen, and **Mint Tap** chime.
+  - Added a **Misty Pine (`v3.11.0`)** milestone jump in `/changelog/` and updated bilingual era summaries.
+- **Landing Page Hero Mascot Proportions & Section Cleanup (`docs/index.html`, `docs/style.css`, `docs/script.js`)**:
+  - Constrained `.hero-mascot-img` with responsive `max-height: clamp(290px, 46vh, 410px)` and intrinsic `253×621` dimensions so Wendy sits cleanly beside the hero copy without touching the top navbar or bottom viewport edge.
+  - Removed the oversized `#art-direction` key-art banner section and its unused CSS/I18N keys from the landing page.
+
+### Removed
+
+- **Legacy Theme Aliases & Concept Artifacts (`lib/core/theme.dart`, `lib/core/botanical_decorations.dart`, `lib/core/widgets.dart`, `lib/core/l10n.dart`, `.ideas/`)**:
+  - Migrated all 29 Dart source and test files to canonical Misty Pine tokens (`AppColors.misty*`, `AppThemeColors.mistyPineHybrid`) and removed all retired Vice City Sunset / Daylight / Enchanted Glasshouse / Botanical color & theme aliases, `ViceCity*` typedefs, dead localization keys, and the obsolete `.ideas/` concept folder.
+
+## [3.11.3] - 2026-12-07
+
+### Changed
+
+- **Unified Dark-Pine Splash Footer (`lib/features/splash/splash_page.dart`)**:
+  - Replaced the contrasting light-gray lower card deck on `SplashPage` with a seamless translucent footer floating directly over the Dark Alpine Pine canopy (hairline + glowing eucalyptus dot `#96ECE6`, soft mist tagline `#A8C2CE`, deterministic eucalyptus settle bar, and matching `#12232B` system navigation bar) while preserving 100% of the 3-layer `VaultLockEmblem` and 9-glyph kinetic `VaultLockWordmark`.
+- **Transparent Android Home Screen Launcher Icon (`assets/images/app_launcher_icon.png`, `android/app/src/main/res/mipmap-*/ic_launcher.png`, `pubspec.yaml`, `lib/core/brand.dart`)**:
+  - Replaced the boxed launcher icon with a clean transparent RGBA emblem generated from `assets/images/logo.png` (matching Lunera's floating transparent Android home screen icon style, while keeping `#12232B` `background_color_ios` for iOS) and updated `BrandMark` to `BoxFit.contain`.
+
+## [3.11.2] - 2026-12-07
+
+### Added
+
+- **Vault Lock — Misty Pine Hybrid Mix Splash Screen (`lib/features/splash/splash_page.dart`, `assets/images/splash/`, `assets/images/wordmark.png`)**:
+  - Split the official 3-leaf Wall o' Pay emblem (`logo_left.png`, `logo_bottom.png`, `logo_top.png`) and all 9 wordmark glyphs (`W · a · l · l · o · ’ · P · a · y`) into dedicated GPU-composited layers for a silent, snappy (`1050ms`, `bounce: 0`) **Vault Lock** entrance: the 3 emblem leaves converge into exact registration while `Wall` and `Pay` tighten inward toward `o`, the curved apostrophe `’` snaps into its notch in luminous eucalyptus teal (`#96ECE6`), and a single shimmer wave sweeps cleanly across.
+  - Aligned the splash screen to the app's signature **Misty Pine — Hybrid Mix** two-zone architecture: Dark Alpine Pine Canopy upper/focal stage with subtle radial Vault grid paired with a Shaded River-Mist lower deck (`#CDDADE` → `#C0CFD4`), deep pine ink tagline (`#13242C`), and deterministic one-shot Deep Eucalyptus settle bar (`#155B58`).
+  - Added Android 12+ native SplashScreen configuration (`values-v31/styles.xml`, `values-night-v31/styles.xml`, `drawable-nodpi/splash_icon.png`) synchronized with `#12232B` cold-start backdrop.
+- **Mint Tap Notification Ringtone (`android/app/src/main/res/raw/mint_tap.wav`, `keep.xml`, `lib/data/notifications.dart`)**:
+  - Synthesized and bundled Wall o' Pay's signature **Mint Tap** notification chime (`G5 → D6` crisp glass-marimba perfect fifth, 44.1 kHz stereo WAV), wired exclusively to Android local notification channels (`budget_alerts_v2`, `debt_reminders_v2`, `installment_reminders_v2`, `harvest_recap_v2`, `daily_reminder_v2`) with legacy v1 channel cleanup and R8 resource shrinking protection (`res/raw/keep.xml`).
+
+## [3.11.1] - 2026-12-06
+
+### Changed
+
+- **Streamlined 10-Expression Mascot & Single Logo Footprint (`assets/`, `pubspec.yaml`, `lib/`, `docs/`)**:
+  - Consolidated every mascot illustration across Flutter screens and the Web landing page to the 10-file Misty Pine expression set (`assets/new_asset/expression/expression_01..10.png`) and removed unused `poses/`, `ui/`, `props/`, `illustrations/`, `background/`, and `custom_text/` asset bundles.
+  - Unified brand iconography across Flutter, launcher icons (Android/iOS/Web/Windows), Splash Screen, About Sheet, and Web (`docs/`) around the single `assets/images/logo.png` emblem paired with crisp `Outfit` typography (`Wall o' Pay`).
+
+### Fixed
+
+- **Removed Remaining Legacy Purple Accents in Web Landing Page & Changelog (`docs/style.css`, `docs/changelog/changelog.css`)**:
+  - Stripped obsolete `html[data-theme="daylight"]` rules and replaced all leftover twilight-purple RGBA/hex values (including the third ambient background orb, nav glass gradient, and legacy card borders) with pure Misty Pine tokens.
+
+## [3.11.0] - 2026-12-06
+
+### Added
+
+- **Misty Pine — Hybrid Mix Design System (`DESIGN.md`, `lib/core/theme.dart`, `lib/core/widgets.dart`, `lib/app.dart`)**:
+  - Authored `DESIGN.md` defining Wall o' Pay's unified **Misty Pine — Hybrid Mix** visual system: medium-dark alpine pine header canopy (`#1C2D37` → `#243946`), smoked-glass Hero Card (`#254451` → `#19303A`), and floating pine bottom dock/sidebar paired with low-glare shaded river-mist reading surfaces (`#C0CFD4` / `#CDDADE`), with all 28 foreground/surface token pairs mathematically verified to WCAG AA (`>= 4.5:1` text, `>= 3.0:1` UI borders).
+  - Installed the new Misty Pine visual identity suite across Flutter and Web: leaf-wave transparent logo, full-bleed dark-pine adaptive launcher icons (Android, iOS, Web, Windows), dark & soft-mist wordmarks, atmospheric vertical/hero/splash textures, and refreshed Misty Pine mascot poses & expressions.
+- **Lunera-Inspired Calm Splash Screen (`lib/features/splash/splash_page.dart`, `android/app/src/main/res/values/colors.xml`)**:
+  - Rebuilt `SplashPage` into a calm staged sequence featuring the Misty Pine silk backdrop, breathing eucalyptus halo around the emblem, luminous sheen sweep over the wordmark, minimalist divider/tagline (*"Clearer cashflow, calmer days."*), and gentle pulsing bar, synchronized with Android's cold-start `#12232B` background for seamless launch transitions.
+
+### Changed
+
+- **Single Unified Theme & Clean Settings (`lib/app.dart`, `lib/features/settings/settings_page.dart`, `lib/features/settings/about_sheet.dart`)**:
+  - Unified `buildTheme()`, `buildLightTheme()`, and `buildDarkTheme()` to render **Misty Pine — Hybrid Mix** consistently without altering existing screen layouts.
+  - Updated `AboutWallOPaySheet`, `LockScreen`, `Charts`, `HomePage` update banner, `TransactionForm`, and `CalculatorSheet` to Misty Pine tokens and refreshed brand lore (*Misty Pine* & *Calm Horizon*).
+- **Lunera-Style Web Landing Page & Changelog (`docs/`)**:
+  - Redesigned the landing page (`docs/index.html`, `docs/style.css`, `docs/script.js`) and `/changelog/` to Misty Pine smoked glass with a once-per-session V35 intro splash, header scroll-progress bar, authentic Misty Pine Hybrid Mix phone preview, `in oklab` feature-detected gradients, and full reduced-transparency / reduced-motion / forced-colors accessibility fallbacks.
+
+### Removed
+
+- **Dual Dark/Light Theme Switchers (`lib/features/settings/settings_page.dart`, `lib/app.dart`, `docs/`)**:
+  - Removed the Sunset/Daylight appearance toggle from Settings, NavigationRail, and Web landing page in favor of the single unified **Misty Pine — Hybrid Mix** theme.
+
 ## [3.10.4] - 2026-12-02
 
 ### Changed

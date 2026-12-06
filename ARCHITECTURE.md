@@ -7,7 +7,7 @@ Dokumen ini dirancang sebagai **bahan pembelajaran** sekaligus **panduan pemelih
 ## 1. Filosofi & Gambaran Besar Arsitektur
 
 **Wall o' Pay** dibangun dengan arsitektur **Offline-First Reactive Architecture** menggunakan:
-- **UI Layer:** Flutter (Material 3 dengan tema *Vice City Sunset*).
+- **UI Layer:** Flutter (Material 3 dengan tema tunggal **Misty Pine — Hybrid Mix**).
 - **State Management:** **Flutter Riverpod** (`Provider`, `StreamProvider`, `NotifierProvider`) untuk menghubungkan database dan preferensi secara reaktif ke antarmuka pengguna.
 - **Local Database (Sumber Kebenaran Utama):** **Drift (SQLite)** di `lib/data/app_database.dart` & **SharedPreferences** untuk pengaturan ringan. Aplikasi **100% berfungsi tanpa internet**.
 - **Cloud Sync (Pelengkap Cadangan):** **Firebase Auth** & **Cloud Firestore** yang berjalan secara asinkron di latar belakang (`AutoSyncService`) tanpa menghambat interaksi UI.
@@ -82,9 +82,9 @@ Folder ini berisi kode fondasi yang dipakai di seluruh fitur dan tidak bergantun
 
 | File | Peran & Tanggung Jawab |
 | :--- | :--- |
-| `theme.dart` | Definisi palet warna *Vice City Sunset* (`AppColors`) dan konfigurasi tema Material 3 (`buildTheme`) dengan tipografi *Space Grotesk* (heading), *Inter* (body), & *IBM Plex Mono* berfitur *tabular figures* (`appMoneyStyle`). |
-| `botanical_decorations.dart` | `CustomPainter` untuk menggambar gelombang busur neon, cahaya pesisir (*glow*), dan partikel bintang khas Vice City Sunset pada AppBar (`BotanicalCanopyPainter`), kartu utama (`BotanicalHeroCardPainter`), dan latar belakang (`BotanicalBackgroundPainter`). |
-| `brand.dart` | Widget logo aplikasi (`BrandMark`) dan tampilan layar pembuka (`SplashPage`). |
+| `theme.dart` | Definisi palet warna **Misty Pine — Hybrid Mix** (`AppColors` & `AppThemeColors.mistyPineHybrid`) dan konfigurasi tema Material 3 (`buildTheme`) dengan tipografi **Outfit** (heading & angka finansial tabular `appMoneyStyle`), **Inter** (body & label UI), serta **JetBrains Mono** (`appMonoStyle`). |
+| `botanical_decorations.dart` | `CustomPainter` untuk menggambar pendaran kabut pinus, cincin kontur lembut, dan bias cahaya eucalyptus khas Misty Pine pada AppBar (`BotanicalCanopyPainter`), kartu utama (`BotanicalHeroCardPainter`), dan latar belakang (`BotanicalBackgroundPainter`). |
+| `brand.dart` | Widget logo aplikasi (`BrandMark`, memakai `assets/images/logo.png`) dan komponen identitas brand bersama. Layar pembuka animasi **Vault Lock — Misty Pine** berada di `lib/features/splash/splash_page.dart`. |
 | `format.dart` | Fungsi pemformatan nominal Rupiah (`rupiah`), pemisah ribuan (`formatThousands`, `ThousandsInputFormatter`), format tanggal (`dateLabel`, `shortDate`, `dayHeader`), dan sapaan waktu (`greeting`). |
 | `period.dart` | Model `Period` dan `PeriodType` (`monthly` / `weekly`). Menghitung tanggal awal & akhir periode (termasuk dukungan tanggal gajian kustom `firstDayOfMonth` dan hari awal minggu `firstDayOfWeek`), sisa hari (`daysLeft`), serta kunci periode (`key` seperti `2026-11`). |
 | `icons.dart` | Peta kunci string ikon ke `IconData` Material (`categoryIcons`) dan daftar palet warna kategori (`categoryColors`). Disimpan sebagai string/int agar aman disimpan di SQLite & Firestore. |
@@ -194,7 +194,7 @@ Lalu menentukan status kesehatan (`DailyHealthTier`):
    - Gunakan `context.tr('English text')` di dalam widget.
    - Daftarkan terjemahan Bahasa Indonesianya pada peta `_id` di `lib/core/l10n.dart` (atau `idExtra` di `lib/core/l10n_extra.dart`).
 2. **Menggunakan Warna:**
-   - Selalu gunakan token warna dari `AppColors` di `lib/core/theme.dart` (`AppColors.midnightNavy`, `AppColors.deepNavy`, `AppColors.sunsetMagenta`, `AppColors.neonCyan`, `AppColors.income`, `AppColors.expense`, `AppColors.warning`) atau `Theme.of(context).colorScheme`.
+   - Selalu gunakan token warna Misty Pine dari `AppColors` / `context.themeColors` di `lib/core/theme.dart` (`AppColors.mistyCanopyTop`, `AppColors.mistyHeroBg`, `AppColors.mistyPrimary`, `AppColors.mistySecondary`, `AppColors.mistyDockActive`, `AppColors.income`, `AppColors.expense`, `AppColors.warning`) atau `Theme.of(context).colorScheme`.
 3. **Mengubah Skema Database (`tables.dart` / `app_database.dart`):**
    - Tambahkan kolom/tabel di `lib/data/tables.dart`.
    - Jalankan `dart run build_runner build --delete-conflicting-outputs` untuk memperbarui `app_database.g.dart`.
